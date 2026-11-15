@@ -995,23 +995,35 @@ function pintaRadar(tVela, xDedo){
   }
 }
 // Marcas pequeñas en las velas: dónde el radar pasó a ALCISTA (▲ verde) o BAJISTA (▼ roja)
-// y dónde dejó de serlo (punto gris). Se suman a las marcas que ya hubiera (posiciones, IG…)
+// y dónde dejó de serlo (punto con lo que se habría ganado o perdido, ficticio). Se suman a las marcas que ya hubiera (posiciones, IG…)
 function marcasTendencia(velas){
   const radar = G && G.datos.radar;
   if (!radar || !G.tfs.length) return;
   const listas = G.tfs.map(tf => radar[String(TF_MIN[tf])]);
   if (listas.some(l => !l || !l.length)) return;
   const tope = G.datos.actualizado || Infinity, mk = [];
-  let ant;   // undefined = aún sin historial del radar
+  // Ganancia ficticia: entrar al cierre de la vela donde empieza y salir al cierre de la vela donde deja de cumplirse (lote del gráfico)
+  const lv = +String(($("gLote") || {}).value || "").replace(",", "."), lote = lv > 0 ? lv : loteDef();
+  const gan = (dir, ent, sal) => {
+    const d = dinero({sim: simGraf, dir, precio: ent, lote}, sal);
+    if (d) return fDin(d);
+    const r = resultado({dir, precio: ent}, sal);
+    return (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %";
+  };
+  let ant, entrada = null;   // ant undefined = aún sin historial del radar
   for (const v of velas){
     const t = Math.min(G.orig.get(v.time) + G.dur, tope);
     const es = listas.map(l => { const r = estadoEn(l, t); return r ? r.e : null; });
-    if (es.some(e => e == null)) { ant = undefined; continue; }
+    if (es.some(e => e == null)) { ant = undefined; entrada = null; continue; }
     const s = es.every(e => e > 0) ? 1 : es.every(e => e < 0) ? -1 : 0;
     if (ant !== undefined && s !== ant){
+      if (ant !== 0 && entrada != null){
+        const g = gan(ant > 0 ? "L" : "C", entrada, v.close), pos = g.startsWith("+");
+        mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: pos ? "#2FBF71" : "#E5484D", shape: "circle", text: g + " (fict.)", size: 0.5});
+      }
       if (s > 0) mk.push({time: v.time, position: "belowBar", color: "#2FBF71", shape: "arrowUp", text: "", size: 0.7});
       else if (s < 0) mk.push({time: v.time, position: "aboveBar", color: "#E5484D", shape: "arrowDown", text: "", size: 0.7});
-      else mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: "#9AA5A0", shape: "circle", text: "", size: 0.5});
+      entrada = s !== 0 ? v.close : null;
     }
     ant = s;
   }
@@ -3171,7 +3183,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.15-1";
+const APP_VERSION = "2026.11.15-2";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
