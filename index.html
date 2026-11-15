@@ -994,6 +994,31 @@ function pintaRadar(tVela, xDedo){
     caja.style.left = Math.max(4, Math.min(ancho - w - 4, xDedo - w / 2)) + "px";
   }
 }
+// Marcas pequeñas en las velas: dónde el radar pasó a ALCISTA (▲ verde) o BAJISTA (▼ roja)
+// y dónde dejó de serlo (punto gris). Se suman a las marcas que ya hubiera (posiciones, IG…)
+function marcasTendencia(velas){
+  const radar = G && G.datos.radar;
+  if (!radar || !G.tfs.length) return;
+  const listas = G.tfs.map(tf => radar[String(TF_MIN[tf])]);
+  if (listas.some(l => !l || !l.length)) return;
+  const tope = G.datos.actualizado || Infinity, mk = [];
+  let ant;   // undefined = aún sin historial del radar
+  for (const v of velas){
+    const t = Math.min(G.orig.get(v.time) + G.dur, tope);
+    const es = listas.map(l => { const r = estadoEn(l, t); return r ? r.e : null; });
+    if (es.some(e => e == null)) { ant = undefined; continue; }
+    const s = es.every(e => e > 0) ? 1 : es.every(e => e < 0) ? -1 : 0;
+    if (ant !== undefined && s !== ant){
+      if (s > 0) mk.push({time: v.time, position: "belowBar", color: "#2FBF71", shape: "arrowUp", text: "", size: 0.7});
+      else if (s < 0) mk.push({time: v.time, position: "aboveBar", color: "#E5484D", shape: "arrowDown", text: "", size: 0.7});
+      else mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: "#9AA5A0", shape: "circle", text: "", size: 0.5});
+    }
+    ant = s;
+  }
+  if (!mk.length) return;
+  const ya = G.serie.markers ? G.serie.markers() : [];
+  G.serie.setMarkers([...ya, ...mk].sort((a, b) => a.time - b.time));
+}
 // MACD clásico (EMA 12 - EMA 26, señal EMA 9, histograma = MACD - señal)
 function ema(vals, n){
   const r = new Array(vals.length).fill(null), k = 2 / (n + 1);
@@ -1143,6 +1168,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   caja._zv.forEach(([e, fn]) => caja.addEventListener(e, fn, {capture: true, passive: false}));
   G = {chart, serie, ultimo, iCambio: null, orig, dur: (+tf) * 60, tf, datos, cambio, titulo, tfsPedidas: tfs,
        tfs: (tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar && datos.radar[String(TF_MIN[k])])};
+  marcasTendencia(velas);
   pintaPL();
   // Al tocar o arrastrar el dedo sobre una vela: cómo estaba el radar en ese momento
   chart.subscribeCrosshairMove(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
@@ -3145,7 +3171,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.13-1";
+const APP_VERSION = "2026.11.15-1";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
