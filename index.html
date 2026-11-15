@@ -176,6 +176,8 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gMacd.on{background:#4DA3FF;color:#0E1A14;border-color:#4DA3FF}
 #gZm,#gZp{position:absolute;right:4px;z-index:7;font:700 14px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
 #gZp{bottom:134px}#gZm{bottom:100px}
+#gFict{position:absolute;right:4px;bottom:168px;z-index:7;font:700 13px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
+#gFict.on{background:#2FBF71;color:#0E1A14;border-color:#2FBF71}
 #gAuto.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
 #gPL{position:absolute;left:4px;top:4px;z-index:7;display:none;flex-direction:column;gap:3px;max-width:70%}
 #gPL .pl{display:flex;align-items:center;gap:6px;background:var(--velo);border:1px solid var(--line);border-left:3px solid var(--verde);border-radius:7px;padding:2px 3px 2px 6px;font:700 11px "JetBrains Mono",monospace;opacity:.9}
@@ -464,7 +466,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gTot"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Poner o quitar el MACD">MACD</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gTot"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Poner o quitar el MACD">MACD</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1014,6 +1016,9 @@ function marcasTendencia(velas){
     G.tramos.push({t, v: r.pct, m: "%"});
     return (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %";
   };
+  const verFict = store("bolsa_fict") !== false;
+  $("gFict").classList.toggle("on", verFict);
+  G.txtFict = {};
   let ant, entrada = null;   // ant undefined = aún sin historial del radar
   for (const v of velas){
     const t = Math.min(G.orig.get(v.time) + G.dur, tope);
@@ -1023,7 +1028,8 @@ function marcasTendencia(velas){
     if (ant !== undefined && s !== ant){
       if (ant !== 0 && entrada != null){
         const g = gan(ant > 0 ? "L" : "C", entrada, v.close, v.time), pos = g.startsWith("+");
-        mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: pos ? "#2FBF71" : "#E5484D", shape: "circle", text: g + " (fict.)", size: 0.5});
+        mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: pos ? "#2FBF71" : "#E5484D", shape: "circle", text: verFict ? g + " (fict.)" : "", size: 0.5, id: "fict" + v.time});
+        G.txtFict["fict" + v.time] = g + " (fict.)";
       }
       if (s > 0) mk.push({time: v.time, position: "belowBar", color: "#2FBF71", shape: "arrowUp", text: "", size: 0.7});
       else if (s < 0) mk.push({time: v.time, position: "aboveBar", color: "#E5484D", shape: "arrowDown", text: "", size: 0.7});
@@ -1035,6 +1041,15 @@ function marcasTendencia(velas){
   const ya = G.serie.markers ? G.serie.markers() : [];
   G.serie.setMarkers([...ya, ...mk].sort((a, b) => a.time - b.time));
 }
+// Botón €: muestra u oculta la cifra ficticia de cada tramo sin volver a cargar el gráfico
+$("gFict").onclick = () => {
+  const on = store("bolsa_fict") === false;
+  store("bolsa_fict", on); $("gFict").classList.toggle("on", on);
+  if (!G || !G.txtFict) return;
+  const pon = l => l.map(m => m.id && G.txtFict[m.id] != null ? {...m, text: on ? G.txtFict[m.id] : ""} : m);
+  if (G.mkBase) G.mkBase = pon(G.mkBase);
+  G.serie.setMarkers(pon(G.serie.markers()));
+};
 // Total ficticio de los tramos ALCISTA/BAJISTA que terminan dentro de lo que se ve en pantalla
 function pintaTotal(){
   const caja = $("gTot");
@@ -2420,6 +2435,7 @@ const AYUDA = {
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
   "#gMacd": "Pone o quita el indicador MACD (12, 26, 9) debajo de las velas.",
+  "#gFict": "Muestra u oculta, en cada punto donde deja de ser ALCISTA o BAJISTA, lo que se habría ganado o perdido (ficticio). El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
   "#pfL": "Posición de COMPRA: ganas si el precio sube.",
   "#pfC": "Posición de VENTA: ganas si el precio baja.",
@@ -3202,7 +3218,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.15-3";
+const APP_VERSION = "2026.11.15-4";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
