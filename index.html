@@ -159,7 +159,7 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gSig .p{color:#2FBF71}#gSig .n{color:#E5484D}#gSig .z{color:var(--mut)}
 #gSig span{text-decoration:underline;text-decoration-color:currentColor}#gSig .s1{text-decoration-thickness:1.6px;text-underline-offset:1px}#gSig .s2{text-decoration-thickness:1px;text-underline-offset:1px}#gSig .s3{text-decoration-thickness:1px;text-underline-offset:1px}
 #gSig{padding-right:11px}#gSig svg{position:absolute;right:1px;top:0;width:9px;height:100%;color:var(--oro);overflow:visible;pointer-events:none}
-#gTot{position:absolute;top:calc(2px + var(--plh,0px));left:50%;transform:translateX(-50%);z-index:5;display:none;background:var(--velo);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:700 9px "JetBrains Mono",monospace;white-space:nowrap;pointer-events:none}
+#gTot{position:absolute;top:calc(2px + var(--plh,0px) + var(--rdh,0px));left:50%;transform:translateX(-50%);z-index:5;display:none;background:var(--velo);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:700 9px "JetBrains Mono",monospace;white-space:nowrap;pointer-events:none}
 #gTot .p{color:#2FBF71}#gTot .n{color:#E5484D}#gTot small{font-weight:400;opacity:.75}
 #gRadar{position:absolute;top:calc(2px + var(--plh,0px));left:6px;max-width:calc(100% - 70px);width:max-content;z-index:6;display:none;background:var(--velo);border:1px solid var(--line);border-radius:7px;padding:1px 4px 2px;font:700 8px "JetBrains Mono",monospace;line-height:1.3;pointer-events:none}
 #gRadar small{display:block;color:var(--mut);font-size:7px;font-weight:400}
@@ -917,7 +917,7 @@ function cierraGraf(){
   if (G && G.chart) G.chart.remove();
   grafSeq++; limpiaCaja();
   posCerradaVer = null;
-  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gSig").innerHTML = ""; $("gTot").style.display = "none";
+  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
 }
 function colocaLinea(){
   if (!G || G.iCambio == null) { $("gLinea").style.display = "none"; return; }
@@ -997,6 +997,8 @@ function pintaRadar(tVela, xDedo){
     const ancho = $("gCaja").clientWidth, w = caja.offsetWidth;
     caja.style.left = Math.max(4, Math.min(ancho - w - 4, xDedo - w / 2)) + "px";
   }
+  // La leyenda «En pantalla» baja justo debajo del recuadro de la vela para que no la tape
+  $("gCaja").style.setProperty("--rdh", (caja.offsetHeight + 3) + "px");
 }
 // Marcas pequeñas en las velas: dónde el radar pasó a ALCISTA (▲ verde) o BAJISTA (▼ roja)
 // y dónde dejó de serlo (punto con lo que se habría ganado o perdido, ficticio). Se suman a las marcas que ya hubiera (posiciones, IG…)
@@ -1087,7 +1089,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const miSeq = ++grafSeq;
   try{ marcaPosB(); $("gPosL").classList.remove("on"); }catch(e){}
   if (G && G.chart) G.chart.remove();
-  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gSig").innerHTML = ""; $("gTot").style.display = "none";
+  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
   simGraf = sim;
   if (!store("bolsa_llave")) { toast("Para ver el gráfico pon tu llave de GitHub en ⚙️", 4000); return; }
   fijaModoGraf($("graf").classList.contains("on"));
@@ -3218,7 +3220,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.15-6";
+const APP_VERSION = "2026.11.15-7";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
