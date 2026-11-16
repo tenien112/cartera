@@ -165,6 +165,26 @@ def historial(h, entrada):
     return h
 
 
+# ---------------------------------------------------------------- POLITICO Poll of Polls
+POL_P = {"PP": "pp", "PSOE": "psoe", "VOX": "vox", "FA": "fa", "Podemos": "podemos"}
+
+
+def politico():
+    """Media de TODAS las encuestas (POLITICO Poll of Polls) y las encuestas de los últimos 10 días."""
+    d = json.loads(get("https://www.politico.eu/wp-json/politico/v1/poll-of-polls/ES-parliament", True))
+    t = d["trends"]["kalman"][-1]
+    media = {v: round(t["parties"][k], 1) for k, v in POL_P.items() if k in t["parties"]}
+    lim = (dt.date.fromisoformat(t["date"]) - dt.timedelta(days=10)).isoformat()
+    lista = []
+    for x in reversed(d["polls"]):
+        if x.get("date", "") < lim:
+            break
+        lista.append({"firma": x.get("firm"), "fecha": x.get("date"), "muestra": x.get("sample_size"),
+                      **{v: x["parties"].get(k) for k, v in POL_P.items()}})
+    return {"fecha": t["date"], "media": media, "encuestas": lista,
+            "url": "https://www.politico.eu/europe-poll-of-polls/national-parliament-voting-intention/spain/"}
+
+
 # ---------------------------------------------------------------- APUESTAS
 def polymarket(slug_ini, buscar):
     ev = None
@@ -191,6 +211,25 @@ def polymarket(slug_ini, buscar):
     return precios, "https://polymarket.com/event/" + ev["slug"]
 
 
+# ---------------------------------------------------------------- MANIFOLD (dinero ficticio)
+MANIFOLD = {"gobierno": ("t2hIcyupSt", "Próximo presidente del Gobierno"),
+            "ganar": ("dssO0cOpPU", "Partido ganador")}
+MF_NOMBRES = {"pp": ("feij", "pp"), "psoe": ("s\u00e1nchez", "sanchez", "psoe"), "vox": ("abascal", "vox")}
+
+
+def manifold(clave, hoy):
+    mid, mercado = MANIFOLD[clave]
+    m = json.loads(get("https://api.manifold.markets/v0/market/" + mid, True))
+    ent = {"casa": "Manifold (dinero ficticio)", "mercado": mercado, "fecha": hoy, "tipo": "prob",
+           "pp": None, "psoe": None, "vox": None, "url": m.get("url") or "https://manifold.markets"}
+    for a in m.get("answers", []):
+        t = a.get("text", "").lower()
+        for k, cl in MF_NOMBRES.items():
+            if ent[k] is None and any(re.search(r"\b" + re.escape(c), t) for c in cl):
+                ent[k] = round(a.get("probability", 0) * 100, 1)
+    return ent
+
+
 def apuestas(d, hoy):
     hechos = []
     try:
@@ -210,6 +249,13 @@ def apuestas(d, hoy):
         hechos.append("ganar")
     except Exception as e:
         print("Polymarket ganar:", e)
+    for clave in ("gobierno", "ganar"):
+        try:
+            ent = manifold(clave, hoy)
+            d[clave] = [x for x in d.get(clave, []) if x.get("casa") != ent["casa"]] + [ent]
+            hechos.append("manifold-" + clave)
+        except Exception as e:
+            print("Manifold", clave, ":", e)
     # Fuera las cuotas de casas que llevan más de 7 días sin renovarse
     lim = (dt.date.fromisoformat(hoy) - dt.timedelta(days=7)).isoformat()
     for clave in ("gobierno", "ganar"):
@@ -247,6 +293,7 @@ def registrar(sello, d, a):
     ent = {
         "enc": {k: media(lista, k, f2) for k in ("pp", "psoe", "vox", "fa", "podemos")},
         "fuentes": [f"{x.get('instituto')} {x.get('fecha')}" for x in lista],
+        "todas": (d.get("politico") or {}).get("media"),
         "gob": {k: media(a.get("gobierno", []), k, prob) for k in ("pp", "psoe", "vox")},
         "gan": {k: media(a.get("ganar", []), k, prob) for k in ("pp", "psoe", "vox")},
     }
@@ -281,6 +328,11 @@ def main():
     except Exception as e:
         fallos.append("encuestas")
         print("ERROR encuestas:", e)
+    try:
+        d["politico"] = politico()
+        print("POLITICO:", d["politico"]["fecha"], d["politico"]["media"], len(d["politico"]["encuestas"]), "encuestas")
+    except Exception as e:
+        print("POLITICO:", e)
     d["actualizado"] = sello
     guardar("datos.json", d)
 
@@ -288,7 +340,7 @@ def main():
     with open(os.path.join(AQUI, "apuestas.json"), encoding="utf-8") as f:
         a = json.load(f)
     hechos = apuestas(a, hoy)
-    if not hechos:
+    if not any(h in hechos for h in ('gobierno', 'ganar')) and not hechos:
         fallos.append("apuestas")
     a["historial"] = historial(a.get("historial", []), {
         "fecha": hoy,
