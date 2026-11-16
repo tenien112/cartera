@@ -5,25 +5,27 @@ def g(u):
         r=urllib.request.urlopen(urllib.request.Request(u,headers=NAV),timeout=30);b=r.read().decode("utf-8","replace");print("OK",r.status,u,len(b));return b
     except urllib.error.HTTPError as e: print("ERR",e.code,u);return ""
     except Exception as e: print("EXC",u,e);return ""
-# Manifold
-for q in ["spain election","spanish general election","feijoo","sanchez prime minister"]:
-    b=g("https://api.manifold.markets/v0/search-markets?term="+urllib.parse.quote(q)+"&filter=open&limit=20")
-    try:
-        for m in json.loads(b): print(" MF",m.get("id"),m.get("question"),m.get("probability"),m.get("outcomeType"),m.get("volume"))
-    except Exception as x: print(x)
-# Metaculus
-b=g("https://www.metaculus.com/api/posts/?search=spain%20election&statuses=open&limit=20")
-try:
-    for p in json.loads(b).get("results",[]): print(" MC",p.get("id"),p.get("title"))
-except Exception as x: print(x)
-# Politico poll of polls
-for u in ["https://www.politico.eu/europe-poll-of-polls/national-parliament-voting-intention/spain/",
-          "https://www.politico.eu/wp-json/politico/v1/poll-of-polls/ES-parliament",
-          "https://filipvanlaenen.github.io/eopaod/es.csv",
-          "https://storage.googleapis.com/asapop-website-20220812/_csv/es.csv",
-          "https://electocracia.com/","https://www.electomania.es/","https://electionbettingodds.com/",
-          "https://www.betfair.es/exchange/plus/es/pol%C3%ADtica-apuestas-2378961",
-          "https://sports.bwin.es/es/sports/pol%C3%ADtica-102","https://www.bet365.es/","https://www.sportium.es/",
-          "https://www.marca.com/apuestas/","https://www.oddsportal.com/politics/"]:
-    b=g(u)
-    if b and u.endswith(".csv"): print(b[:600])
+for i in ["t2hIcyupSt","dssO0cOpPU","PNEAp0I5yn"]:
+    m=json.loads(g("https://api.manifold.markets/v0/market/"+i))
+    print(" MF",m["question"],m.get("closeTime"),m.get("uniqueBettorCount"))
+    for a in m.get("answers",[]): print("    ",a.get("text"),round(a.get("probability",0)*100,1))
+b=g("https://www.politico.eu/wp-json/politico/v1/poll-of-polls/ES-parliament")
+d=json.loads(b);print(type(d), list(d.keys())[:20] if isinstance(d,dict) else len(d))
+def show(x,dep=0,k=""):
+    if dep>3: return
+    if isinstance(x,dict):
+        for kk,v in list(x.items())[:12]:
+            print("  "*dep+kk, type(v).__name__, (str(v)[:150] if not isinstance(v,(dict,list)) else len(v)))
+            show(v,dep+1)
+    elif isinstance(x,list) and x:
+        print("  "*dep+"[0]:"); show(x[0],dep+1)
+        print("  "*dep+"[-1]:", str(x[-1])[:400])
+show(d)
+b=g("https://www.oddsportal.com/politics/")
+print(sorted(set(re.findall(r'href="(/politics/[^"]*spain[^"]*)"',b,re.I)))[:20])
+print(sorted(set(re.findall(r'/politics/[a-z0-9\-/]*spa[a-z0-9\-/]*',b,re.I)))[:20])
+b=g("https://www.oddsportal.com/politics/spain/")
+print(re.findall(r'(?i)(spain[^<"]{0,80})',b)[:15])
+b=g("https://electionbettingodds.com/")
+print(sorted(set(re.findall(r'href="([^"]*(?:spain|Spain)[^"]*)"',b))))
+b=g("https://sports.bwin.es/es/sports/pol%C3%ADtica-102");print(b[:500])
