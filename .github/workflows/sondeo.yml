@@ -1,0 +1,21 @@
+name: sondeo
+on:
+  push:
+    paths: ['.github/workflows/sondeo.yml']
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          curl -sL -A "RadarElecciones/1.0" "https://en.wikipedia.org/w/api.php?action=parse&page=Opinion_polling_for_the_next_Spanish_general_election&prop=wikitext&format=json&formatversion=2" -o wiki.json
+          python3 -c "import json;t=json.load(open('wiki.json'))['parse']['wikitext'];open('wiki.txt','w').write(t)"
+          head -c 25000 wiki.txt > wiki_head.txt
+          curl -sL "https://gamma-api.polymarket.com/public-search?q=spain%20prime%20minister" -o pm1.json
+          curl -sL "https://gamma-api.polymarket.com/events?closed=false&limit=50&tag_slug=spain" -o pm2.json
+          curl -sL "https://gamma-api.polymarket.com/public-search?q=spanish%20election" -o pm3.json
+          rm wiki.json; ls -la
+          git init -q && git checkout -q -b sondeo && git add . && git -c user.name=bot -c user.email=bot@x commit -qm sondeo
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" sondeo
