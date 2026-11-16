@@ -1,0 +1,27 @@
+name: elecciones
+on:
+  workflow_dispatch:
+  push:
+    paths: ["elecciones/actualizar.py", ".github/workflows/elecciones.yml"]
+  schedule:
+    - cron: "23 */2 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: elecciones
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encuestas y apuestas
+        run: python3 elecciones/actualizar.py
+      - name: Guardar
+        run: |
+          git config user.name "RADAR ELECCIONES"
+          git config user.email "actions@users.noreply.github.com"
+          git add elecciones/datos.json elecciones/apuestas.json
+          git commit -m "RADAR ELECCIONES: datos actualizados" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
