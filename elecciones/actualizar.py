@@ -17,7 +17,7 @@ MESES = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct
 
 
 NAV = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-       "Accept": "application/json, text/plain, */*", "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"}
+       "Accept": "application/json, text/html, */*"}
 
 
 def get(url, nav=False):
@@ -187,56 +187,8 @@ def polymarket(slug_ini, buscar):
     return precios, "https://polymarket.com/event/" + ev["slug"]
 
 
-SMK = "https://api.smarkets.com/v3/"
-SMK_NOMBRES = {"pp": ("feij", "pp", "partido popular", "people"), "psoe": ("s\u00e1nchez", "sanchez", "psoe", "socialist"),
-               "vox": ("abascal", "vox")}
-
-
-def smarkets(hoy):
-    """Smarkets (bolsa de apuestas): mercados de las generales españolas. Devuelve {'gobierno': ent, 'ganar': ent}."""
-    evs = []
-    for q in ("type_domain=politics&state=upcoming", "type_domain=politics&state=live"):
-        try:
-            evs += json.loads(get(SMK + "events/?" + q + "&limit=200", True)).get("events", [])
-        except Exception as e:
-            print("Smarkets eventos:", e)
-    evs = [e for e in evs if re.search(r"spain|spanish|espa", (e.get("name", "") + e.get("full_slug", "")).lower())]
-    print("Smarkets eventos España:", [(e["id"], e["name"]) for e in evs])
-    out = {}
-    for e in evs:
-        ms = json.loads(get(SMK + f"events/{e['id']}/markets/", True)).get("markets", [])
-        for m in ms:
-            nom = (m.get("name", "") + " " + e.get("name", "")).lower()
-            clave = "gobierno" if re.search(r"prime minister|presidente|next pm|government", nom) else \
-                    "ganar" if re.search(r"most seats|winner|largest|most votes|win", nom) else None
-            print("  mercado:", m["id"], m.get("name"), "->", clave)
-            if not clave or clave in out:
-                continue
-            cs = json.loads(get(SMK + f"markets/{m['id']}/contracts/", True)).get("contracts", [])
-            lp = json.loads(get(SMK + f"markets/{m['id']}/last_executed_prices/", True)).get("last_executed_prices", {}).get(str(m["id"]), [])
-            precio = {str(x.get("contract_id")): x.get("last_executed_price") for x in lp}
-            ent = {"casa": "Smarkets", "mercado": "Próximo presidente del Gobierno" if clave == "gobierno" else "Ganador de las elecciones",
-                   "fecha": hoy, "tipo": "prob", "pp": None, "psoe": None, "vox": None,
-                   "url": "https://smarkets.com/event/" + str(e["id"]) + (e.get("full_slug") or "")}
-            for c in cs:
-                n = c.get("name", "").lower()
-                pr = precio.get(str(c.get("id")))
-                for k, claves in SMK_NOMBRES.items():
-                    if ent[k] is None and pr and any(x in n for x in claves):
-                        ent[k] = round(float(pr) * 100 if float(pr) <= 1 else float(pr), 1)
-            if ent["pp"] or ent["psoe"]:
-                out[clave] = ent
-    return out
-
-
 def apuestas(d, hoy):
     hechos = []
-    try:
-        for clave, ent in smarkets(hoy).items():
-            d[clave] = [ent] + [x for x in d.get(clave, []) if x.get("casa") != "Smarkets"]
-            hechos.append("smarkets-" + clave)
-    except Exception as e:
-        print("Smarkets:", e)
     try:
         p, url = polymarket("next-prime-minister-of-spain", "next prime minister of spain")
         ent = {"casa": "Polymarket", "mercado": "Próximo presidente del Gobierno", "fecha": hoy, "tipo": "prob",
@@ -254,6 +206,11 @@ def apuestas(d, hoy):
         hechos.append("ganar")
     except Exception as e:
         print("Polymarket ganar:", e)
+    # Fuera las cuotas de casas que llevan más de 7 días sin renovarse
+    lim = (dt.date.fromisoformat(hoy) - dt.timedelta(days=7)).isoformat()
+    for clave in ("gobierno", "ganar"):
+        d[clave] = [x for x in d.get(clave, []) if x.get("fecha", "") >= lim]
+        d[clave] = [x for x in d[clave] if x.get("casa") != "Smarkets"]
     return hechos
 
 
