@@ -16,8 +16,12 @@ MEDIOS = {"Prisa": "El País / Cadena SER", "Atresmedia": "La Sexta / Antena 3",
 MESES = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 
 
-def get(url):
-    req = urllib.request.Request(url, headers=UA)
+NAV = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+       "Accept": "application/json, text/plain, */*", "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"}
+
+
+def get(url, nav=False):
+    req = urllib.request.Request(url, headers=NAV if nav else UA)
     with urllib.request.urlopen(req, timeout=40) as r:
         return r.read().decode("utf-8")
 
@@ -163,11 +167,11 @@ def historial(h, entrada):
 
 # ---------------------------------------------------------------- APUESTAS
 def polymarket(slug_ini, buscar):
-    eventos = json.loads(get("https://gamma-api.polymarket.com/events?closed=false&limit=100&tag_slug=spain"))
+    eventos = json.loads(get("https://gamma-api.polymarket.com/events?closed=false&limit=100&tag_slug=spain", True))
     ev = next((e for e in eventos if e.get("slug", "").startswith(slug_ini)), None)
     if not ev:
         q = urllib.parse.quote(buscar)
-        res = json.loads(get("https://gamma-api.polymarket.com/public-search?q=" + q)).get("events", [])
+        res = json.loads(get("https://gamma-api.polymarket.com/public-search?q=" + q, True)).get("events", [])
         ev = next((e for e in res if e.get("slug", "").startswith(slug_ini)), None)
     if not ev:
         raise RuntimeError("No encuentro el mercado " + slug_ini)
@@ -183,8 +187,56 @@ def polymarket(slug_ini, buscar):
     return precios, "https://polymarket.com/event/" + ev["slug"]
 
 
+SMK = "https://api.smarkets.com/v3/"
+SMK_NOMBRES = {"pp": ("feij", "pp", "partido popular", "people"), "psoe": ("s\u00e1nchez", "sanchez", "psoe", "socialist"),
+               "vox": ("abascal", "vox")}
+
+
+def smarkets(hoy):
+    """Smarkets (bolsa de apuestas): mercados de las generales españolas. Devuelve {'gobierno': ent, 'ganar': ent}."""
+    evs = []
+    for q in ("type_domain=politics&state=upcoming", "type_domain=politics&state=live"):
+        try:
+            evs += json.loads(get(SMK + "events/?" + q + "&limit=200", True)).get("events", [])
+        except Exception as e:
+            print("Smarkets eventos:", e)
+    evs = [e for e in evs if re.search(r"spain|spanish|espa", (e.get("name", "") + e.get("full_slug", "")).lower())]
+    print("Smarkets eventos España:", [(e["id"], e["name"]) for e in evs])
+    out = {}
+    for e in evs:
+        ms = json.loads(get(SMK + f"events/{e['id']}/markets/", True)).get("markets", [])
+        for m in ms:
+            nom = (m.get("name", "") + " " + e.get("name", "")).lower()
+            clave = "gobierno" if re.search(r"prime minister|presidente|next pm|government", nom) else \
+                    "ganar" if re.search(r"most seats|winner|largest|most votes|win", nom) else None
+            print("  mercado:", m["id"], m.get("name"), "->", clave)
+            if not clave or clave in out:
+                continue
+            cs = json.loads(get(SMK + f"markets/{m['id']}/contracts/", True)).get("contracts", [])
+            lp = json.loads(get(SMK + f"markets/{m['id']}/last_executed_prices/", True)).get("last_executed_prices", {}).get(str(m["id"]), [])
+            precio = {str(x.get("contract_id")): x.get("last_executed_price") for x in lp}
+            ent = {"casa": "Smarkets", "mercado": "Próximo presidente del Gobierno" if clave == "gobierno" else "Ganador de las elecciones",
+                   "fecha": hoy, "tipo": "prob", "pp": None, "psoe": None, "vox": None,
+                   "url": "https://smarkets.com/event/" + str(e["id"]) + (e.get("full_slug") or "")}
+            for c in cs:
+                n = c.get("name", "").lower()
+                pr = precio.get(str(c.get("id")))
+                for k, claves in SMK_NOMBRES.items():
+                    if ent[k] is None and pr and any(x in n for x in claves):
+                        ent[k] = round(float(pr) * 100 if float(pr) <= 1 else float(pr), 1)
+            if ent["pp"] or ent["psoe"]:
+                out[clave] = ent
+    return out
+
+
 def apuestas(d, hoy):
     hechos = []
+    try:
+        for clave, ent in smarkets(hoy).items():
+            d[clave] = [ent] + [x for x in d.get(clave, []) if x.get("casa") != "Smarkets"]
+            hechos.append("smarkets-" + clave)
+    except Exception as e:
+        print("Smarkets:", e)
     try:
         p, url = polymarket("next-prime-minister-of-spain", "next prime minister of spain")
         ent = {"casa": "Polymarket", "mercado": "Próximo presidente del Gobierno", "fecha": hoy, "tipo": "prob",
@@ -219,6 +271,33 @@ def guardar(nombre, d):
         f.write("\n")
 
 
+def registrar(sello, d, a):
+    """Registro de cada actualización (historial completo hasta el 29N).
+    Si la lanza Lorenzo con el botón ACTUALIZAR se guarda siempre;
+    si es la automática, solo cuando algo ha cambiado."""
+    ruta = os.path.join(AQUI, "registro.json")
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            r = json.load(f)
+    except Exception:
+        r = {"registro": []}
+    lista = d.get("encuestas", [])
+    f2 = lambda x, k: (x.get(k) or {}).get("pct")
+    ent = {
+        "enc": {k: media(lista, k, f2) for k in ("pp", "psoe", "vox", "fa", "podemos")},
+        "fuentes": [f"{x.get('instituto')} {x.get('fecha')}" for x in lista],
+        "gob": {k: media(a.get("gobierno", []), k, prob) for k in ("pp", "psoe", "vox")},
+        "gan": {k: media(a.get("ganar", []), k, prob) for k in ("pp", "psoe", "vox")},
+    }
+    boton = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    ult = r["registro"][-1] if r["registro"] else None
+    cambia = not ult or any(ult.get(k) != ent[k] for k in ent)
+    if boton or cambia:
+        r["registro"].append({"t": sello, "o": "tu" if boton else "auto", **ent})
+        guardar("registro.json", r)
+        print("Registro:", len(r["registro"]), "entradas")
+
+
 def main():
     t = ahora()
     sello = t.replace(microsecond=0).isoformat()
@@ -248,7 +327,7 @@ def main():
     with open(os.path.join(AQUI, "apuestas.json"), encoding="utf-8") as f:
         a = json.load(f)
     hechos = apuestas(a, hoy)
-    if len(hechos) < 2:
+    if not hechos:
         fallos.append("apuestas")
     a["historial"] = historial(a.get("historial", []), {
         "fecha": hoy,
@@ -256,6 +335,7 @@ def main():
         "gob_pp": media(a.get("gobierno", []), "pp", prob), "gob_psoe": media(a.get("gobierno", []), "psoe", prob)})
     a["actualizado"] = sello
     guardar("apuestas.json", a)
+    registrar(sello, d, a)
     print("Apuestas actualizadas:", hechos)
     if fallos:
         print("Falló:", fallos)
