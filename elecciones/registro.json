@@ -26,6 +26,33 @@
     "psoe": 23.1,
     "vox": 3.2
    }
+  },
+  {
+   "t": "2026-11-16T23:47:35+01:00",
+   "o": "auto",
+   "enc": {
+    "pp": 30.7,
+    "psoe": 29.2,
+    "vox": 18.2,
+    "fa": 5.7,
+    "podemos": 1.3
+   },
+   "fuentes": [
+    "40dB 2026-11-16",
+    "EM-Analytics 2026-11-16",
+    "SW Demoscopia 2026-11-16",
+    "SocioMétrica 2026-11-15"
+   ],
+   "gob": {
+    "pp": null,
+    "psoe": null,
+    "vox": null
+   },
+   "gan": {
+    "pp": 86.8,
+    "psoe": 23.1,
+    "vox": 3.2
+   }
   }
  ]
 }

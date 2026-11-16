@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-16T23:44:20+01:00",
+ "actualizado": "2026-11-16T23:47:35+01:00",
  "nota": "",
  "ganar": [
   {
@@ -23,35 +23,14 @@
    "url": "https://betbrothers.es/noticias/apuestas-elecciones-generales-espana-2026/"
   }
  ],
- "gobierno": [
-  {
-   "casa": "Polymarket",
-   "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-11-03",
-   "tipo": "prob",
-   "pp": 84,
-   "psoe": 7,
-   "vox": null,
-   "url": "https://www.riotimesonline.com/spain-traders-back-conservative-win-84-percent/"
-  },
-  {
-   "casa": "Casas españolas (comparador)",
-   "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-10-15",
-   "tipo": "cuota",
-   "pp": 1.25,
-   "psoe": 3.75,
-   "vox": 34.0,
-   "url": "https://www.casasdeapuestas.com/noticias/cis-apuestas-elecciones-generales-29n/"
-  }
- ],
+ "gobierno": [],
  "historial": [
   {
    "fecha": "2026-11-16",
    "gan_pp": 86.8,
    "gan_psoe": 23.1,
-   "gob_pp": 82.0,
-   "gob_psoe": 16.8
+   "gob_pp": null,
+   "gob_psoe": null
   }
  ]
 }
