@@ -1,0 +1,951 @@
+{{short description|none}}
+{{pp-sock|small=yes}}
+{{use dmy dates|date=October 2026}}
+In the run up to the [[2026 Spanish general election]], various organisations carry out [[opinion polling]] to gauge voting intention in [[Spain]] during the term of the [[15th Cortes Generales]]. Results of such polls are displayed in this article. The date range for these opinion polls is from the [[2023 Spanish general election|previous general election]], held on 23 July 2023, to the day the next election will be held, on 29 November 2026.
+
+Voting intention estimates refer mainly to a hypothetical [[Congress of Deputies]] election. Polls are listed in reverse chronological order, showing the most recent first and using the dates when the survey fieldwork was done, as opposed to the date of publication. Where the fieldwork dates are unknown, the date of publication is given instead. The highest percentage figure in each polling survey is displayed with its background shaded in the leading party's colour. If a tie ensues, this is applied to the figures with the highest percentages. The "Lead" columns on the right shows the percentage-point difference between the parties with the highest percentages in a poll.
+
+==Electoral polling==
+===Nationwide polling===
+====Graphical summary====
+{{wide image|OpinionPollingSpainGeneralElection2026.svg|750px|[[Local regression]] trend line of poll results from 23 July 2023 to the present day, with each line corresponding to a political party.}}
+
+====Voting intention estimates====
+The table below lists nationwide voting intention estimates. Refusals are generally excluded from the party vote percentages, while question wording and the treatment of "don't know" responses and those not intending to vote may vary between polling organisations. When available, seat projections determined by the polling organisations are displayed below (or in place of) the percentages in a smaller font; 176 seats are required for an [[absolute majority]] in the [[Congress of Deputies]].
+
+=====2026 (with Broad Front)=====
+{{Sticky header}}
+{| class="wikitable collapsible sticky-header" style="text-align:center; font-size:95%; line-height:16px;"
+|- style="height:42px;"
+! style="width:250px;" rowspan="2"| Polling firm/Commissioner
+! style="width:100px;" rowspan="2"| Fieldwork date
+! style="width:50px;" rowspan="2"| Sample size
+! style="width:45px;" rowspan="2"| Turnout
+! style="width:43px;"| [[File:Logo del PP (2022).svg|27px|link=People's Party (Spain)|PP]]
+! style="width:43px;"| [[File:Logotipo del PSOE.svg|25px|link=Spanish Socialist Workers' Party|PSOE]]
+! style="width:35px;"| [[File:VOX logo.svg|30px|link=Vox (political party)|Vox]]
+! style="width:35px;"| [[File:Frente AMPLIO.svg|35px|link=Broad Front (Spain)|FA]]
+! style="width:35px;"| [[File:Front Valencià logo.svg|35px|link=Valencian Front|FV]]
+! style="width:35px;"| [[File:ERC icono 2025.svg|30px|link=Republican Left of Catalonia|ERC]]
+! style="width:35px;"| [[File:Junts per Catalunya (2020).svg|30px|link=Together for Catalonia (2020)|Junts]]
+! style="width:35px;"| [[File:Icono de EH Bildu (2023).svg|28px|link=EH Bildu|EH Bildu]]
+! style="width:35px;"| [[File:Icono EAJ-PNV 2025.svg|25px|link=Basque Nationalist Party|PNV]]
+! style="width:35px;"| [[File:BNG logo.svg|30px|link=Galician Nationalist Bloc|BNG]]
+! style="width:35px;"| [[File:Coalicion Canaria 2017.png|30px|link=Canarian Coalition|CCa]]
+! style="width:35px;"| [[File:Adelante Andalucía Isotipo, 2021.svg|30px|link=Adelante Andalucía (2021)]]
+! style="width:35px;"| [[File:Logo de Podemos (2022).svg|35px|link=Podemos (Spanish political party)|Podemos]]
+! style="width:35px;"| [[Se Acabó La Fiesta|SALF]]
+! style="width:30px;" rowspan="2"| Lead
+|-
+! style="color:inherit;background:{{party color|People's Party (Spain)}};"|
+! style="color:inherit;background:{{party color|Spanish Socialist Workers' Party}};"|
+! style="color:inherit;background:{{party color|Vox (political party)}};"|
+! style="color:inherit;background:{{party color|Broad Front (Spain)}};"|
+! style="color:inherit;background:{{party color|Valencian Front}};"|
+! style="color:inherit;background:{{party color|Republican Left of Catalonia}};"|
+! style="color:inherit;background:{{party color|Together for Catalonia (2020)}};"|
+! style="color:inherit;background:{{party color|EH Bildu (2023)}};"|
+! style="color:inherit;background:{{party color|Basque Nationalist Party}};"|
+! style="color:inherit;background:{{party color|Galician Nationalist Bloc}};"|
+! style="color:inherit;background:{{party color|Canarian Coalition}};"|
+! style="color:inherit;background:{{party color|Adelante Andalucía (2021)}};"|
+! style="color:inherit;background:{{party color|Podemos (Spanish political party, 2022)}};"|
+! style="color:inherit;background:{{party color|Se Acabó La Fiesta}};"|
+|-
+| 40dB/Prisa<ref>{{cite web |title=El PSOE remonta pero no altera la mayoría de la derecha |url=https://elpais.com/espana/elecciones-generales/2026-11-16/el-psoe-remonta-pero-no-altera-la-mayoria-de-la-derecha.html |language=es |work=El País |date=16 November 2026}}</ref><ref name="40dB15Nov26">{{cite web |title=Tracking 29-N (Día 4). 16 de noviembre de 2026 |url=https://ep00.epimg.net/infografias/encuestas40db/2026/11-tracking-electoral/informe_tracking_dia04.pdf |work=40dB |date=16 November 2026}}</ref>
+| 10–15 Nov
+| 2,500
+|?
+| {{Party shading/PP}}| '''31.5'''<br/>{{font|size=75%|font=Verdana|text=125/136}} <!-- PP ? (123/134) + UPN ? (2) -->
+| 30.3<br/>{{font|size=75%|font=Verdana|text=118/124}}
+| 18.0<br/>{{font|size=75%|font=Verdana|text=57/64}}
+| 4.2<br/>{{font|size=75%|font=Verdana|text=5/8}} <!-- FA 3.7% (5/6) + UPC 0.3% (0/1) + Ara Més 0.2% (0/1) -->
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=10}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=7}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 1.2
+|-
+| EM-Analytics/Electomanía<ref>{{cite web |title=Tracking ElectoPanel (16 nov): el PSOE avanza, con la suma de PP y Vox en 189 escaños |url=https://electomania.es/tracking-electopanel-16-nov-el-psoe-avanza-con-la-suma-de-pp-y-vox-en-189-escanos/ |language=es |work=Electomanía |date=16 November 2026}}</ref>
+| 9–15 Nov
+| 3,294
+|?
+| {{Party shading/PP}}| '''30.5'''<br/>{{font|size=75%|font=Verdana|text=124}}
+| 26.9<br/>{{font|size=75%|font=Verdana|text=113}}
+| 18.9<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 3.6
+|-
+| SW Demoscopia/La Séptima<ref name="SW15Nov26">{{cite web |title=Barómetro Electoral. Nº 12. Datos al 15 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4D1FAQGaqy1LWWU6ig/feedshare-document-sanitized-pdf/B4DaHmH8tOHIBA-/0/1794862207466?e=1795467600&v=beta&t=ja_hBbNUySAFAKb5NmWTOmoROtgqIJszn8h2xG_74Es |language=es |work=SW Demoscopia |date=16 November 2026}}</ref>
+| 26 Oct–15 Nov
+| 9,000
+|?
+| 28.8<br/>{{font|size=75%|font=Verdana|text=114/121}} <!-- PP 28.6% (112/119) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.8'''<br/>{{font|size=75%|font=Verdana|text=128/134}}
+| 16.8<br/>{{font|size=75%|font=Verdana|text=53/61}}
+| colspan="2"| 7.4<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.8<br/>{{font|size=75%|font=Verdana|text=11/13}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 3.0
+|-
+| SocioMétrica/El Español<ref>{{cite web |title=Sondeo a dos semanas del 29-N: el PSOE recorta medio punto al PP pero la derecha se mantiene en 198 escaños frente a 148 de Sánchez y todos sus socios |url=https://www.elespanol.com/espana/politica/20261115/sondeo-semanas-psoe-recorta-medio-punto-pp-derecha-mantiene-escanos-frente-sanchez-socios/1003744459132_0.html |language=es |work=El Español |date=15 November 2026}}</ref>
+| 1 Sep–15 Nov
+| 5,923
+|?
+| {{Party shading/PP}}| '''32.1'''<br/>{{font|size=75%|font=Verdana|text=132}} <!-- PP 31.6% (130) + UPN 0.5% (2) -->
+| 27.8<br/>{{font|size=75%|font=Verdana|text=110}}
+| 19.1<br/>{{font|size=75%|font=Verdana|text=67}}
+| 5.1<br/>{{font|size=75%|font=Verdana|text=6}} <!-- FA 4.4% (5) + CHA 0.3% (1) + UPC 0.2% (0) + Ara Més 0.2% (0) -->
+| 0.9<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.3
+|-
+| Sigma Dos/El Mundo<ref>{{cite web |title=El PSOE hunde todavía más al Frente Amplio y se coloca a menos de cinco puntos del PP |url=https://www.elmundo.es/elecciones/elecciones-generales/2026/11/16/6afb2ef1fc6c834a4a8b4589.html |language=es |work=El Mundo |date=16 November 2026}}</ref>
+| 11–14 Nov
+| 3,002
+| 77.0
+| {{Party shading/PP}}| '''30.8'''<br/>{{font|size=75%|font=Verdana|text=123/129}}
+| 26.1<br/>{{font|size=75%|font=Verdana|text=107/113}}
+| 19.8<br/>{{font|size=75%|font=Verdana|text=63/68}}
+| 5.5<br/>{{font|size=75%|font=Verdana|text=9/10}} <!-- FA 5.0% (8/9) + UPC 0.5% (1) -->
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=8/9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=6/8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.7
+|-
+| Sondaxe/La Voz de Galicia<ref>{{cite web |title=El PSOE quita tres escaños al PP y reduce la ventaja de Feijoo a 18 actas |url=https://www.lavozdegalicia.es/noticia/galicia/2026/11/16/psoe-recorta-tres-escanos-pp-sigue-primera-fuerza/0003_202611G16P5991.htm |language=es |work=La Voz de Galicia |date=16 November 2026}}</ref>
+| 10–14 Nov
+| 1,000
+|?
+| {{Party shading/PP}}| '''30.2'''<br/>{{font|size=75%|font=Verdana|text=127}}
+| 26.7<br/>{{font|size=75%|font=Verdana|text=109}}
+| 17.6<br/>{{font|size=75%|font=Verdana|text=65}}
+| 7.0<br/>{{font|size=75%|font=Verdana|text=10}} <!-- FA 6.5% (8) + UPC 0.5% (2) -->
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=11}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=8}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=2}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 3.5
+|-
+| 40dB/Prisa<ref>{{cite web |title=El PSOE gana por la izquierda lo que pierde por la derecha, según el tercer ‘tracking’ de la campaña |url=https://elpais.com/espana/elecciones-generales/2026-11-15/el-psoe-gana-por-la-izquierda-lo-que-pierde-por-la-derecha-segun-el-tercer-tracking-de-la-campana.html |language=es |work=El País |date=15 November 2026}}</ref><ref name="40dB14Nov26">{{cite web |title=Tracking 29-N (Día 3). 15 de noviembre de 2026 |url=https://elpais.com/infografias/encuestas40db/2026/11-tracking-electoral/informe_tracking_dia03.pdf |work=40dB |date=15 November 2026}}</ref>
+| 10–14 Nov
+| 2,000
+|?
+| {{Party shading/PP}}| '''31.4'''<br/>{{font|size=75%|font=Verdana|text=125/136}} <!-- PP ? (123/134) + UPN ? (2) -->
+| 29.9<br/>{{font|size=75%|font=Verdana|text=117/123}}
+| 18.3<br/>{{font|size=75%|font=Verdana|text=59/65}}
+| 4.2<br/>{{font|size=75%|font=Verdana|text=5/8}} <!-- FA 3.7% (5/6) + UPC 0.3% (0/1) + Ara Més 0.2% (0/1) -->
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=10}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=7}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 1.5
+|-
+| EM-Analytics/Electomanía<ref>{{cite web |title=Tracking ElectoPanel (15 nov): Vox recupera el 19% y araña escaños a PP y PSOE |url=https://electomania.es/tracking-electopanel-15-nov-vox-recupera-el-19-y-arana-escanos-a-pp-y-psoe/ |language=es |work=Electomanía |date=15 November 2026}}</ref>
+| 9–14 Nov
+| 2,617
+|?
+| {{Party shading/PP}}| '''30.7'''<br/>{{font|size=75%|font=Verdana|text=126}}
+| 26.7<br/>{{font|size=75%|font=Verdana|text=109}}
+| 19.0<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.0<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=10}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.0
+|-
+| SW Demoscopia/La Séptima<ref name="SW14Nov26">{{cite web |title=Barómetro Electoral. Nº 11. Datos al 14 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4D1FAQHy_LmwM6fO0A/feedshare-document-url-metadata-scrapper-pdf/B4DaHmHwI1JMA8-/0/1794862155903?e=1795467600&v=beta&t=2qih5jf0cLKsJs3IuBPp_1PNEXwfQWDuiDrWbOJc92Q |language=es |work=SW Demoscopia |date=15 November 2026}}</ref>
+| 26 Oct–14 Nov
+| 8,500
+|?
+| 28.6<br/>{{font|size=75%|font=Verdana|text=114/120}} <!-- PP 28.4% (112/118) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.7'''<br/>{{font|size=75%|font=Verdana|text=129/134}}
+| 16.9<br/>{{font|size=75%|font=Verdana|text=54/61}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.8<br/>{{font|size=75%|font=Verdana|text=11/13}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 3.1
+|-
+| IMOP/El Confidencial<ref>{{cite web |title=La derecha consolida su ventaja y las izquierdas territoriales se comen a Frente Amplio y Podemos |url=https://www.elconfidencial.com/espana/2026-11-16/encuesta-imop-cuarta-oleada-derecha-ventaja-izquierdas-territoriales-frente-amplio-podemos-cbtr_4464610/ |language=es |work=El Confidencial |date=16 November 2026}}</ref><ref>{{cite web |title=ESPAÑA. Elecciones generales. Encuesta IMOP Insights 16/11/2026 |url=https://www.electografica.com/2026/11/encuesta-imop-insights-261116.html |language=es |work=Electográfica |date=16 November 2026}}</ref>
+| 10–13 Nov
+| 1,000
+|?
+| {{Party shading/PP}}| '''31.5'''<br/>{{font|size=75%|font=Verdana|text=128}}
+| 26.9<br/>{{font|size=75%|font=Verdana|text=109}}
+| 19.0<br/>{{font|size=75%|font=Verdana|text=66}}
+| colspan="2"| 6.9<br/>{{font|size=75%|font=Verdana|text=11}}
+| 2.9<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.5<br/>{{font|size=75%|font=Verdana|text=1}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=0}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.6
+|-
+| 40dB/Prisa<ref>{{cite web |title=La diferencia entre PP y PSOE se estrecha, según el ‘tracking’ diario de 40dB |url=https://elpais.com/espana/elecciones-generales/2026-11-14/la-diferencia-entre-pp-y-psoe-se-estrecha-segun-el-tracking-diario-de-40db.html |language=es |work=El País |date=14 November 2026}}</ref><ref name="40dB13Nov26">{{cite web |title=Tracking 29-N (Día 2). 14 de noviembre de 2026 |url=https://elpais.com/infografias/encuestas40db/2026/11-tracking-electoral/informe_tracking_dia02.pdf |work=40dB |date=14 November 2026}}</ref>
+| 10–13 Nov
+| 1,500
+|?
+| {{Party shading/PP}}| '''31.1'''<br/>{{font|size=75%|font=Verdana|text=123/134}} <!-- PP ? (121/132) + UPN ? (2) -->
+| 29.8<br/>{{font|size=75%|font=Verdana|text=116/123}}
+| 18.5<br/>{{font|size=75%|font=Verdana|text=61/67}}
+| 4.0<br/>{{font|size=75%|font=Verdana|text=4/8}} <!-- FA 3.5% (4/6) + UPC 0.3% (0/1) + Ara Més 0.2% (0/1) -->
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=10}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=7}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 1.3
+|-
+| InvyMark/laSexta<ref>{{cite web |title=Barómetro laSexta. PP y Vox se mantienen por encima del 51% de los votos frente a un bloque de la izquierda que no remonta |url=https://www.lasexta.com/elecciones/generales/barometro-lasexta-vox-mantienen-encima-51-votos-frente-bloque-izquierda-que-remonta_202611166afad474ea8d897997870c83.html |work=laSexta |date=16 November 2026}}</ref>
+| 9–13 Nov
+|?
+|?
+| {{Party shading/PP}}| '''32.2'''
+| 28.2
+| 19.1
+| colspan="2"| 6.4
+| –
+| –
+| –
+| –
+| –
+| –
+| –
+| –
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.0
+|-
+| Sondaxe/La Voz de Galicia<ref>{{cite web |title=La suma de PP y Vox superaría la absoluta, con 195 escaños, frente a 106 del PSOE |url=https://www.lavozdegalicia.es/noticia/espana/2026/11/14/suma-pp-vox-superaria-absoluta-195-escanos-frente-106-psoe/00031794683613056404784.htm |language=es |work=La Voz de Galicia |date=15 November 2026}}</ref>
+| 9–13 Nov
+| 1,000
+|?
+| {{Party shading/PP}}| '''30.8'''<br/>{{font|size=75%|font=Verdana|text=130}}
+| 26.4<br/>{{font|size=75%|font=Verdana|text=106}}
+| 18.2<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.4<br/>{{font|size=75%|font=Verdana|text=10}} <!-- FA 6.2% (8) + Ara Més 0.2% (1) + UPC ? (1) -->
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=9}}
+|?<br/>{{font|size=75%|font=Verdana|text=6}}
+|?<br/>{{font|size=75%|font=Verdana|text=9}}
+|?<br/>{{font|size=75%|font=Verdana|text=5}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.4
+|-
+| EM-Analytics/Electomanía<ref name="EM13Nov26">{{cite web |title=Tracking ElectoPanel (14 nov): PP y PSOE avanzan con Vox a la baja |url=https://electomania.es/tracking-electopanel-14-nov-pp-y-psoe-avanzan-con-vox-a-la-baja/ |language=es |work=Electomanía |date=14 November 2026}}</ref>
+| 9–13 Nov
+| 2,348
+|?
+| {{Party shading/PP}}| '''30.6'''<br/>{{font|size=75%|font=Verdana|text=128}}
+| 26.5<br/>{{font|size=75%|font=Verdana|text=110}}
+| 18.8<br/>{{font|size=75%|font=Verdana|text=62}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.1
+|-
+| Sigma Dos/El Mundo<ref>{{cite web |title=PP y Vox se aferran al 51% de los votos y hasta 199 escaños con un PSOE estancado |url=https://www.elmundo.es/elecciones/elecciones-generales/2026/11/15/6af8afeae9cf4ab47b8b4586.html |language=es |work=El Mundo |date=15 November 2026}}</ref>
+| 3–13 Nov
+| 5,370
+|?
+| {{Party shading/PP}}| '''31.0'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 25.6<br/>{{font|size=75%|font=Verdana|text=105/111}}
+| 19.7<br/>{{font|size=75%|font=Verdana|text=62/67}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=10/11}} <!-- FA 5.6% (9/10) + UPC 0.5% (1) -->
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=9/10}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.9<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.4
+|-
+| SW Demoscopia/La Séptima<ref name="SW13Nov26">{{cite web |title=Barómetro Electoral. Nº 10. Datos al 13 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQF4uVYjyqBHIg/feedshare-document-url-metadata-scrapper-pdf/B4EaHfkZh1HoA4-/0/1794752224821?e=1795363200&v=beta&t=KreEjQqF1fe6VqBLWWTsBxF8z6Q5_cHkx-VwSqQSCC0 |language=es |work=SW Demoscopia |date=14 November 2026}}</ref>
+| 26 Oct–13 Nov
+| 8,000
+|?
+| 28.5<br/>{{font|size=75%|font=Verdana|text=113/120}} <!-- PP 28.3% (111/118) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.7'''<br/>{{font|size=75%|font=Verdana|text=129/134}}
+| 17.1<br/>{{font|size=75%|font=Verdana|text=55/62}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.8<br/>{{font|size=75%|font=Verdana|text=11/13}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 3.2
+|-
+| Target Point/El Debate<ref>{{cite web |title=El PSOE activa a medio millón de votantes y recorta pero no pone en riesgo la mayoría absoluta del PP y Vox |url=https://www.eldebate.com/espana/20261116/psoe-activa-medio-millon-votantes-recorta-no-pone-riesgo-mayoria-absoluta-pp-vox_480764.html |language=es |work=El Debate |date=16 November 2026}}</ref>
+| 12 Nov
+| 1,013
+| 73.1
+| {{Party shading/PP}}| '''30.6'''<br/>{{font|size=75%|font=Verdana|text=125/129}}
+| 27.0<br/>{{font|size=75%|font=Verdana|text=110/114}}
+| 18.7<br/>{{font|size=75%|font=Verdana|text=64/68}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=11}}
+|?<br/>{{font|size=75%|font=Verdana|text=13/14}}
+|?<br/>{{font|size=75%|font=Verdana|text=3/4}}
+|?<br/>{{font|size=75%|font=Verdana|text=7/8}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2/3}}
+|?<br/>{{font|size=75%|font=Verdana|text=0/1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 3.6
+|-
+| Data10/Okdiario<ref>{{cite web |title=La campaña de Sánchez contra OKDIARIO no da frutos: el PSOE se queda en 104 escaños frente a la holgada mayoría de PP y Vox |url=https://okdiario.com/espana/campana-sanchez-contra-okdiario-no-da-frutos-psoe-queda-104-escanos-frente-holgada-mayoria-pp-vox-20904749 |language=es |work=Okdiario |date=16 November 2026}}</ref>
+| 11–12 Nov
+| 1,500
+|?
+| {{Party shading/PP}}| '''32.0'''<br/>{{font|size=75%|font=Verdana|text=133}} <!-- PP 31.7% (131) + UPN 0.3% (2) -->
+| 25.5<br/>{{font|size=75%|font=Verdana|text=104}}
+| 20.4<br/>{{font|size=75%|font=Verdana|text=71}}
+| colspan="2"| 6.7<br/>{{font|size=75%|font=Verdana|text=9}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=10}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.7<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=4}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 6.5
+|-
+| 40dB/Prisa<ref>{{cite web |title=La campaña arranca con la derecha en el horizonte de los 190 escaños |url=https://elpais.com/espana/elecciones-generales/2026-11-13/la-campana-arranca-con-la-derecha-en-el-horizonte-de-los-190-escanos.html |language=es |work=El País |date=13 November 2026}}</ref><ref name="40dB12Nov26">{{cite web |title=Tracking 29-N (Día 1). 13 de noviembre de 2026 |url=https://elpais.com/infografias/encuestas40db/2026/11-tracking-electoral/Informe_tracking_dia01.pdf |work=40dB |date=13 November 2026}}</ref>
+| 10–12 Nov
+| 1,000
+|?
+| {{Party shading/PP}}| '''31.5'''<br/>{{font|size=75%|font=Verdana|text=124/137}} <!-- PP ? (122/135) + UPN ? (2) -->
+| 29.4<br/>{{font|size=75%|font=Verdana|text=113/121}}
+| 18.8<br/>{{font|size=75%|font=Verdana|text=61/70}}
+| 4.0<br/>{{font|size=75%|font=Verdana|text=4/8}} <!-- FA 3.5% (4/6) + UPC 0.3% (0/1) + Ara Més 0.2% (0/1) -->
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=10}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=7}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 2.1
+|-
+| EM-Analytics/Electomanía<ref>{{cite web |title=ElectoPanel (13 nov): el PP mejora y Vox baja ligeramente |url=https://electomania.es/electopanel-13-nov-el-pp-mejora-y-vox-baja-ligeramente/ |language=es |work=Electomanía |date=13 November 2026}}</ref>
+| 9–12 Nov
+| 1,901
+|?
+| {{Party shading/PP}}| '''30.4'''<br/>{{font|size=75%|font=Verdana|text=125}}
+| 26.1<br/>{{font|size=75%|font=Verdana|text=110}}
+| 19.0<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.2<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.3<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.3
+|-
+| NC Report/La Razón<ref>{{cite web |title=La mayoría de PP y Vox resiste en el arranque de campaña con hasta 205 diputados |url=https://www.larazon.es/espana/mayoria-vox-resiste-arranque-campana-205-diputados_202611166afa6889ea8d89799786d4d1.html |language=es |work=La Razón |date=16 November 2026}}</ref>
+| 6–12 Nov
+| 1,000
+| 64.2
+| {{Party shading/PP}}| '''32.5'''<br/>{{font|size=75%|font=Verdana|text=137/139}} <!-- PP 32.1% (135/137) + UPN 0.4% (2) -->
+| 26.1<br/>{{font|size=75%|font=Verdana|text=102/104}}
+| 19.0<br/>{{font|size=75%|font=Verdana|text=66/68}}
+| colspan="2"| 7.6<br/>{{font|size=75%|font=Verdana|text=11/12}}
+| 1.9<br/>{{font|size=75%|font=Verdana|text=7/9}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=7/9}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7/8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 6.4
+|-
+| Sigma Dos/El Mundo<ref>{{cite web |title=La izquierda no encuentra revulsivo y PP y Vox crecen en votos hasta el 50,7% tras la huelga general |url=https://www.elmundo.es/elecciones/elecciones-generales/2026/11/13/6af73a35fdddffb36c8b45a0.html |language=es |work=El Mundo |date=13 November 2026}}</ref>
+| 3–12 Nov
+| 4,620
+| 76.9
+| {{Party shading/PP}}| '''31.0'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 25.4<br/>{{font|size=75%|font=Verdana|text=104/109}}
+| 19.7<br/>{{font|size=75%|font=Verdana|text=62/69}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=13/15}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=8/9}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.3<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.6
+|-
+| SW Demoscopia/La Séptima<ref name="SW12Nov26">{{cite web |title=Barómetro Electoral. Nº 9. Datos al 12 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQEhAsQJl7zl6A/feedshare-document-url-metadata-scrapper-pdf/B4EaHWmgzqIYA4-/0/1794601784411?e=1795208400&v=beta&t=ScsyOAQzuvjn-D4eIJW8sqrPuRm5wGHF8YJKXQdui3w |language=es |work=SW Demoscopia |date=13 November 2026}}</ref>
+| 26 Oct–12 Nov
+| 7,500
+|?
+| 28.7<br/>{{font|size=75%|font=Verdana|text=114/120}} <!-- PP 28.5% (112/118) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.6'''<br/>{{font|size=75%|font=Verdana|text=128/134}}
+| 17.1<br/>{{font|size=75%|font=Verdana|text=55/62}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=11/13}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.9
+|-
+| EM-Analytics/Electomanía<ref name="EM13Nov26"/><ref>{{cite web |title=ElectoPanel (12 nov): el PP pierde fuelle pero su suma con Vox sigue con amplia ventaja |url=https://electomania.es/electopanel-12-nov-el-pp-pierde-fuelle-pero-su-suma-con-vox-sigue-con-amplia-ventaja/ |language=es |work=Electomanía |date=12 November 2026}}</ref>
+| 9–11 Nov
+| 1,475
+|?
+| {{Party shading/PP}}| '''30.2'''<br/>{{font|size=75%|font=Verdana|text=125}}
+| 26.2<br/>{{font|size=75%|font=Verdana|text=111}}
+| 19.2<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=10}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.0
+|-
+| Sigma Dos/El Mundo<ref>{{cite web |title=El PP y Vox arrancan la campaña con una sólida mayoría absoluta y siguen sacando a votantes de la abstención |url=https://www.elmundo.es/elecciones/elecciones-generales/2026/11/12/6af60b3ee4d4d8845c8b4577.html |language=es |work=El Mundo |date=12 November 2026}}</ref>
+| 3–11 Nov
+| 3,870
+| 76.7
+| {{Party shading/PP}}| '''30.8'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 25.3<br/>{{font|size=75%|font=Verdana|text=103/108}}
+| 19.6<br/>{{font|size=75%|font=Verdana|text=63/70}}
+| 6.2<br/>{{font|size=75%|font=Verdana|text=10/11}} <!-- FA 5.8% (9/10) + UPC 0.4% (1) -->
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=8/9}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.3<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.5
+|-
+| SW Demoscopia/La Séptima<ref name="SW11Nov26">{{cite web |title=Barómetro Electoral. Nº 8. Datos al 11 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQEIFoc-ZNUG2g/feedshare-document-url-metadata-scrapper-pdf/B4EaHUn5MHHwA4-/0/1794568593111?e=1795176000&v=beta&t=g251Zpgmf1dK50lnJ1sENV5ixcBv3YbJ3aBi8HJXuh8 |language=es |work=SW Demoscopia |date=12 November 2026}}</ref>
+| 26 Oct–11 Nov
+| 7,000
+|?
+| 28.6<br/>{{font|size=75%|font=Verdana|text=113/120}} <!-- PP 28.4% (111/118) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.5'''<br/>{{font|size=75%|font=Verdana|text=129/134}}
+| 17.2<br/>{{font|size=75%|font=Verdana|text=55/62}}
+| colspan="2"| 7.3<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=11/13}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.9
+|-
+| SW Demoscopia/La Séptima<ref name="SW10Nov26">{{cite web |title=Barómetro Electoral. Nº 7. Datos al 10 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQFlPypzs0AgXw/feedshare-document-pdf-analyzed/B4EaHLqglWGoAY-/0/1794418283034?e=1795046400&v=beta&t=VcoO0q0v8lw_qfKeUYdu__2T9M5_frzmagCyYg-27q0 |language=es |work=SW Demoscopia |date=11 November 2026}}</ref>
+| 26 Oct–10 Nov
+| 6,500
+|?
+| 28.3<br/>{{font|size=75%|font=Verdana|text=112/118}} <!-- PP 28.1% (110/116) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.4'''<br/>{{font|size=75%|font=Verdana|text=128/134}}
+| 17.5<br/>{{font|size=75%|font=Verdana|text=57/64}}
+| colspan="2"| 7.4<br/>{{font|size=75%|font=Verdana|text=10/13}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 3.1
+|-
+| SW Demoscopia/La Séptima<ref name="SW9Nov26">{{cite web |title=Barómetro Electoral. Nº 6. Datos al 9 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQGrRqJGY0nvRw/feedshare-document-sanitized-pdf/B4EaHGkAC2KwA8-/0/1794332690070?e=1794949200&v=beta&t=Z6pzWyIwCXUFlIPpE0AwgkvrgbdJiHM-Vo6of4kjGj8 |language=es |work=SW Demoscopia |date=10 November 2026}}</ref>
+| 26 Oct–9 Nov
+| 6,000
+|?
+| 28.5<br/>{{font|size=75%|font=Verdana|text=113/119}} <!-- PP 28.3% (111/117) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.2'''<br/>{{font|size=75%|font=Verdana|text=127/132}}
+| 17.5<br/>{{font|size=75%|font=Verdana|text=58/65}}
+| colspan="2"| 7.5<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.6<br/>{{font|size=75%|font=Verdana|text=10/12}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.7
+|-
+| Winston/Artículo14<ref>{{cite web |title=El PP arranca la campaña con 25 escaños de ventaja sobre el PSOE y una mayoría holgada con Vox |url=https://www.articulo14.es/politica/el-pp-arranca-la-campana-con-25-escanos-de-ventaja-sobre-el-psoe-y-una-mayoria-holgada-con-vox-20261113.html |language=es |work=Artículo14 |date=13 November 2026}}</ref>
+| 5–8 Nov
+| 1,501
+|?
+| {{Party shading/PP}}| '''31.1'''<br/>{{font|size=75%|font=Verdana|text=134}}
+| 26.4<br/>{{font|size=75%|font=Verdana|text=109}}
+| 18.7<br/>{{font|size=75%|font=Verdana|text=64}}
+| colspan="2"| 8.4<br/>{{font|size=75%|font=Verdana|text=17}}
+| 2.3<br/>{{font|size=75%|font=Verdana|text=8}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| 1.9<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.7
+|-
+| EM-Analytics/Electomanía<ref name="EM13Nov26"/><ref>{{cite web |title=ElectoPanel (9 nov): la distancia entre PP y PSOE se reduce ligeramente |url=https://electomania.es/electopanel-9-nov-la-distancia-entre-pp-y-psoe-se-reduce-ligeramente/ |language=es |work=Electomanía |date=9 November 2026}}</ref>
+| 1–8 Nov
+| 2,531
+|?
+| {{Party shading/PP}}| '''30.5'''<br/>{{font|size=75%|font=Verdana|text=127}}
+| 25.9<br/>{{font|size=75%|font=Verdana|text=110}}
+| 19.0<br/>{{font|size=75%|font=Verdana|text=65}}
+| 6.2<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.6
+|-
+| SW Demoscopia/La Séptima<ref name="SW8Nov26">{{cite web |title=Barómetro Electoral. Nº 5. Datos al 8 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQHpQLCzKTXzvg/feedshare-document-pdf-analyzed/B4EaHCi1ykIEAY-/0/1794265277921?e=1795046400&v=beta&t=OVYwqJgAsQnvFoP91Vs-WUwdiPz08-6uNCtcHtkgCoc |language=es |work=SW Demoscopia |date=9 November 2026}}</ref>
+| 26 Oct–8 Nov
+| 5,500
+|?
+| 28.5<br/>{{font|size=75%|font=Verdana|text=113/120}} <!-- PP 28.3% (111/118) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.1'''<br/>{{font|size=75%|font=Verdana|text=127/132}}
+| 17.3<br/>{{font|size=75%|font=Verdana|text=57/64}}
+| colspan="2"| 7.6<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.6<br/>{{font|size=75%|font=Verdana|text=10/12}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.6
+|-
+| SocioMétrica/El Español<ref>{{cite web |title=La foto ante el inicio de campaña: PP-UPN tendría 136 escaños; Vox, 66; el PSOE, 108 y Frente Amplio, 5 |url=https://www.elespanol.com/espana/politica/20261108/pp-vox-suman-escanos-sanchez-recupera-perdio-urda-dimision-puente-sondeo-noche/1003744450645_0.html |language=es |work=El Español |date=8 November 2026}}</ref>
+| 1 Sep–8 Nov
+| 5,460
+|?
+| {{Party shading/PP}}| '''32.3'''<br/>{{font|size=75%|font=Verdana|text=136}} <!-- PP 32.0% (134) + UPN 0.3% (2) -->
+| 27.7<br/>{{font|size=75%|font=Verdana|text=108}}
+| 18.9<br/>{{font|size=75%|font=Verdana|text=66}}
+| 5.0<br/>{{font|size=75%|font=Verdana|text=6}} <!-- FA 4.4% (5) + CHA 0.3% (1) + UPC 0.2% (0) + Ara Més 0.1% (0) -->
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=9}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.5<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 4.6
+|-
+| SW Demoscopia/La Séptima<ref name="SW7Nov26">{{cite web |title=Barómetro Electoral. Nº 4. Datos al 7 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQGAE9qXXNttEQ/feedshare-document-sanitized-pdf/B4EaG_aoLXHoA8-/0/1794212792551?e=1794823200&v=beta&t=63_bT02P4exvR_s9mCewipYNPF26SQ8LoMo_P7sSiOA |language=es |work=SW Demoscopia |date=8 November 2026}}</ref>
+| 26 Oct–7 Nov
+| 5,000
+|?
+| 28.7<br/>{{font|size=75%|font=Verdana|text=114/121}} <!-- PP 28.5% (112/119) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''31.0'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 17.3<br/>{{font|size=75%|font=Verdana|text=58/64}}
+| colspan="2"| 7.6<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=9/12}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.3
+|-
+| DYM/Henneo<ref name="DYM6Nov26">{{cite web |title=El PP ganaría las elecciones y podría gobernar con VOX |url=https://www.diariodeleon.es/leon/261110/2102673/pp-ganaria-elecciones-podria-gobernar-vox.html |language=es |work=Diario de León |date=10 November 2026}}</ref>
+| 4–6 Nov
+| 1,025
+|?
+| {{Party shading/PP}}| '''33.1'''<br/>{{font|size=75%|font=Verdana|text=135/139}}
+| 27.3<br/>{{font|size=75%|font=Verdana|text=104/108}}
+| 18.6<br/>{{font|size=75%|font=Verdana|text=63/66}}
+| colspan="2"| 5.6<br/>{{font|size=75%|font=Verdana|text=8/10}}
+| –
+| –
+| –
+| –
+| –
+| –
+| –
+| 1.9<br/>{{font|size=75%|font=Verdana|text=1/2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.8
+|-
+| IMOP/El Confidencial<ref>{{cite web |title=La derecha recupera 6 escaños a la izquierda por el castigo al PSOE tras Urda y la dimisión de Puente |url=https://www.elconfidencial.com/espana/2026-11-08/derecha-recupera-seis-escanos-izquierda-castigo-psoe-urda-cbtr_4460900/ |language=es |work=El Confidencial |date=8 November 2026}}</ref><ref>{{cite web |title=ESPAÑA. Elecciones generales. Encuesta IMOP Insights 08/11/2026 |url=https://www.electografica.com/2026/11/encuesta-imop-insights-261108.html |language=es |work=Electográfica |date=8 November 2026}}</ref>
+| 2–6 Nov
+| 1,000
+|?
+| {{Party shading/PP}}| '''29.8'''<br/>{{font|size=75%|font=Verdana|text=126}}
+| 25.9<br/>{{font|size=75%|font=Verdana|text=106}}
+| 19.9<br/>{{font|size=75%|font=Verdana|text=70}}
+| colspan="2"| 8.1<br/>{{font|size=75%|font=Verdana|text=13}}
+| 2.6<br/>{{font|size=75%|font=Verdana|text=11}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.7<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.5<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=4}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.7<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 3.9
+|-
+| EM-Analytics/Electomanía<ref>{{cite web |title=ElectoPanel (8 nov): el bipartidismo cede terreno, Vox sube en escaños y EH Bildu se distancia del PNV |url=https://electomania.es/electopanel-8-nov-el-bipartidismo-cede-terreno-vox-sube-en-escanos-y-eh-bildu-se-distancia-del-pnv/ |language=es |work=Electomanía |date=8 November 2026}}</ref>
+| 1–6 Nov
+| 1,860
+|?
+| {{Party shading/PP}}| '''31.1'''<br/>{{font|size=75%|font=Verdana|text=131}}
+| 25.3<br/>{{font|size=75%|font=Verdana|text=108}}
+| 19.2<br/>{{font|size=75%|font=Verdana|text=66}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.2<br/>{{font|size=75%|font=Verdana|text=8}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.3<br/>{{font|size=75%|font=Verdana|text=0}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.9<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.8
+|-
+| Sigma Dos/El Mundo<ref>{{cite web |title=PP y Vox suman 199 diputados con un 50,4% votos y Sánchez no remonta la tragedia de los trenes |url=https://www.elmundo.es/espana/encuestas/2026/11/08/6af066bee85eceae5a8b4598.html |language=es |work=El Mundo |date=8 November 2026}}</ref>
+| 30 Oct–6 Nov
+| 4,172
+|?
+| {{Party shading/PP}}| '''31.0'''<br/>{{font|size=75%|font=Verdana|text=131/137}}
+| 25.2<br/>{{font|size=75%|font=Verdana|text=101/106}}
+| 19.4<br/>{{font|size=75%|font=Verdana|text=62/70}}
+| 6.9<br/>{{font|size=75%|font=Verdana|text=10/12}} <!-- FA 6.5% (9/11) + UPC 0.4% (1) -->
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 2.9<br/>{{font|size=75%|font=Verdana|text=8/9}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5/6}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=6/8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4/6}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.8
+|-
+| SW Demoscopia/La Séptima<ref name="SW6Nov26">{{cite web |title=Barómetro Electoral. Nº 3. Datos al 6 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQFZ9M82yro8Iw/feedshare-document-pdf-analyzed/B4EaG33yQBJgAY-/0/1794086218465?e=1795046400&v=beta&t=uNJl1bSK3Zmv5CVdrgdgbmkjbm9Bt4Fz_MHtKH6S8dw |language=es |work=SW Demoscopia |date=7 November 2026}}</ref>
+| 26 Oct–6 Nov
+| 4,500
+|?
+| 28.8<br/>{{font|size=75%|font=Verdana|text=115/122}} <!-- PP 28.6% (113/120) + UPN 0.2% (2) -->
+| {{Party shading/PSOE}}| '''30.8'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 17.2<br/>{{font|size=75%|font=Verdana|text=57/64}}
+| colspan="2"| 7.7<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.5<br/>{{font|size=75%|font=Verdana|text=9/12}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.0
+|-
+| GAD3/Vocento<ref>{{cite web |title=El accidente de Urda apenas altera los bloques para el 29N: la derecha suma 199 escaños |url=https://www.abc.es/espana/accidente-urda-apenas-altera-bloques-29n-derecha-20261108023004-nt.html |language=es |work=ABC |date=9 November 2026}}</ref><ref>{{cite web |title=Barómetro ABC. Estimación de voto nacional. Noviembre 2026 |url=https://www.gad3.com/barometro-abc-i-estimacion-de-voto-nacional-noviembre-2026/ |language=es |work=ABC |date=9 November 2026}}</ref>
+| 3–5 Nov
+| 1,502
+|?
+| {{Party shading/PP}}| '''31.9'''<br/>{{font|size=75%|font=Verdana|text=136}}
+| 25.9<br/>{{font|size=75%|font=Verdana|text=103}}
+| 18.6<br/>{{font|size=75%|font=Verdana|text=63}}
+| 6.0<br/>{{font|size=75%|font=Verdana|text=7}} <!-- FA 5.1% (6) + UPC 0.3% (0) + CHA 0.3% (0) + Ara Més 0.3% (1) -->
+| 1.5<br/>{{font|size=75%|font=Verdana|text=5}}
+| 2.7<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=8}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.6<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 6.0
+|-
+| Ateneo del Dato/elDiario.es<ref>{{cite web |title=El PSOE crece tras la dimisión de Óscar Puente pero PP y Vox mantienen la mayoria absoluta |url=https://www.eldiario.es/politica/psoe-crece-dimision-oscar-puente-pp-vox-mantienen-mayoria-absoluta_1_13643551.html |language=es |work=elDiario.es |date=8 November 2026}}</ref>
+| 2–5 Nov
+| 2,000
+|?
+| {{Party shading/PP}}| '''31.5'''<br/>{{font|size=75%|font=Verdana|text=123/133}}
+| 28.6<br/>{{font|size=75%|font=Verdana|text=108/116}}
+| 18.6<br/>{{font|size=75%|font=Verdana|text=61/69}}
+| colspan="2"| 6.1<br/>{{font|size=75%|font=Verdana|text=9/11}}
+| –
+| –
+| –
+| –
+| –
+| –
+| –
+| 1.5<br/>{{font|size=75%|font=Verdana|text=0}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 2.9
+|-
+| NC Report/La Razón<ref>{{cite web |title=Encuesta electoral 29N: El PP supera en 7 puntos a un PSOE que cae a 100 escaños |url=https://www.larazon.es/espana/gana-7-puntos-psoe-que-cae-100-escanos_202611096af1319903bbf30bb045239e.html |language=es |work=La Razón |date=9 November 2026}}</ref>
+| 2–5 Nov
+| 1,000
+| 64.3
+| {{Party shading/PP}}| '''33.0'''<br/>{{font|size=75%|font=Verdana|text=138/140}} <!-- PP 32.6% (136/138) + UPN 0.4% (2) -->
+| 25.6<br/>{{font|size=75%|font=Verdana|text=99/101}}
+| 19.3<br/>{{font|size=75%|font=Verdana|text=67/69}}
+| colspan="2"| 6.9<br/>{{font|size=75%|font=Verdana|text=9/10}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=7/8}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=8/9}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=4/5}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 2.4<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| –
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 7.4
+|-
+| SW Demoscopia/La Séptima<ref name="SW5Nov26">{{cite web |title=Barómetro Electoral. Nº 2. Datos al 5 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQGg7xbSrdGpkg/feedshare-document-pdf-analyzed/B4EaGw8W1yIgAc-/0/1793969976552?e=1795046400&v=beta&t=8IpctmM2_0m4UDTAj-75v3nzr5JpthVu4MZSqSdDO0I |language=es |work=SW Demoscopia |date=6 November 2026}}</ref>
+| 26 Oct–5 Nov
+| 4,000
+|?
+| 28.5<br/>{{font|size=75%|font=Verdana|text=114/120}} <!-- PP 28.3% (113/119) + UPN 0.2% (1) -->
+| {{Party shading/PSOE}}| '''31.0'''<br/>{{font|size=75%|font=Verdana|text=126/132}}
+| 17.2<br/>{{font|size=75%|font=Verdana|text=56/63}}
+| colspan="2"| 7.6<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.6<br/>{{font|size=75%|font=Verdana|text=10/12}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.3<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.5
+|-
+| 40dB/Prisa<ref>{{cite web |title=El bloque de la derecha mantiene su ventaja pero el PSOE se acerca al PP |url=https://elpais.com/espana/elecciones-generales/2026-11-09/el-bloque-de-la-derecha-mantiene-su-ventaja-pero-el-psoe-se-acerca-al-pp.html |language=es |work=El País |date=9 November 2026}}</ref><ref name="40dB4Nov26">{{cite web |title=Encuesta preelectoral. Noviembre 2026 |url=https://ep00.epimg.net/infografias/encuestas40db/2026/11-preelectoral/2026_11_preelectoral_informe.pdf |work=40dB |date=9 November 2026}}</ref>
+| 2–4 Nov
+| 2,000
+|?
+| {{Party shading/PP}}| '''31.9'''<br/>{{font|size=75%|font=Verdana|text=126/139}} <!-- PP ? (124/137) + UPN ? (2) -->
+| 29.9<br/>{{font|size=75%|font=Verdana|text=115/123}}
+| 18.0<br/>{{font|size=75%|font=Verdana|text=58/64}}
+| 3.9<br/>{{font|size=75%|font=Verdana|text=4/8}} <!-- FA 3.4% (4/6) + UPC 0.3% (0/1) + Ara Més 0.2% (0/1) -->
+| 1.1<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=10}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=7}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+|?<br/>{{font|size=75%|font=Verdana|text=2}}
+|?<br/>{{font|size=75%|font=Verdana|text=1}}
+|?<br/>{{font|size=75%|font=Verdana|text=3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=0/1}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 2.0
+|-
+| Sondaxe/La Voz de Galicia<ref>{{cite web |title=Feijoo adelanta a Sánchez y es el candidato preferido para gobernar tras el accidente de Urda |url=https://www.lavozdegalicia.es/noticia/espana/2026/11/06/feijoo-adelanta-pedro-sanchez-candidato-preferido-gobernar/00031793992905957222982.htm |language=es |work=La Voz de Galicia |date=8 November 2026}}</ref>
+| 2–4 Nov
+| 1,200
+|?
+| {{Party shading/PP}}| '''29.7'''
+| 27.3
+| 18.6
+| colspan="2"| 7.1
+| 2.9
+| 1.4
+| 1.5
+| 0.7
+| 0.9
+| 0.5
+| 2.3
+| 2.2
+| 1.6
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 2.4
+|-
+| EM-Analytics/Electomanía<ref name="EM13Nov26"/><ref>{{cite web |title=ElectoPanel (5 nov): SALF y Podemos, en solitario, empatan en la parte baja mientras PP y PSOE pierden fuelle |url=https://electomania.es/electopanel-5-nov-salf-y-podemos-en-solitario-empatan-en-la-parte-baja-mientras-pp-y-psoe-pierden-fuelle/ |language=es |work=Electomanía |date=5 November 2026}}</ref>
+| 1–4 Nov
+| 1,422
+|?
+| {{Party shading/PP}}| '''31.3'''<br/>{{font|size=75%|font=Verdana|text=133}}
+| 25.5<br/>{{font|size=75%|font=Verdana|text=108}}
+| 19.2<br/>{{font|size=75%|font=Verdana|text=64}}
+| 6.1<br/>{{font|size=75%|font=Verdana|text=12}}
+| 1.5<br/>{{font|size=75%|font=Verdana|text=3}}
+| 2.1<br/>{{font|size=75%|font=Verdana|text=8}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=7}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=5}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.3<br/>{{font|size=75%|font=Verdana|text=0}}
+| 1.0<br/>{{font|size=75%|font=Verdana|text=2}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.8<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|People's Party (Spain)}}; color:white;"| 5.8
+|-
+| SW Demoscopia/La Séptima<ref name="SW4Nov26">{{cite web |title=Barómetro Electoral. Nº 1. Datos al 4 de noviembre de 2026. Elecciones Generales 29 de noviembre de 2026 |url=https://media.licdn.com/dms/document/media/v2/D4E1FAQFdGLaJn2XUbg/feedshare-document-pdf-analyzed/B4EaGw7YODGsAY-/0/1793969720040?e=1795046400&v=beta&t=0J8YZ9lUA_paDke-Y4lVvbHW6OZxjHRE5hLawnGzR2s |language=es |work=SW Demoscopia |date=5 November 2026}}</ref>
+| 26 Oct–4 Nov
+| 3,500
+|?
+| 28.8<br/>{{font|size=75%|font=Verdana|text=116/122}} <!-- PP 28.6% (115/121) + UPN 0.2% (1) -->
+| {{Party shading/PSOE}}| '''30.9'''<br/>{{font|size=75%|font=Verdana|text=125/131}}
+| 17.0<br/>{{font|size=75%|font=Verdana|text=56/63}}
+| colspan="2"| 7.6<br/>{{font|size=75%|font=Verdana|text=11/14}}
+| 2.6<br/>{{font|size=75%|font=Verdana|text=10/12}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=3/5}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=6/7}}
+| 0.8<br/>{{font|size=75%|font=Verdana|text=3/4}}
+| 0.9<br/>{{font|size=75%|font=Verdana|text=2}}
+| 0.4<br/>{{font|size=75%|font=Verdana|text=1}}
+| 1.4<br/>{{font|size=75%|font=Verdana|text=2/3}}
+| 1.2<br/>{{font|size=75%|font=Verdana|text=0}}
+| 2.0<br/>{{font|size=75%|font=Verdana|text=0}}
+| style="background:{{party color|Spanish Socialist Workers' Party}}; color:white;"| 2.1
+|-
+| Data10/Okdiario<ref>{{cite web |title=El PSOE paga la tragedia de Urda: se hunde h
