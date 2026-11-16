@@ -167,12 +167,16 @@ def historial(h, entrada):
 
 # ---------------------------------------------------------------- APUESTAS
 def polymarket(slug_ini, buscar):
-    eventos = json.loads(get("https://gamma-api.polymarket.com/events?closed=false&limit=100&tag_slug=spain", True))
-    ev = next((e for e in eventos if e.get("slug", "").startswith(slug_ini)), None)
-    if not ev:
-        q = urllib.parse.quote(buscar)
-        res = json.loads(get("https://gamma-api.polymarket.com/public-search?q=" + q, True)).get("events", [])
-        ev = next((e for e in res if e.get("slug", "").startswith(slug_ini)), None)
+    ev = None
+    for q in (buscar, "spain general election", "spain"):
+        try:
+            res = json.loads(get("https://gamma-api.polymarket.com/public-search?q=" + urllib.parse.quote(q), True)).get("events", [])
+        except Exception as e:
+            print("Polymarket búsqueda", q, ":", e)
+            continue
+        ev = next((e for e in res if e.get("slug", "").startswith(slug_ini) and not e.get("closed")), None)
+        if ev:
+            break
     if not ev:
         raise RuntimeError("No encuentro el mercado " + slug_ini)
     precios = {}
