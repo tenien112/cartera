@@ -1,25 +1,123 @@
 {
-  "actualizado": "2026-11-16T07:10:00+01:00",
-  "nota": "",
-  "encuestas": [
-    {"instituto": "SocioMétrica", "medio": "El Español", "fecha": "2026-11-15",
-     "pp": {"pct": 31.6, "esc": "130"}, "psoe": {"pct": 27.8, "esc": "110"}, "vox": {"pct": 19.1, "esc": "67"},
-     "fa": {"pct": 4.7, "esc": "s/d"}, "podemos": {"pct": 1.2, "esc": "s/d"}, "ppvox": "197",
-     "url": "https://www.democrata.es/encuestas/elecciones-generales/encuesta-elecciones-generales-pp-pierde-seis-escanos-psoe-recorta-distancias/"},
-    {"instituto": "40dB", "medio": "El País / Cadena SER", "fecha": "2026-11-15",
-     "pp": {"pct": 31.4, "esc": "125-136"}, "psoe": {"pct": 29.9, "esc": "117-123"}, "vox": {"pct": 18.3, "esc": "59-65"},
-     "fa": {"pct": 3.7, "esc": "8-11"}, "podemos": {"pct": 1.3, "esc": "0-1"}, "ppvox": "s/d",
-     "url": "https://mapaelectoral.es/encuestas/"},
-    {"instituto": "SW Demoscopia", "medio": "La Séptima", "fecha": "2026-11-15",
-     "pp": {"pct": 28.4, "esc": "114-120"}, "psoe": {"pct": 31.7, "esc": "129-134"}, "vox": {"pct": 16.9, "esc": "54-61"},
-     "fa": {"pct": 7.3, "esc": "10-13"}, "podemos": {"pct": 1.7, "esc": "s/d"}, "ppvox": "s/d",
-     "url": "https://mapaelectoral.es/encuestas/"},
-    {"instituto": "Sondaxe", "medio": "La Voz de Galicia", "fecha": "2026-11-15",
-     "pp": {"pct": 30.8, "esc": "130"}, "psoe": {"pct": 26.4, "esc": "106"}, "vox": {"pct": 18.2, "esc": "65"},
-     "fa": {"pct": 6.4, "esc": "12"}, "podemos": {"pct": 2.2, "esc": "s/d"}, "ppvox": "195",
-     "url": "https://www.democrata.es/encuestas/elecciones-generales/tracking-encuesta-29n-hoy-sondaxe-15-noviembre-2026/"}
-  ],
-  "historial": [
-    {"fecha": "2026-11-16", "pp": 30.6, "psoe": 28.9, "vox": 18.1, "fa": 5.5}
-  ]
+ "actualizado": "2026-11-16T23:33:55+01:00",
+ "nota": "",
+ "encuestas": [
+  {
+   "instituto": "40dB",
+   "medio": "El País / Cadena SER",
+   "fecha": "2026-11-16",
+   "pp": {
+    "pct": 31.5,
+    "esc": "125-136"
+   },
+   "psoe": {
+    "pct": 30.3,
+    "esc": "118-124"
+   },
+   "vox": {
+    "pct": 18.0,
+    "esc": "57-64"
+   },
+   "fa": {
+    "pct": 4.2,
+    "esc": "5-8"
+   },
+   "podemos": {
+    "pct": 1.1,
+    "esc": "0-1"
+   },
+   "ppvox": "182-200",
+   "url": "https://elpais.com/espana/elecciones-generales/2026-11-16/el-psoe-remonta-pero-no-altera-la-mayoria-de-la-derecha.html"
+  },
+  {
+   "instituto": "EM-Analytics",
+   "medio": "Electomanía",
+   "fecha": "2026-11-16",
+   "pp": {
+    "pct": 30.5,
+    "esc": "124"
+   },
+   "psoe": {
+    "pct": 26.9,
+    "esc": "113"
+   },
+   "vox": {
+    "pct": 18.9,
+    "esc": "65"
+   },
+   "fa": {
+    "pct": 6.1,
+    "esc": "12"
+   },
+   "podemos": {
+    "pct": 1.2,
+    "esc": "2"
+   },
+   "ppvox": "189",
+   "url": "https://electomania.es/tracking-electopanel-16-nov-el-psoe-avanza-con-la-suma-de-pp-y-vox-en-189-escanos/"
+  },
+  {
+   "instituto": "SW Demoscopia",
+   "medio": "La Séptima",
+   "fecha": "2026-11-16",
+   "pp": {
+    "pct": 28.8,
+    "esc": "114-121"
+   },
+   "psoe": {
+    "pct": 31.8,
+    "esc": "128-134"
+   },
+   "vox": {
+    "pct": 16.8,
+    "esc": "53-61"
+   },
+   "fa": {
+    "pct": 7.4,
+    "esc": "10-13"
+   },
+   "podemos": {
+    "pct": 1.7,
+    "esc": "0-1"
+   },
+   "ppvox": "167-182",
+   "url": "https://media.licdn.com/dms/document/media/v2/D4D1FAQGaqy1LWWU6ig/feedshare-document-sanitized-pdf/B4DaHmH8tOHIBA-/0/1794862207466?e=1795467600&v=beta&t=ja_hBbNUySAFAKb5NmWTOmoROtgqIJszn8h2xG_74Es"
+  },
+  {
+   "instituto": "SocioMétrica",
+   "medio": "El Español",
+   "fecha": "2026-11-15",
+   "pp": {
+    "pct": 32.1,
+    "esc": "132"
+   },
+   "psoe": {
+    "pct": 27.8,
+    "esc": "110"
+   },
+   "vox": {
+    "pct": 19.1,
+    "esc": "67"
+   },
+   "fa": {
+    "pct": 5.1,
+    "esc": "6"
+   },
+   "podemos": {
+    "pct": 1.2,
+    "esc": "0"
+   },
+   "ppvox": "199",
+   "url": "https://www.elespanol.com/espana/politica/20261115/sondeo-semanas-psoe-recorta-medio-punto-pp-derecha-mantiene-escanos-frente-sanchez-socios/1003744459132_0.html"
+  }
+ ],
+ "historial": [
+  {
+   "fecha": "2026-11-16",
+   "pp": 30.7,
+   "psoe": 29.2,
+   "vox": 18.2,
+   "fa": 5.7
+  }
+ ]
 }
