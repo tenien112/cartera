@@ -1809,7 +1809,15 @@ async function pintaPosiciones(){
     const p = posiciones().find(x => x.id === b.closest(".posi").dataset.id); if (!p) return;
     if (b.dataset.a === "e") abrePosF(null, p);
     else if (b.dataset.a === "x"){
-      if (b.dataset.seguro){ (async () => { let u = null; try{ u = await ultimoPrecio(p.sim); }catch(e){} if (u) cierraPos(p, u.precio); else { guardaPos(posiciones().filter(x => x.id !== p.id)); toast("Posición quitada", 2000); } pintaPosiciones(); })(); }
+      if (b.dataset.seguro){
+        // Se quita al momento de la lista y de las abiertas; luego se apunta en el historial con el último precio
+        const pxYa = _px[p.sim];
+        b.closest(".posi").remove();
+        guardaPos(posiciones().filter(x => x.id !== p.id));
+        (async () => { let u = null; try{ u = await conTope(ultimoPrecio(p.sim), 6000); }catch(e){}
+          const pr = u ? u.precio : pxYa;
+          if (pr != null) cierraPos(p, pr); else { toast("Posición quitada", 2000); pintaPosiciones(); } })();
+      }
       else { b.dataset.seguro = 1; b.textContent = "¿Quitar? Pulsa otra vez"; setTimeout(() => { if (b.isConnected){ delete b.dataset.seguro; b.textContent = "🔒 Cerrar"; } }, 4000); }
     } else abreGrafPos(p.sim, p.tv, "fic");
   });
@@ -1878,6 +1886,7 @@ function cierraPos(p, precio){
   h.unshift({...p, cierre: precio, horaCierre: Math.floor(Date.now() / 1000), pct: r ? r.pct : null, dinero: d ? d.v : null, mon: d ? d.m : null});
   store("bolsa_cerradas", h.slice(0, 200));
   guardaPos(posiciones().filter(x => x.id !== p.id));
+  if (pantalla === "pPos") pintaPosiciones();   // la lista de abiertas (también si se cerró desde el gráfico)
   toast("🔒 Cerrada " + merDe(p.sim)[1] + (p.dir === "L" ? " LARGO" : " CORTO") + " a " + fmtP(precio, p.precio) + (r ? " · " + (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %" : "") + (d ? " · " + fDin(d) + " aprox." : "") + ". Ciérrala también en XTB.", 5000);
 }
 // Recuadro en el gráfico: lo que va ganando o perdiendo cada posición abierta de este mercado, con botón CERRAR
@@ -3220,7 +3229,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.15-7";
+const APP_VERSION = "2026.11.17-1";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
