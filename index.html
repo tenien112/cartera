@@ -1909,6 +1909,7 @@ function cierraPos(p, precio){
 // Recuadro en el gráfico: lo que va ganando o perdiendo cada posición abierta de este mercado, con botón CERRAR
 function pintaPL(){
   const caja = $("gPL"); if (!G || !simGraf){ caja.style.display = "none"; $("gCaja").style.setProperty("--plh", "0px"); return; }
+  if (grafIG){ igPintaPLArriba(); return; }   // en el gráfico de IG solo cuenta lo real (lo pinta IG)
   const l = posiciones().filter(p => p.sim === simGraf);
   if (!l.length){ caja.style.display = "none"; caja.innerHTML = ""; $("gCaja").style.setProperty("--plh", "0px"); return; }
   const precio = G.ultimo;
@@ -1943,7 +1944,7 @@ $("gCorto").onclick = function(){ rapida("C", this); };
 
 // Dibuja en el gráfico las posiciones apuntadas de ese mercado
 function dibujaPosiciones(sim, serie, velas, L){
-  const l = posiciones().filter(p => p.sim === sim);
+  const l = grafIG ? [] : posiciones().filter(p => p.sim === sim);   // en el gráfico de IG no se dibujan las ficticias
   const pc = posCerradaVer && posCerradaVer.sim === sim ? posCerradaVer : null;
   if (!l.length && !pc) return "";
   const marcas = [], ultimo = velas[velas.length - 1].close;
@@ -2804,7 +2805,7 @@ async function igPintaPos(){
   if (!igListo()) return;
   try{
     const j = await ig("/positions", {version: "2"});
-    IG.pos = j.positions || [];
+    IG.pos = j.positions || []; IG.ultPls = null;
     const pls = await Promise.all(IG.pos.map(p => igPL(p).catch(() => null)));
     $("igPos").innerHTML = IG.pos.length ? IG.pos.map((p, i) => igFila(p, pls[i])).join("") : '<p class="sub">No tienes posiciones abiertas en IG.</p>';
     igBotonesCerrar($("igPos"));
@@ -3050,8 +3051,22 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") ctxFuera(); 
   caja.addEventListener("pointerup", suelta, true); caja.addEventListener("pointercancel", suelta, true);
 })();
 // En el gráfico: precio de IG en vivo y tus posiciones de IG de ese mercado
+// Arriba del gráfico de IG: lo que ganas o pierdes DE VERDAD en IG en este mercado (las ficticias no salen aquí)
+function igPintaPLArriba(){
+  const caja = $("gPL"), gc = $("gCaja");
+  const l = grafIG && typeof igListo === "function" && igListo() && IG.epicAct ? IG.pos.map((p, i) => [p, IG.ultPls ? IG.ultPls[i] : null]).filter(([p]) => p.market.epic === IG.epicAct) : [];
+  if (!l.length){ caja.style.display = "none"; caja.innerHTML = ""; gc.style.setProperty("--plh", "0px"); return; }
+  caja.innerHTML = l.map(([p, pl]) => {
+    const x = p.position, c = x.direction !== "BUY", cl = pl == null ? "" : pl >= 0 ? "g" : "p";
+    return `<div class="pl ${c ? "c" : ""}"><div class="v">${c ? "▼" : "▲"} IG <span class="${cl}">${pl == null ? "…" : (pl >= 0 ? "+" : "−") + Math.abs(pl).toFixed(2).replace(".", ",") + " €"}</span><small>${String(x.size).replace(".", ",")} · ${x.level}</small></div></div>`;
+  }).join("");
+  caja.style.display = "flex";
+  gc.style.setProperty("--plh", (caja.offsetHeight + 4) + "px");
+}
 function igPintaGraf(pls){
   const caja = $("gIG");
+  if (pls) IG.ultPls = pls; else pls = IG.ultPls;
+  try{ igPintaPLArriba(); }catch(e){}
   if (!grafIG || !igListo() || !simGraf || !IG.epicAct){ caja.style.display = "none"; $("gLoteT").textContent = "LOTE"; return; }
   $("gLoteT").textContent = "IG";
   const d = IG.mer[IG.epicAct], s = d && d.snap;
@@ -3255,7 +3270,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-3";
+const APP_VERSION = "2026.11.17-4";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
