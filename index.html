@@ -1018,8 +1018,8 @@ function marcasTendencia(velas){
     G.tramos.push({t, v: r.pct, m: "%"});
     return (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %";
   };
-  const verFict = store("bolsa_fict") !== false;
-  $("gFict").classList.toggle("on", verFict);
+  const verFict = !grafIG && store("bolsa_fict") !== false;   // en los gráficos de IG, nada ficticio
+  $("gFict").classList.toggle("on", verFict); $("gFict").style.display = grafIG ? "none" : "";
   G.txtFict = {};
   let ant, entrada = null;   // ant undefined = aún sin historial del radar
   for (const v of velas){
@@ -1031,7 +1031,7 @@ function marcasTendencia(velas){
       if (ant !== 0 && entrada != null){
         const g = gan(ant > 0 ? "L" : "C", entrada, v.close, v.time), pos = g.startsWith("+");
         mk.push({time: v.time, position: ant > 0 ? "aboveBar" : "belowBar", color: pos ? "#2FBF71" : "#E5484D", shape: "circle", text: verFict ? g + " (fict.)" : "", size: 0.5, id: "fict" + v.time});
-        G.txtFict["fict" + v.time] = g + " (fict.)";
+        if (!grafIG) G.txtFict["fict" + v.time] = g + " (fict.)";
       }
       if (s > 0) mk.push({time: v.time, position: "belowBar", color: "#2FBF71", shape: "arrowUp", text: "", size: 0.7});
       else if (s < 0) mk.push({time: v.time, position: "aboveBar", color: "#E5484D", shape: "arrowDown", text: "", size: 0.7});
@@ -1055,7 +1055,7 @@ $("gFict").onclick = () => {
 // Total ficticio de los tramos ALCISTA/BAJISTA que terminan dentro de lo que se ve en pantalla
 function pintaTotal(){
   const caja = $("gTot");
-  if (!G || !G.tramos || !G.tramos.length){ caja.style.display = "none"; return; }
+  if (grafIG || !G || !G.tramos || !G.tramos.length){ caja.style.display = "none"; return; }
   const r = G.chart.timeScale().getVisibleRange();
   if (!r){ caja.style.display = "none"; return; }
   const l = G.tramos.filter(x => x.t >= r.from && x.t <= r.to);
@@ -3270,7 +3270,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-4";
+const APP_VERSION = "2026.11.17-5";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
