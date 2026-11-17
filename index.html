@@ -208,6 +208,9 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #igEst{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;font-size:14px;line-height:1.5}
 .igp{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
 .igp .t{flex:1}.igp small{display:block;color:var(--mut);font-size:12px}.igp .g{color:var(--verde)}.igp .p{color:var(--rojo)}
+.igp.visto{outline:2px solid var(--oro);outline-offset:-1px}
+#lPosIG .igp.visto .t::before{content:"★ ";color:var(--oro);font-weight:700}
+.igp.destello{animation:destello 1.4s ease 2}
 .igp button{background:var(--rojo);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:900 12px Archivo,sans-serif;cursor:pointer}
 .igp button.mini{background:transparent;border:1px solid var(--line);color:var(--mut);font:700 10px "JetBrains Mono",monospace;padding:2px 5px;border-radius:6px}
 .igp button.mini.sl{color:var(--rojo)}.igp button.mini.tp{color:var(--verde)}
@@ -914,6 +917,7 @@ function cierraGraf(){
   const abierto = $("graf").classList.contains("on");
   $("graf").classList.remove("on");
   if (abierto && simTV){ const x = simTV; marcaVisto(x); setTimeout(() => irAlVisto(x), 50); }
+  if (abierto && igVolver && pantalla === "pPosIG"){ igVolver = false; setTimeout(igMarcaVisto, 50); }
   if (G && G.chart) G.chart.remove();
   grafSeq++; limpiaCaja();
   posCerradaVer = null;
@@ -2833,7 +2837,17 @@ function pintaListaIG(pls){
   c.innerHTML = `<p class="sub">Cuenta <b style="color:${IG.cfg.real ? "var(--rojo)" : "var(--verde)"}">${igModo()}</b>${cta ? " · " + esc(cta) : ""}. Pulsa una posición para ver su gráfico.</p>`
     + (IG.pos.length ? IG.pos.map((p, i) => igFila(p, pls ? pls[i] : null)).join("") : '<div class="vacio">No tienes posiciones abiertas en IG.</div>');
   igBotonesCerrar(c);
-  c.querySelectorAll(".igp").forEach(d => { d.style.cursor = "pointer"; d.onclick = ev => { if (!ev.target.closest("button")) abrePosIG(d.dataset.id); }; });
+  c.querySelectorAll(".igp").forEach(d => { d.style.cursor = "pointer"; d.classList.toggle("visto", d.dataset.id === igVisto); d.onclick = ev => { if (!ev.target.closest("button")) abrePosIG(d.dataset.id); }; });
+}
+// Última posición de IG consultada: queda marcada (recuadro y estrella) al volver del gráfico
+let igVisto = store("bolsa_ig_visto") || null, igVolver = false;
+function igMarcaVisto(){
+  const c = $("lPosIG"); if (!c) return;
+  c.querySelectorAll(".igp").forEach(d => d.classList.toggle("visto", d.dataset.id === igVisto));
+  const el = [...c.querySelectorAll(".igp")].find(d => d.dataset.id === igVisto);
+  if (!el) return;
+  el.scrollIntoView({behavior: "smooth", block: "center"});
+  el.classList.remove("destello"); void el.offsetWidth; el.classList.add("destello");
 }
 // De una posición de IG al mercado de la app (ORO, EUR/USD…)
 function simDeIG(p){
@@ -2847,6 +2861,7 @@ function simDeIG(p){
 }
 function abrePosIG(id){
   const p = IG.pos.find(x => x.position.dealId === id); if (!p) return;
+  if (pantalla === "pPosIG"){ igVisto = id; store("bolsa_ig_visto", id); igVolver = true; }
   const sim = simDeIG(p);
   if (!sim){ toast("No sé qué mercado de la app es «" + (p.market.instrumentName || p.market.epic) + "». Búscalo en BUSCAR VALOR y márcalo como favorito.", 6000); return; }
   if (IG.epics[sim] !== p.market.epic){ IG.epics[sim] = p.market.epic; store("bolsa_ig_epics", IG.epics); IG.simAct = null; }
@@ -3270,7 +3285,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-5";
+const APP_VERSION = "2026.11.17-6";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
