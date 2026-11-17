@@ -1879,7 +1879,24 @@ function dinero(p, precio){
   else if (p.sim.startsWith("USD")){ v = v / precio; m = "USD"; }   // p. ej. USDJPY: de yenes a dólares
   return {v, m};
 }
-const fDin = d => d == null ? "" : (d.v >= 0 ? "+" : "−") + Math.abs(d.v).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + d.m;
+// Pasa una cantidad a euros al momento (sin esperar): precio del gráfico EURxxx abierto, cambio guardado o, si no, aproximado
+const TASA_EUR = {};
+function eurYa(v, mon){
+  if (v == null || !mon) return null;
+  if (mon === "EUR" || mon === "€") return v;
+  try{ if (typeof G !== "undefined" && G && G.ultimo && simGraf === "EUR" + mon) return v / G.ultimo; }catch(e){}
+  if (TASA_EUR[mon]) return v * TASA_EUR[mon];
+  if (!TASA_EUR["_" + mon]){ TASA_EUR["_" + mon] = 1; aEUR(1, mon).then(r => { if (r && isFinite(r)) TASA_EUR[mon] = r; }).catch(() => {}); }
+  return EUR_APROX[mon] ? v / EUR_APROX[mon] : null;
+}
+const fNum2 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fDin = d => {
+  if (d == null) return "";
+  const t = fNum2(d.v) + " " + d.m;
+  if (d.m === "EUR" || d.m === "€") return t;
+  const e = eurYa(d.v, d.m);
+  return e == null ? t : t + " · " + fNum2(e) + " €";
+};
 function cierraPos(p, precio){
   const r = resultado(p, precio), d = dinero(p, precio);
   const h = store("bolsa_cerradas") || [];
@@ -3229,7 +3246,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-1";
+const APP_VERSION = "2026.11.17-2";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
