@@ -1929,7 +1929,15 @@ function pintaPL(){
 // Cada minuto, con el gráfico abierto, vuelve a leer el último precio guardado y actualiza el recuadro
 setInterval(async () => {
   if (!G || !simGraf || !$("graf").classList.contains("on") || !posiciones().some(p => p.sim === simGraf)) return;
-  try{ const u = await ultimoPrecio(simGraf); if (u && G){ G.ultimo = u.precio; pintaPL(); } }catch(e){}
+  // El precio en vivo del gráfico (IG / última vela) manda; el guardado del radar solo si es más nuevo
+  try{
+    const dat = G.serie && G.serie.data ? G.serie.data() : [], v = dat[dat.length - 1];
+    const u = await ultimoPrecio(simGraf);
+    if (!G) return;
+    if (v && v.close > 0 && (!u || v.time + (G.dur || 0) >= u.t)) G.ultimo = v.close;
+    else if (u) G.ultimo = u.precio;
+    pintaPL();
+  }catch(e){}
 }, 60000);
 $("gCorto").onclick = function(){ rapida("C", this); };
 
@@ -3080,6 +3088,7 @@ setInterval(async () => {
         else if (ahora < fin) G.serie.update({...u, high: Math.max(u.high, pr), low: Math.min(u.low, pr), close: pr});
       }
       G.ultimo = pr;
+      if (!document.querySelector("#gPL [data-seguro]")) try{ pintaPL(); }catch(e){}
     }
     if (TK && TK.serie !== G.serie) tkLineas();
     if (igTick++ % 5 === 0) await igPintaPos(); else igPintaGraf();
@@ -3246,7 +3255,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-2";
+const APP_VERSION = "2026.11.17-3";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
