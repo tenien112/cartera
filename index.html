@@ -3027,6 +3027,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") ctxFuera(); 
     for (const h of IG.lin.h){ const yy = G.serie.priceToCoordinate(MV && MV.h === h ? MV.nuevo : h.precio); if (yy != null && Math.abs(y - yy) < dm){ dm = Math.abs(y - yy); mej = h; } }
     if (!mej) return;
     if (mej.t === "ent"){
+      // Arrastrar desde la línea de entrada: hacia el lado de pérdida sale el SL, hacia el de ganancia el TP
+      if (e.button === 0) caja._ent = {h: mej, y, id: e.pointerId};
+      G.chart.applyOptions({handleScroll: false, handleScale: false});
+      try{ caja.setPointerCapture(e.pointerId); }catch(err){}
       if (e.pointerType === "touch"){
         const cx = e.clientX, cy = e.clientY; clearTimeout(caja._lp);
         caja._tq = {p: mej.p, x: cx, y: cy, t: Date.now()};
@@ -3040,6 +3044,20 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") ctxFuera(); 
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
   caja.addEventListener("pointermove", e => {
+    const en = caja._ent;
+    if (en && !arr && G && Math.abs(yDe(e) - en.y) > 10){
+      const eH = en.h, compra = eH.p.position.direction === "BUY", id = eH.p.position.dealId;
+      const arriba = yDe(e) < en.y, t = arriba === compra ? "tp" : "sl";
+      caja._ent = null; clearTimeout(caja._lp); caja._tq = null;
+      let h = (IG.lin.h || []).find(x => x.t === t && x.p.position.dealId === id);
+      if (MV && MV.h !== h) mvFuera(true);
+      if (!h){
+        const l = G.serie.createPriceLine({price: eH.ent, color: t === "sl" ? "#E5484D" : "#2FBF71", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t.toUpperCase() + " ⇕"});
+        h = {t, l, precio: eH.ent, p: eH.p, f: eH.f, ent: eH.ent, nuevo: true};
+        IG.lin.l.push(l); IG.lin.h.push(h);
+      }
+      arr = h; igEurLinea(h);
+    }
     if (!arr || !G) return;
     let pz = G.serie.coordinateToPrice(yDe(e)); if (pz == null) return;
     const compra = arr.p.position.direction === "BUY", ahora = G.ultimo || arr.ent;
@@ -3062,7 +3080,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") ctxFuera(); 
     if (!mej) return;
     e.preventDefault(); e.stopPropagation(); posCtx(mej.p, e.clientX, e.clientY);
   }, true);
-  const suelta = () => { if (!arr) return; arr = null; if (G && G.chart) G.chart.applyOptions({handleScroll: true, handleScale: true}); if (MV) mvPanel(); };
+  const suelta = () => { if (caja._ent){ caja._ent = null; if (!arr && G && G.chart) G.chart.applyOptions({handleScroll: true, handleScale: true}); } if (!arr) return; arr = null; if (G && G.chart) G.chart.applyOptions({handleScroll: true, handleScale: true}); if (MV) mvPanel(); };
   caja.addEventListener("pointerup", suelta, true); caja.addEventListener("pointercancel", suelta, true);
 })();
 // En el gráfico: precio de IG en vivo y tus posiciones de IG de ese mercado
@@ -3285,7 +3303,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.17-6";
+const APP_VERSION = "2026.11.18-1";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
