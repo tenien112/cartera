@@ -2964,29 +2964,49 @@ async function mvPanel(){
   }catch(e){}
   if (!MV) return;
   const dec = h.ent < 10 ? 5 : h.ent < 300 ? 3 : 2;
+  const otras = mvOtras(h);
   $("gTk").innerHTML = `<div class="fil"><span>${compra ? "▲" : "▼"} ${esc(h.p.market.instrumentName || "")} · tamaño ${String(x.size).replace(".", ",")}</span>
     <span style="color:${h.t === "sl" ? "var(--rojo)" : "var(--verde)"}">Nuevo ${h.t === "sl" ? "stop loss" : "take profit"}: <b>${nuevo.toFixed(dec)}</b>${eur}</span><span>${h.nuevo ? "ahora sin " + h.t.toUpperCase() : "antes " + h.precio.toFixed(dec)}</span></div>
-    <div class="bt"><button class="no" id="mvNo">${h.nuevo ? "Cancelar" : "Dejarlo como estaba"}</button><button class="ok ${h.t === "sl" ? "c" : "l"}" id="mvOk">✅ GUARDAR EN IG</button></div>`;
-  $("mvNo").onclick = () => mvFuera(true); $("mvOk").onclick = mvGuardar;
+    <div class="bt"><button class="no" id="mvNo">${h.nuevo ? "Cancelar" : "Dejarlo como estaba"}</button><button class="ok ${h.t === "sl" ? "c" : "l"}" id="mvOk">✅ GUARDAR EN IG</button>${otras.length ? `<button class="ok ${h.t === "sl" ? "c" : "l"}" id="mvTodas" title="Pone este mismo ${h.t.toUpperCase()} en todas tus ${compra ? "compras" : "ventas"} abiertas de este valor">✅ A LAS ${otras.length + 1} ${compra ? "COMPRAS" : "VENTAS"}</button>` : ""}</div>`;
+  $("mvNo").onclick = () => mvFuera(true); $("mvOk").onclick = () => mvGuardar(false);
+  if ($("mvTodas")) $("mvTodas").onclick = () => mvGuardar(true);
   $("gTk").style.display = "block";
 }
-async function mvGuardar(){
+// Las demás posiciones abiertas del mismo valor y en el mismo sentido (para ponerles el mismo SL/TP de una vez)
+function mvOtras(h){
+  const x = h.p.position;
+  return (IG.pos || []).filter(p => p.market.epic === h.p.market.epic && p.position.direction === x.direction && p.position.dealId !== x.dealId);
+}
+async function mvGuardar(todas){
   if (!MV) return;
-  const {h, nuevo} = MV, x = h.p.position, b = $("mvOk"); b.disabled = true; b.textContent = "Guardando…";
-  try{
-    const decs = v => ((String(v).split(".")[1]) || "").length;
-    const snap = (IG.mer[h.p.market.epic] || {}).snap || {};
-    const dd = Math.max(decs(x.level), decs(snap.bid), decs(x.stopLevel), decs(x.limitLevel));
-    const raw = +(nuevo * h.f).toFixed(dd);
-    const cuerpo = {stopLevel: h.t === "sl" ? raw : (x.stopLevel != null ? igNum(x.stopLevel) : null), limitLevel: h.t === "tp" ? raw : (x.limitLevel != null ? igNum(x.limitLevel) : null), trailingStop: false};
-    const r = await ig("/positions/otc/" + encodeURIComponent(x.dealId), {metodo: "PUT", version: "2", cuerpo});
-    let c = null;
-    for (let i = 0; i < 4 && !c; i++){ try{ c = await ig("/confirms/" + r.dealReference); }catch(e){ await new Promise(ok => setTimeout(ok, 700)); } }
-    if (c && c.dealStatus !== "ACCEPTED") throw new Error(igErr(c.reason));
-    toast("✅ " + (h.t === "sl" ? "Stop loss" : "Take profit") + " cambiado en IG a " + raw, 4000);
+  const {h, nuevo} = MV, x = h.p.position, b = $(todas ? "mvTodas" : "mvOk"), txt = b.textContent;
+  ["mvOk", "mvTodas"].forEach(id => { if ($(id)) $(id).disabled = true; }); b.textContent = "Guardando…";
+  const lista = todas ? [h.p, ...mvOtras(h)] : [h.p];
+  const decs = v => ((String(v).split(".")[1]) || "").length;
+  const snap = (IG.mer[h.p.market.epic] || {}).snap || {};
+  const dd = Math.max(decs(snap.bid), ...lista.map(p => Math.max(decs(p.position.level), decs(p.position.stopLevel), decs(p.position.limitLevel))));
+  const raw = +(nuevo * h.f).toFixed(dd);
+  let bien = 0; const fallos = [];
+  for (const p of lista){
+    const y = p.position;
+    try{
+      const cuerpo = {stopLevel: h.t === "sl" ? raw : (y.stopLevel != null ? igNum(y.stopLevel) : null), limitLevel: h.t === "tp" ? raw : (y.limitLevel != null ? igNum(y.limitLevel) : null), trailingStop: false};
+      const r = await ig("/positions/otc/" + encodeURIComponent(y.dealId), {metodo: "PUT", version: "2", cuerpo});
+      let c = null;
+      for (let i = 0; i < 4 && !c; i++){ try{ c = await ig("/confirms/" + r.dealReference); }catch(e){ await new Promise(ok => setTimeout(ok, 700)); } }
+      if (c && c.dealStatus !== "ACCEPTED") throw new Error(igErr(c.reason));
+      bien++;
+    }catch(e){ fallos.push("entrada " + y.level + ": " + e.message); }
+  }
+  const nom = h.t === "sl" ? "Stop loss" : "Take profit";
+  if (bien){
+    toast("✅ " + nom + " " + raw + (lista.length > 1 ? " puesto en " + bien + " de " + lista.length + " posiciones" : " cambiado en IG") + (fallos.length ? "\n❌ " + fallos.join("\n❌ ") : ""), fallos.length ? 8000 : 4000);
     MV = null; $("gTk").style.display = "none"; $("gTk").innerHTML = "";
     await igPintaPos();
-  }catch(e){ toast("❌ IG: " + e.message, 6000); if ($("mvOk")){ $("mvOk").disabled = false; $("mvOk").textContent = "✅ GUARDAR EN IG"; } }
+  } else {
+    toast("❌ IG: " + fallos.join(" · "), 7000);
+    ["mvOk", "mvTodas"].forEach(id => { if ($(id)) $(id).disabled = false; }); b.textContent = txt;
+  }
 }
 // ---------- Menú de una operación abierta: doblar, cambiar de sentido o cerrar ----------
 async function igOrden(cuerpo){
@@ -3327,7 +3347,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.18-2";
+const APP_VERSION = "2026.11.18-3";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
