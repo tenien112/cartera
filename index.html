@@ -265,6 +265,11 @@ select{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);b
 .ordenBar button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font:900 13px Archivo,sans-serif;letter-spacing:.5px;cursor:pointer}
 .ordenBar button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
 .ordenBar button.on::after{content:" ▼"}
+.igOrd{display:flex;gap:8px;margin:10px 0 4px}
+.igOrd button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font:900 13px Archivo,sans-serif;letter-spacing:.5px;cursor:pointer}
+.igOrd button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
+.igOrd button.on::after{content:" ▼"}
+.igOrd button.on.inv::after{content:" ▲"}
 
 .opc.com{border-left-color:var(--azul)}
 .opc.todo{border-left-color:#C9A2FF;background:linear-gradient(90deg,rgba(201,162,255,.12),var(--panel))}
@@ -413,6 +418,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
 <section class="pant" id="pPosIG">
   <button class="volver" data-ir="pPosMenu">← Volver</button>
   <h2>🏦 MIS POSICIONES EN IG</h2>
+  <div class="igOrd" id="igOrd"><button data-io="g">💶 GANANCIA</button><button data-io="n">🔤 NOMBRE (A-Z)</button></div>
   <div id="lPosIG"></div>
   <button class="btn sec" id="posIGAct" style="margin-top:10px">↻ Actualizar</button>
   <button class="btn sec" id="posIGHis" style="margin-top:10px">📜 Historial: posiciones cerradas en IG</button>
@@ -2833,12 +2839,30 @@ async function pintaPosIG(){
   await igPintaPos();
 }
 function pintaListaIG(pls){
+  igUltPls = pls;
   const c = $("lPosIG"), cta = IG.cuenta ? (IG.cuenta.accountAlias || IG.cuenta.accountName || IG.cuenta.accountId) : "";
   c.innerHTML = `<p class="sub">Cuenta <b style="color:${IG.cfg.real ? "var(--rojo)" : "var(--verde)"}">${igModo()}</b>${cta ? " · " + esc(cta) : ""}. Pulsa una posición para ver su gráfico.</p>`
-    + (IG.pos.length ? IG.pos.map((p, i) => igFila(p, pls ? pls[i] : null)).join("") : '<div class="vacio">No tienes posiciones abiertas en IG.</div>');
+    + (IG.pos.length ? igOrdena(pls).map(i => igFila(IG.pos[i], pls ? pls[i] : null)).join("") : '<div class="vacio">No tienes posiciones abiertas en IG.</div>');
   igBotonesCerrar(c);
   c.querySelectorAll(".igp").forEach(d => { d.style.cursor = "pointer"; d.classList.toggle("visto", d.dataset.id === igVisto); d.onclick = ev => { if (!ev.target.closest("button")) abrePosIG(d.dataset.id); }; });
 }
+// Orden de MIS POSICIONES EN IG: por ganancia (más arriba la que más gana) o por nombre A-Z; pulsar otra vez el mismo botón le da la vuelta
+let igOrd = store("bolsa_ig_orden") || {m: "", inv: false}, igUltPls = null;
+function igOrdena(pls){
+  const ix = IG.pos.map((p, i) => i), nom = i => (IG.pos[i].market.instrumentName || IG.pos[i].market.epic || "");
+  const pl = i => pls && pls[i] != null ? pls[i] : -Infinity;
+  if (igOrd.m === "g") ix.sort((a, b) => pl(b) - pl(a) || nom(a).localeCompare(nom(b), "es"));
+  else if (igOrd.m === "n") ix.sort((a, b) => nom(a).localeCompare(nom(b), "es") || pl(b) - pl(a));
+  if (igOrd.m && igOrd.inv) ix.reverse();
+  return ix;
+}
+function igPintaOrd(){ document.querySelectorAll("#igOrd button").forEach(b => { b.classList.toggle("on", b.dataset.io === igOrd.m); b.classList.toggle("inv", b.dataset.io === igOrd.m && igOrd.inv); }); }
+document.querySelectorAll("#igOrd button").forEach(b => b.onclick = () => {
+  if (igOrd.m === b.dataset.io) igOrd.inv = !igOrd.inv; else igOrd = {m: b.dataset.io, inv: false};
+  store("bolsa_ig_orden", igOrd); igPintaOrd();
+  if (IG.pos && IG.pos.length) pintaListaIG(igUltPls);
+});
+igPintaOrd();
 // Última posición de IG consultada: queda marcada (recuadro y estrella) al volver del gráfico
 let igVisto = store("bolsa_ig_visto") || null, igVolver = false;
 function igMarcaVisto(){
@@ -3303,7 +3327,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.18-1";
+const APP_VERSION = "2026.11.18-2";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
