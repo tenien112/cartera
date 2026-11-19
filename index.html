@@ -2670,7 +2670,9 @@ async function igPrecioBusca(epic, sim0){
   }catch(e){}
   return null;
 }
-async function igVale(epic){ try{ const d = await igDetalle(epic); return d.pip > 0; }catch(e){ return false; } }
+// Los mercados «Weekend» de IG (solo abren el fin de semana) no son el mercado de verdad: nunca se usan
+const igFinde = n => /weekend|fin de semana/i.test(n || "");
+async function igVale(epic){ try{ const d = await igDetalle(epic); return d.pip > 0 && !igFinde(d.nombre); }catch(e){ return false; } }
 // En los pares de divisas se opera SIEMPRE el MINI de IG
 const igEsFX = sim => /^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim];
 const igMini = e => /\.MINI\.|mini/i.test(e || "");
@@ -2688,7 +2690,7 @@ async function igEpic(sim0){
   if (!epic){
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
     const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    let l = (j.markets || []).filter(m => m.expiry === "-" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    let l = (j.markets || []).filter(m => m.expiry === "-" && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
     if (IG_NOMBRE[sim]){ const f = l.filter(m => IG_NOMBRE[sim].test(m.instrumentName || "") && /COMMODITIES|CURRENCIES|CRYPTO/.test(m.instrumentType || "")); if (f.length) l = f; }
     // Primero los mini, luego el resto; se queda con el primero que IG deja operar (con tamaño de punto)
     l.sort((a, b) => (/mini/i.test(b.instrumentName) ? 1 : 0) - (/mini/i.test(a.instrumentName) ? 1 : 0));
@@ -2707,7 +2709,7 @@ async function igEpicConPrecio(sim0, malo){
   const prueba = async e => {
     try{
       const j = await ig("/markets/" + encodeURIComponent(e), {version: "3"}), sn = j.snapshot || {};
-      if (sn.marketStatus === "TRADEABLE" && igNum(sn.bid) > 0 && igNum(sn.offer) > 0 && igNum(String((j.instrument || {}).onePipMeans || "").split(" ")[0]) > 0){
+      if (!igFinde((j.instrument || {}).name) && sn.marketStatus === "TRADEABLE" && igNum(sn.bid) > 0 && igNum(sn.offer) > 0 && igNum(String((j.instrument || {}).onePipMeans || "").split(" ")[0]) > 0){
         IG.epics[sim] = e; IG.epics[sim0] = e; store("bolsa_ig_epics", IG.epics); return {epic: e, j};
       }
     }catch(err){ if (/demasiadas/.test(err.message)) throw err; }
@@ -2728,7 +2730,7 @@ async function igEpicConPrecio(sim0, malo){
   try{
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
     const r = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    for (const m of (r.markets || [])) if (m.expiry === "-" && m.marketStatus === "TRADEABLE" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")) cands.push(m.epic);
+    for (const m of (r.markets || [])) if (m.expiry === "-" && m.marketStatus === "TRADEABLE" && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")) cands.push(m.epic);
   }catch(e){}
   cands = [...new Set(cands)].filter(e => e !== malo && !/^CS\.D\.[A-Z]{6}\.(CFD|MINI)\.IP$/.test(e));
   for (const e of cands.slice(0, 3)){ const r = await prueba(e); if (r) return r; }
@@ -3255,7 +3257,7 @@ async function igElegir(){
   try{
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
     const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    let l = (j.markets || []).filter(m => m.expiry === "-" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    let l = (j.markets || []).filter(m => m.expiry === "-" && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
     l.sort((a, b) => (igMini(b.instrumentName) ? 1 : 0) - (igMini(a.instrumentName) ? 1 : 0));
     l = l.slice(0, 12);
     if (!l.length){ v.querySelector("p").textContent = "IG no devuelve mercados para «" + q + "»."; return; }
