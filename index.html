@@ -2573,7 +2573,7 @@ async function ig(ruta, o = {}){
   const r = await fetch(igBase() + ruta, {method: o.borrar ? "POST" : (o.metodo || "GET"), headers: h, body: o.cuerpo ? JSON.stringify(o.cuerpo) : undefined});
   if (r.status === 401 && !o.otra){ IG.tok = null; return ig(ruta, {...o, otra: true}); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(igErr(j.errorCode || "HTTP " + r.status));
+  if (!r.ok){ if (/allowance/.test(j.errorCode || "")) IG.pausa = Date.now() + 60e3; throw new Error(igErr(j.errorCode || "HTTP " + r.status)); }
   return j;
 }
 const igNum = x => x == null ? NaN : +String(x).replace(",", ".");
@@ -2605,9 +2605,9 @@ addEventListener("resize", () => { if (document.body.classList.contains("conIG")
 if (document.fonts) document.fonts.ready.then(() => { if (document.body.classList.contains("conIG")) igBarra(); });
 // Cada 20 s (con la app a la vista) se refresca el saldo de IG
 setInterval(async () => {
-  if (!igListo() || document.visibilityState !== "visible") return;
+  if (!igListo() || document.visibilityState !== "visible" || Date.now() < (IG.pausa || 0)) return;
   try{ const a = await ig("/accounts"); IG.cuenta = (a.accounts || []).find(c => c.accountId === IG.cuenta.accountId) || IG.cuenta; igBarra(); if ($("pIG").classList.contains("on")) pintaIGEst(); }catch(e){}
-}, 20000);
+}, 30000);
 function pintaIGEst(t){
   igBarra();
   const el = $("igEst");
@@ -2660,22 +2660,24 @@ async function igEpic(sim0){
 // Busca otro epic de IG del mismo mercado que sí tenga precio y se pueda operar ahora; si lo encuentra, lo deja guardado
 async function igEpicConPrecio(sim0, malo){
   const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
-  let cands = [];
-  if (/^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim]) cands.push("CS.D." + sim + ".CFD.IP", "CS.D." + sim + ".MINI.IP");
-  try{
-    const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
-    const r = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    for (const m of (r.markets || [])) if (m.expiry === "-" && m.marketStatus === "TRADEABLE" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")) cands.push(m.epic);
-  }catch(e){}
-  cands = [...new Set(cands)].filter(e => e !== malo);
-  for (const e of cands.slice(0, 6)){
+  const prueba = async e => {
     try{
       const j = await ig("/markets/" + encodeURIComponent(e), {version: "3"}), sn = j.snapshot || {};
       if (sn.marketStatus === "TRADEABLE" && igNum(sn.bid) > 0 && igNum(sn.offer) > 0 && igNum(String((j.instrument || {}).onePipMeans || "").split(" ")[0]) > 0){
         IG.epics[sim] = e; IG.epics[sim0] = e; store("bolsa_ig_epics", IG.epics); return {epic: e, j};
       }
-    }catch(err){}
-  }
+    }catch(err){ if (/demasiadas/.test(err.message)) throw err; }
+    return null;
+  };
+  if (/^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim]) for (const e of ["CS.D." + sim + ".CFD.IP", "CS.D." + sim + ".MINI.IP"]) if (e !== malo){ const r = await prueba(e); if (r) return r; }
+  let cands = [];
+  try{
+    const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
+    const r = await ig("/markets?searchTerm=" + encodeURIComponent(q));
+    for (const m of (r.markets || [])) if (m.expiry === "-" && m.marketStatus === "TRADEABLE" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")) cands.push(m.epic);
+  }catch(e){}
+  cands = [...new Set(cands)].filter(e => e !== malo && !/^CS\.D\.[A-Z]{6}\.(CFD|MINI)\.IP$/.test(e));
+  for (const e of cands.slice(0, 3)){ const r = await prueba(e); if (r) return r; }
   return null;
 }
 // IG da los precios en distintas escalas (1.16123 o 11612.3): se elige la potencia de 10 que deja el precio más cerca de una referencia
@@ -2743,7 +2745,7 @@ async function igTicket(dir){
     let j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"}), sn = j.snapshot || {};
     let raw = igNum(dir === "L" ? sn.offer : sn.bid);
     // Si ese epic de IG no da precio (p. ej. el MINI no se opera en esta cuenta), se prueba con los demás epics del mismo mercado
-    if (!(raw > 0) || (sn.marketStatus && sn.marketStatus !== "TRADEABLE")){
+    if ((!(raw > 0) || (sn.marketStatus && sn.marketStatus !== "TRADEABLE")) && Date.now() >= (IG.pausa || 0)){
       const alt = await igEpicConPrecio(sim, epic);
       if (alt){ epic = alt.epic; d = await igDetalle(epic); j = alt.j; sn = j.snapshot || {}; raw = igNum(dir === "L" ? sn.offer : sn.bid); }
     }
@@ -3181,10 +3183,12 @@ function igPintaGraf(pls){
   igBotonesCerrar(caja);
   try{ igDibuja(l.map(([p]) => p)); marcaPosB(); }catch(e){}
 }
-// Cada 3 s con el gráfico abierto: precio de IG, actualiza la última vela; cada 15 s, las posiciones
+// Cada 6 s con el gráfico abierto: precio de IG, actualiza la última vela; cada 15 s, las posiciones
 let igTick = 0;
 setInterval(async () => {
   if (!grafIG || !igListo() || !G || !simGraf || !$("graf").classList.contains("on") || document.visibilityState !== "visible"){ if (!$("graf").classList.contains("on")){ IG.simAct = null; if (TK) tkFuera(); } return; }
+  if (Date.now() < (IG.pausa || 0) || IG.sondeando) return;
+  IG.sondeando = true;
   try{
     if (IG.simAct !== simGraf){
       IG.simAct = simGraf; IG.epicAct = null; $("gIG").style.display = "none"; tkFuera();
@@ -3193,9 +3197,16 @@ setInterval(async () => {
       $("gLote").value = igTam(IG.epicAct) || d.min;
       igTick = 0;
     }
-    const epic = IG.epicAct, d = IG.mer[epic];
-    const j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"});
+    let epic = IG.epicAct, d = IG.mer[epic];
+    let j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"});
     if (IG.epicAct !== epic || !G) return;
+    const snp = j.snapshot || {};
+    // Si este epic no da precio (p. ej. el MINI en la cuenta real), se busca una sola vez otro del mismo mercado
+    if (!(igNum(snp.bid) > 0 && igNum(snp.offer) > 0) && !(IG.altProbado || {})[simGraf]){
+      IG.altProbado = IG.altProbado || {}; IG.altProbado[simGraf] = 1;
+      const alt = await igEpicConPrecio(simGraf, epic);
+      if (alt && IG.epicAct === epic){ IG.epicAct = epic = alt.epic; d = await igDetalle(epic); j = alt.j; $("gLote").value = igTam(epic) || d.min; }
+    }
     d.snap = j.snapshot || {};
     const dat0 = G.serie && G.serie.data ? G.serie.data() : [], u0 = dat0[dat0.length - 1];
     let pr = u0 && u0.close > 0 ? igReal((igNum(d.snap.bid) + igNum(d.snap.offer)) / 2, u0.close) : NaN;
@@ -3211,9 +3222,10 @@ setInterval(async () => {
       if (!document.querySelector("#gPL [data-seguro]")) try{ pintaPL(); }catch(e){}
     }
     if (TK && TK.serie !== G.serie) tkLineas();
-    if (igTick++ % 5 === 0) await igPintaPos(); else igPintaGraf();
+    if (igTick++ % 4 === 0) await igPintaPos(); else igPintaGraf();
   }catch(e){ $("gIG").style.display = "block"; $("gIG").textContent = "IG: " + e.message; }
-}, 3000);
+  finally{ IG.sondeando = false; }
+}, 6000);
 // Elegir cuenta de IG (p. ej. CFD-2)
 function igPintaCtas(){
   const l = IG.cuentas || [], m = v => (+v || 0).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -3375,7 +3387,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-2";
+const APP_VERSION = "2026.11.19-3";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
