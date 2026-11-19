@@ -2641,6 +2641,8 @@ const igEsFX = sim => /^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim];
 const igMini = e => /\.MINI\.|mini/i.test(e || "");
 async function igEpic(sim0){
   const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  const el = (store("bolsa_ig_elegidos") || {})[sim];
+  if (el && await igVale(el)){ IG.epics[sim] = el; IG.epics[sim0] = el; return el; }
   if (igEsFX(sim) && IG.epics[sim] && !igMini(IG.epics[sim])) delete IG.epics[sim];
   if (IG.epics[sim] && await igVale(IG.epics[sim])){ IG.epics[sim0] = IG.epics[sim]; return IG.epics[sim]; }
   delete IG.epics[sim]; delete IG.epics[sim0];
@@ -2665,6 +2667,7 @@ async function igEpic(sim0){
 // Busca otro epic de IG del mismo mercado que sí tenga precio y se pueda operar ahora; si lo encuentra, lo deja guardado
 async function igEpicConPrecio(sim0, malo){
   const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  if ((store("bolsa_ig_elegidos") || {})[sim]) return null;   // lo eligió él: no se cambia solo
   const prueba = async e => {
     try{
       const j = await ig("/markets/" + encodeURIComponent(e), {version: "3"}), sn = j.snapshot || {};
@@ -3176,6 +3179,38 @@ function igPintaPLArriba(){
   caja.style.display = "flex";
   gc.style.setProperty("--plh", (caja.offsetHeight + 4) + "px");
 }
+// Elegir a mano qué mercado de IG usar para este valor (Mini, normal…); queda guardado
+document.addEventListener("click", e => { if (e.target.closest("#igEli")) igElegir(); });
+async function igElegir(){
+  const sim0 = simGraf; if (!sim0) return;
+  const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  let v = $("igEliM"); if (v) v.remove();
+  v = document.createElement("div"); v.id = "igEliM";
+  v.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;background:var(--panel2);border:1px solid var(--oro);border-radius:12px;padding:12px;min-width:280px;max-width:92vw;max-height:80vh;overflow:auto;box-shadow:0 8px 30px #000a";
+  v.innerHTML = '<b>Elige el mercado de IG para ' + esc(merDe(sim0)[1]) + '</b><p class="sub">Buscando en IG…</p>';
+  document.body.appendChild(v);
+  const cierra = () => v.remove();
+  setTimeout(() => document.addEventListener("pointerdown", function f(ev){ if (!v.contains(ev.target)){ cierra(); document.removeEventListener("pointerdown", f, true); } }, true), 50);
+  try{
+    const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
+    const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
+    let l = (j.markets || []).filter(m => m.expiry === "-" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    l.sort((a, b) => (igMini(b.instrumentName) ? 1 : 0) - (igMini(a.instrumentName) ? 1 : 0));
+    l = l.slice(0, 12);
+    if (!l.length){ v.querySelector("p").textContent = "IG no devuelve mercados para «" + q + "»."; return; }
+    v.innerHTML = '<b>Elige el mercado de IG para ' + esc(merDe(sim0)[1]) + '</b>' + l.map(m =>
+      `<button data-e="${esc(m.epic)}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid ${m.epic === IG.epicAct ? "var(--oro)" : "var(--line)"};background:transparent;color:inherit;cursor:pointer">${m.epic === IG.epicAct ? "★ " : ""}<b>${esc(m.instrumentName)}</b><small style="display:block;color:var(--mut)">${esc(m.epic)} · ${esc(m.marketStatus || "")}${m.bid ? " · " + m.bid + " / " + m.offer : ""}</small></button>`).join("")
+      + '<button id="igEliX" style="display:block;width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer">Cancelar</button>';
+    $("igEliX").onclick = cierra;
+    v.querySelectorAll("button[data-e]").forEach(b => b.onclick = () => {
+      const e = b.dataset.e, el = store("bolsa_ig_elegidos") || {};
+      el[sim] = e; store("bolsa_ig_elegidos", el);
+      IG.epics[sim] = e; IG.epics[sim0] = e; store("bolsa_ig_epics", IG.epics);
+      IG.simAct = null; IG.epicAct = null; IG.altProbado = {}; tkFuera(); cierra();
+      toast("✅ Para " + merDe(sim0)[1] + " usarás «" + b.querySelector("b").textContent + "» de IG", 4000);
+    });
+  }catch(err){ v.querySelector("p") && (v.querySelector("p").textContent = "No se pudo buscar en IG: " + err.message); }
+}
 function igPintaGraf(pls){
   const caja = $("gIG");
   if (pls) IG.ultPls = pls; else pls = IG.ultPls;
@@ -3184,7 +3219,7 @@ function igPintaGraf(pls){
   $("gLoteT").textContent = "IG";
   const d = IG.mer[IG.epicAct], s = d && d.snap;
   const l = IG.pos.map((p, i) => [p, pls ? pls[i] : null]).filter(([p]) => p.market.epic === IG.epicAct);
-  caja.innerHTML = `<span style="color:${IG.cfg.real ? "var(--rojo)" : "var(--verde)"}">● IG ${igModo()}</span>${s ? " · " + s.bid + " / " + s.offer : ""} · precio de IG${IG.aviso ? ' · <b style="color:var(--rojo)">⚠ ' + IG.aviso + "</b>" : ""}` + l.map(([p, pl]) => igFila(p, pl)).join("");
+  caja.innerHTML = `<span style="color:${IG.cfg.real ? "var(--rojo)" : "var(--verde)"}">● IG ${igModo()}</span> · <b id="igEli" style="cursor:pointer;color:var(--oro);text-decoration:underline dotted">${esc((d && d.nombre) || IG.epicAct)} ▾</b>${s ? " · " + s.bid + " / " + s.offer : ""} · precio de IG${IG.aviso ? ' · <b style="color:var(--rojo)">⚠ ' + IG.aviso + "</b>" : ""}` + l.map(([p, pl]) => igFila(p, pl)).join("");
   caja.style.display = "block";
   igBotonesCerrar(caja);
   try{ igDibuja(l.map(([p]) => p)); marcaPosB(); }catch(e){}
@@ -3393,7 +3428,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-5";
+const APP_VERSION = "2026.11.19-6";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
