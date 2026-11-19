@@ -2635,6 +2635,19 @@ async function igDetalle(epic){
 const IG_ALIAS = {GOLD: "XAUUSD", ORO: "XAUUSD", SILVER: "XAGUSD", PLATA: "XAGUSD", PLATINUM: "XPTUSD", PLATINO: "XPTUSD", PALLADIUM: "XPDUSD", PALADIO: "XPDUSD",
   XTIUSD: "USOIL", WTI: "USOIL", "PETROLEO WTI": "USOIL", "PETRÓLEO WTI": "USOIL", PETROLEO: "USOIL", "PETRÓLEO": "USOIL", "OIL WTI": "USOIL", "CL=F": "USOIL", USCRUDE: "USOIL", "US CRUDE": "USOIL", XAU: "XAUUSD", "GC=F": "XAUUSD", XAG: "XAGUSD", "SI=F": "XAGUSD", "OIL.WTI": "USOIL", USOUSD: "USOIL", SPOTCRUDE: "USOIL", BITCOIN: "BTCUSD", ETHEREUM: "ETHUSD"};
 const IG_NOMBRE = {XAUUSD: /spot gold|^gold/i, XAGUSD: /spot silver|^silver/i, XPTUSD: /platinum/i, XPDUSD: /palladium/i, USOIL: /us crude|wti/i, BTCUSD: /bitcoin/i, ETHUSD: /ether/i};
+// Si IG no da bid/offer en la ficha del mercado (pasa con el MINI en la cuenta real), se saca de la búsqueda de mercados
+async function igPrecioBusca(epic, sim0){
+  IG.pb = IG.pb || {};
+  const c = IG.pb[epic]; if (c && Date.now() - c.t < 15e3) return c;
+  const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
+  try{
+    const r = await ig("/markets?searchTerm=" + encodeURIComponent(q));
+    const m = (r.markets || []).find(x => x.epic === epic);
+    if (m && igNum(m.bid) > 0 && igNum(m.offer) > 0){ IG.pb[epic] = {t: Date.now(), bid: m.bid, offer: m.offer, marketStatus: m.marketStatus}; return IG.pb[epic]; }
+  }catch(e){}
+  return null;
+}
 async function igVale(epic){ try{ const d = await igDetalle(epic); return d.pip > 0; }catch(e){ return false; } }
 // En los pares de divisas se opera SIEMPRE el MINI de IG
 const igEsFX = sim => /^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim];
@@ -2667,7 +2680,8 @@ async function igEpic(sim0){
 // Busca otro epic de IG del mismo mercado que sí tenga precio y se pueda operar ahora; si lo encuentra, lo deja guardado
 async function igEpicConPrecio(sim0, malo){
   const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
-  if ((store("bolsa_ig_elegidos") || {})[sim]) return null;   // lo eligió él: no se cambia solo
+  const eleg = (store("bolsa_ig_elegidos") || {})[sim];
+  if (eleg && !(igEsFX(sim) && igMini(eleg))) return null;   // lo eligió él: no se cambia solo
   const prueba = async e => {
     try{
       const j = await ig("/markets/" + encodeURIComponent(e), {version: "3"}), sn = j.snapshot || {};
@@ -2678,7 +2692,16 @@ async function igEpicConPrecio(sim0, malo){
     return null;
   };
   // Pares de divisas: solo el MINI; si el MINI no tiene precio ahora, no se cambia a otro
-  if (igEsFX(sim)){ const e = "CS.D." + sim + ".MINI.IP"; return e !== malo ? await prueba(e) : null; }
+  if (igEsFX(sim)){
+    const e = "CS.D." + sim + ".MINI.IP";
+    if (e !== malo){ const r = await prueba(e); if (r) return r; }
+    // Otros «Mini» del mismo par que IG tenga con precio
+    try{
+      const r = await ig("/markets?searchTerm=" + encodeURIComponent(sim.slice(0, 3) + "/" + sim.slice(3)));
+      for (const m of (r.markets || [])) if (m.expiry === "-" && igMini(m.instrumentName) && m.epic !== malo && m.epic !== e && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")){ const x = await prueba(m.epic); if (x) return x; }
+    }catch(err){ if (/demasiadas/.test(err.message)) throw err; }
+    return null;
+  }
   let cands = [];
   try{
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
@@ -2773,7 +2796,8 @@ async function igTicket(dir){
       const alt = await igEpicConPrecio(sim, epic);
       if (alt){ epic = alt.epic; d = await igDetalle(epic); j = alt.j; sn = j.snapshot || {}; raw = igNum(dir === "L" ? sn.offer : sn.bid); }
     }
-    if (!(raw > 0)) throw new Error("el mercado está cerrado en IG (" + epic + ": " + (sn.marketStatus || "sin precio") + ")");
+    if (!(raw > 0)){ const pb = await igPrecioBusca(epic, sim); if (pb){ sn = Object.assign({}, sn, pb); raw = igNum(dir === "L" ? pb.offer : pb.bid); } }
+    if (!(raw > 0)) throw new Error(sn.marketStatus === "TRADEABLE" ? "IG no da el precio de " + (d.nombre || epic) + " por la API ahora mismo; prueba en unos segundos o elige NORMAL" : "el mercado está cerrado en IG (" + epic + ": " + (sn.marketStatus || "sin precio") + ")");
     const entIG = raw / igFac(raw, d), eurA = await igEurA(d.cur), eurPunto = tam * d.vPip / eurA;
     const u = G && G.serie ? G.serie.data().slice(-1)[0] : null;
     // IG puede dar el precio en otra escala que el gráfico (plata 5046,4 centavos = 50,464 $): se pasa a la escala del gráfico
@@ -3264,6 +3288,7 @@ setInterval(async () => {
       if (alt && IG.epicAct === epic){ IG.epicAct = epic = alt.epic; d = await igDetalle(epic); j = alt.j; $("gLote").value = igTam(epic) || d.min; }
     }
     d.snap = j.snapshot || {};
+    if (!(igNum(d.snap.bid) > 0 && igNum(d.snap.offer) > 0)){ const pb = await igPrecioBusca(epic, simGraf); if (pb) d.snap = Object.assign({}, d.snap, pb); }
     const dat0 = G.serie && G.serie.data ? G.serie.data() : [], u0 = dat0[dat0.length - 1];
     let pr = u0 && u0.close > 0 ? igReal((igNum(d.snap.bid) + igNum(d.snap.offer)) / 2, u0.close) : NaN;
     if (pr > 0 && u0 && Math.abs(pr / u0.close - 1) > 0.03){ IG.aviso = "el precio de IG no cuadra con las velas: no lo pinto"; pr = NaN; } else IG.aviso = "";
@@ -3443,7 +3468,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-7";
+const APP_VERSION = "2026.11.19-8";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
