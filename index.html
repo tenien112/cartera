@@ -2636,13 +2636,17 @@ const IG_ALIAS = {GOLD: "XAUUSD", ORO: "XAUUSD", SILVER: "XAGUSD", PLATA: "XAGUS
   XTIUSD: "USOIL", WTI: "USOIL", "PETROLEO WTI": "USOIL", "PETRÓLEO WTI": "USOIL", PETROLEO: "USOIL", "PETRÓLEO": "USOIL", "OIL WTI": "USOIL", "CL=F": "USOIL", USCRUDE: "USOIL", "US CRUDE": "USOIL", XAU: "XAUUSD", "GC=F": "XAUUSD", XAG: "XAGUSD", "SI=F": "XAGUSD", "OIL.WTI": "USOIL", USOUSD: "USOIL", SPOTCRUDE: "USOIL", BITCOIN: "BTCUSD", ETHEREUM: "ETHUSD"};
 const IG_NOMBRE = {XAUUSD: /spot gold|^gold/i, XAGUSD: /spot silver|^silver/i, XPTUSD: /platinum/i, XPDUSD: /palladium/i, USOIL: /us crude|wti/i, BTCUSD: /bitcoin/i, ETHUSD: /ether/i};
 async function igVale(epic){ try{ const d = await igDetalle(epic); return d.pip > 0; }catch(e){ return false; } }
+// En los pares de divisas se opera SIEMPRE el MINI de IG
+const igEsFX = sim => /^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim];
+const igMini = e => /\.MINI\.|mini/i.test(e || "");
 async function igEpic(sim0){
   const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  if (igEsFX(sim) && IG.epics[sim] && !igMini(IG.epics[sim])) delete IG.epics[sim];
   if (IG.epics[sim] && await igVale(IG.epics[sim])){ IG.epics[sim0] = IG.epics[sim]; return IG.epics[sim]; }
   delete IG.epics[sim]; delete IG.epics[sim0];
   let epic = null;
   if (/^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim]){
-    for (const e of ["CS.D." + sim + ".MINI.IP", "CS.D." + sim + ".CFD.IP"]) if (await igVale(e)){ epic = e; break; }
+    if (await igVale("CS.D." + sim + ".MINI.IP")) epic = "CS.D." + sim + ".MINI.IP";
   }
   if (!epic){
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
@@ -2651,6 +2655,7 @@ async function igEpic(sim0){
     if (IG_NOMBRE[sim]){ const f = l.filter(m => IG_NOMBRE[sim].test(m.instrumentName || "") && /COMMODITIES|CURRENCIES|CRYPTO/.test(m.instrumentType || "")); if (f.length) l = f; }
     // Primero los mini, luego el resto; se queda con el primero que IG deja operar (con tamaño de punto)
     l.sort((a, b) => (/mini/i.test(b.instrumentName) ? 1 : 0) - (/mini/i.test(a.instrumentName) ? 1 : 0));
+    if (igEsFX(sim)) l = l.filter(m => igMini(m.instrumentName) || igMini(m.epic));
     for (const m of l.slice(0, 6)) if (await igVale(m.epic)){ epic = m.epic; break; }
     if (!epic) throw new Error("no encuentro " + merDe(sim0)[1] + " en IG para operar");
   }
@@ -2669,7 +2674,8 @@ async function igEpicConPrecio(sim0, malo){
     }catch(err){ if (/demasiadas/.test(err.message)) throw err; }
     return null;
   };
-  if (/^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim]) for (const e of ["CS.D." + sim + ".CFD.IP", "CS.D." + sim + ".MINI.IP"]) if (e !== malo){ const r = await prueba(e); if (r) return r; }
+  // Pares de divisas: solo el MINI; si el MINI no tiene precio ahora, no se cambia a otro
+  if (igEsFX(sim)){ const e = "CS.D." + sim + ".MINI.IP"; return e !== malo ? await prueba(e) : null; }
   let cands = [];
   try{
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
@@ -3387,7 +3393,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-3";
+const APP_VERSION = "2026.11.19-4";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
