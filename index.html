@@ -2657,6 +2657,27 @@ async function igEpic(sim0){
   IG.epics[sim] = epic; IG.epics[sim0] = epic; store("bolsa_ig_epics", IG.epics);
   return epic;
 }
+// Busca otro epic de IG del mismo mercado que sí tenga precio y se pueda operar ahora; si lo encuentra, lo deja guardado
+async function igEpicConPrecio(sim0, malo){
+  const sim = IG_ALIAS[String(sim0).toUpperCase().trim()] || sim0;
+  let cands = [];
+  if (/^[A-Z]{6}$/.test(sim) && !IG_BUSCA[sim]) cands.push("CS.D." + sim + ".CFD.IP", "CS.D." + sim + ".MINI.IP");
+  try{
+    const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
+    const r = await ig("/markets?searchTerm=" + encodeURIComponent(q));
+    for (const m of (r.markets || [])) if (m.expiry === "-" && m.marketStatus === "TRADEABLE" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")) cands.push(m.epic);
+  }catch(e){}
+  cands = [...new Set(cands)].filter(e => e !== malo);
+  for (const e of cands.slice(0, 6)){
+    try{
+      const j = await ig("/markets/" + encodeURIComponent(e), {version: "3"}), sn = j.snapshot || {};
+      if (sn.marketStatus === "TRADEABLE" && igNum(sn.bid) > 0 && igNum(sn.offer) > 0 && igNum(String((j.instrument || {}).onePipMeans || "").split(" ")[0]) > 0){
+        IG.epics[sim] = e; IG.epics[sim0] = e; store("bolsa_ig_epics", IG.epics); return {epic: e, j};
+      }
+    }catch(err){}
+  }
+  return null;
+}
 // IG da los precios en distintas escalas (1.16123 o 11612.3): se elige la potencia de 10 que deja el precio más cerca de una referencia
 const igReal = (mid, ref) => { if (!(mid > 0) || !(ref > 0)) return NaN; let mej = NaN, dm = Infinity; for (let k = -2; k <= 8; k++){ const v = mid / Math.pow(10, k), dd = Math.abs(Math.log(v / ref)); if (dd < dm){ dm = dd; mej = v; } } return mej; };
 const IG_REF_EUR = {USD: 1.15, JPY: 170, GBP: 0.87, CAD: 1.6, CHF: 0.93, AUD: 1.75, NZD: 1.95, CNH: 8.2, SEK: 11, NOK: 11.5, PLN: 4.3, MXN: 21};
@@ -2714,13 +2735,19 @@ async function igTicket(dir){
   const sim = simGraf;
   try{
     toast("Calculando con IG…", 3000);
-    const epic = await igEpic(sim), d = await igDetalle(epic);
+    let epic = await igEpic(sim), d = await igDetalle(epic);
     if (!(d.pip > 0)) throw new Error("IG no da el tamaño del punto de este mercado");
     let tam = igNum($("gLote").value); if (!(tam > 0)) tam = igTam(epic) || d.min;
     if (tam < d.min){ toast("El mínimo en IG para este mercado es " + String(d.min).replace(".", ",") + ". Cambia el tamaño.", 5000); return; }
     const t = store("bolsa_ig_tam") || {}; t[epic] = tam; store("bolsa_ig_tam", t);
-    const j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"}), sn = j.snapshot || {};
-    const raw = igNum(dir === "L" ? sn.offer : sn.bid); if (!(raw > 0)) throw new Error("el mercado está cerrado en IG");
+    let j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"}), sn = j.snapshot || {};
+    let raw = igNum(dir === "L" ? sn.offer : sn.bid);
+    // Si ese epic de IG no da precio (p. ej. el MINI no se opera en esta cuenta), se prueba con los demás epics del mismo mercado
+    if (!(raw > 0) || (sn.marketStatus && sn.marketStatus !== "TRADEABLE")){
+      const alt = await igEpicConPrecio(sim, epic);
+      if (alt){ epic = alt.epic; d = await igDetalle(epic); j = alt.j; sn = j.snapshot || {}; raw = igNum(dir === "L" ? sn.offer : sn.bid); }
+    }
+    if (!(raw > 0)) throw new Error("el mercado está cerrado en IG (" + epic + ": " + (sn.marketStatus || "sin precio") + ")");
     const entIG = raw / igFac(raw, d), eurA = await igEurA(d.cur), eurPunto = tam * d.vPip / eurA;
     const u = G && G.serie ? G.serie.data().slice(-1)[0] : null;
     // IG puede dar el precio en otra escala que el gráfico (plata 5046,4 centavos = 50,464 $): se pasa a la escala del gráfico
@@ -3348,7 +3375,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-1";
+const APP_VERSION = "2026.11.19-2";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
