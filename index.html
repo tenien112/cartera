@@ -2730,7 +2730,7 @@ function tkLineas(){
   }
   const largo = TK.dir === "L";
   const dec = TK.ent < 10 ? 5 : TK.ent < 300 ? 3 : 2, f = v => v.toFixed(dec);
-  $("gTk").innerHTML = `<div class="fil"><span>${largo ? "▲ COMPRAR" : "▼ VENDER"} ${esc(merDe(TK.sim)[1])}</span><span>Tamaño <b>${String(TK.tam).replace(".", ",")}</b></span><span>Entrada ≈ <b>${f(TK.ent)}</b></span>
+  $("gTk").innerHTML = `<div class="fil"><span>${largo ? "▲ COMPRAR" : "▼ VENDER"} ${esc(TK.d.nombre || merDe(TK.sim)[1])}</span><span>Tamaño <b>${String(TK.tam).replace(".", ",")}</b></span><span>Entrada ≈ <b>${f(TK.ent)}</b></span>
     <span>💰 Margen: <b>${TK.margen > 0 ? TK.margen.toFixed(2).replace(".", ",") + " €" : "—"}</b></span></div>
     <small>Sin stop loss ni take profit. Disponible en la cuenta: ${(+((IG.cuenta && IG.cuenta.balance && IG.cuenta.balance.available) || 0)).toFixed(2).replace(".", ",")} €</small>
     <div class="bt"><button class="no" id="tkNo">Cancelar</button><button class="ok ${largo ? "l" : "c"}" id="tkOk">✅ CONFIRMAR ${largo ? "COMPRA" : "VENTA"}</button></div>`;
@@ -3393,7 +3393,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-4";
+const APP_VERSION = "2026.11.19-5";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
