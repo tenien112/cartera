@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-19T02:53:54+01:00",
+ "actualizado": "2026-11-19T11:26:53+01:00",
  "nota": "",
  "ganar": [
   {
@@ -8,8 +8,8 @@
    "fecha": "2026-11-19",
    "tipo": "prob",
    "pp": 78.0,
-   "psoe": 21.5,
-   "vox": 0.3,
+   "psoe": 22.0,
+   "vox": 0.2,
    "url": "https://polymarket.com/event/spain-general-election-winner"
   },
   {
@@ -90,7 +90,7 @@
   {
    "fecha": "2026-11-19",
    "gan_pp": 84.6,
-   "gan_psoe": 20.1,
+   "gan_psoe": 20.2,
    "gob_pp": 85.1,
    "gob_psoe": 13.0
   }
