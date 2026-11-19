@@ -396,7 +396,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <button class="volver" data-ir="pInicio">← Volver</button>
   <h2>🔎 BUSCAR VALOR</h2>
   <p class="sub">Escribe un par, una acción, un índice, una materia prima o una cripto (p. ej. DIA, Santander, Apple, IBEX, EUR/USD, oro). Te salen los que coinciden, eliges el tuyo y se abre su gráfico con la línea amarilla del último cambio.</p>
-  <div class="bRow"><input id="bQ" type="search" placeholder="¿Qué valor buscas?" autocomplete="off" enterkeyhint="search"><button class="btn" id="bIr">BUSCAR</button></div>
+  <div class="bRow"><input id="bQ" type="search" placeholder="¿Qué valor buscas? (Yahoo, cTrader e IG)" autocomplete="off" enterkeyhint="search"><button class="btn" id="bIr">BUSCAR</button></div>
   <p class="etq" id="bChipsEtq">⭐ Favoritos · entran solos en todos los radares · pulsa el nombre para verlo, la ⭐ para quitarlo</p>
   <div class="chips" id="bChips"></div>
   <div class="estado" id="bEstado" style="display:none"><div class="spin"></div><span></span></div>
@@ -2351,12 +2351,50 @@ async function subeFavs(){
 }
 let favCola = Promise.resolve();
 const sincFavs = () => (favCola = favCola.then(subeFavs).catch(() => {}));
-let bOpciones = [], bNombres = {};
+let bOpciones = [], bNombres = {}, bQactual = "", bUltLista = [], bUltTit = "", bUltEsp = false;
+// Busca en IG desde la app (con tu conexión de IG) y repinta la lista en cuanto contesta
+async function buscaIG(q){
+  bIG = {q, lista: [], estado: ""};
+  if (!igListo()){ bIG.estado = "IG no está conectada: conéctala en el botón 🏦 IG de la pantalla de inicio para buscar también en IG."; return; }
+  bIG.estado = "buscando";
+  try{
+    const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
+    if (bIG.q !== q) return;
+    const l = (j.markets || []).filter(m => m.expiry === "-" && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "")).slice(0, 12);
+    const TIPO = {SHARES: "Acción", CURRENCIES: "Divisa", INDICES: "Índice", COMMODITIES: "Materia prima", CRYPTOCURRENCIES: "Cripto"};
+    bIG.lista = l.map(m => ({ticker: "ig:" + m.epic, nombre: m.instrumentName, tipo: TIPO[m.instrumentType] || m.instrumentType || "", bolsa: m.marketStatus === "TRADEABLE" ? "abierto" : "cerrado ahora", fuente: "ig", epic: m.epic}));
+    bIG.estado = bIG.lista.length ? "ok" : "IG no tiene nada con «" + q + "».";
+  }catch(e){ if (bIG.q !== q) return; bIG.estado = "No se pudo buscar en IG: " + e.message; }
+  if (pantalla === "pBuscar" && bQactual === q) pintaOpciones(bUltLista, bUltTit, bUltEsp);
+}
+// Un valor de IG: sus velas se sacan de Yahoo buscando su nombre, y el gráfico se abre listo para COMPRAR / VENDER en IG con ese mercado
+let bIGpend = null;
+function eligeIG(a){
+  if (!igListo()){ toast("Primero conecta IG (botón 🏦 IG de la pantalla de inicio)", 4000); return; }
+  bIGpend = {epic: a.epic || a.ticker.slice(3), nombre: a.nombre};
+  const q = (a.nombre || "").replace(/\(.*?\)/g, "").replace(/\b(Mini|Cash|Spot|CFD|DFB|Inc\.?|Corp\.?|PLC|PBC|Ltd\.?|S\.?A\.?)\b/gi, "").replace(/[,.]+/g, " ").replace(/\s+/g, " ").trim();
+  descargar(null, a.nombre, q);
+}
+// Fuentes de BUSCAR VALOR: Yahoo (y el catálogo propio), cTrader e IG; cada una en su bloque
+const B_FUENTES = {yahoo: ["YAHOO", "#7B61FF"], ctrader: ["CTRADER", "#2F6FED"], ig: ["IG · se abre listo para operar en IG", "#E5484D"]};
+let bIG = {q: "", lista: [], estado: ""};   // resultados de IG de la última búsqueda (se buscan desde la app)
 function pintaOpciones(lista, titulo, esperando){
-  const vistos = new Set(); bOpciones = lista.filter(a => !vistos.has(a.ticker) && vistos.add(a.ticker));
-  $("bAlt").innerHTML = bOpciones.length || esperando ? `<p class="etq">${esc(titulo)}</p><div class="bLis">` + bOpciones.map((a, i) =>
-    `<div class="bIt" data-i="${i}"><button data-a="s" class="estr" title="${esFav(null, a.ticker) ? "Quitar de favoritos" : "Subir a favoritos"}">${esFav(null, a.ticker) ? "⭐" : "☆"}</button><div class="n">${esc(a.nombre || a.ticker)}<small>${esc(a.ticker)}${a.tipo ? " · " + esc(a.tipo) : ""}${a.bolsa ? " · " + esc(a.bolsa) : ""}</small></div><span style="font-size:20px">›</span></div>`).join("")
-    + (esperando ? `<div class="estado"><div class="spin"></div><span>Buscando más en Yahoo…</span></div>` : "") + "</div>" : "";
+  bUltLista = lista; bUltTit = titulo; bUltEsp = esperando;
+  const vistos = new Set();
+  const todo = [...lista, ...(bIG.q && bIG.q === bQactual ? bIG.lista : [])];
+  bOpciones = todo.filter(a => !vistos.has(a.ticker) && vistos.add(a.ticker));
+  const fu = a => a.fuente || (/^ct:/.test(a.ticker) ? "ctrader" : /^ig:/.test(a.ticker) ? "ig" : "yahoo");
+  const item = (a, i) => `<div class="bIt" data-i="${i}"><button data-a="s" class="estr" title="${esFav(null, a.ticker) ? "Quitar de favoritos" : "Subir a favoritos"}">${esFav(null, a.ticker) ? "⭐" : "☆"}</button><div class="n">${esc(a.nombre || a.ticker)}<small>${esc(a.ticker.replace(/^(ct|ig):/, ""))}${a.tipo ? " · " + esc(a.tipo) : ""}${a.bolsa && a.bolsa !== "cTrader" ? " · " + esc(a.bolsa) : ""}</small></div><span style="font-size:20px">›</span></div>`;
+  const bloque = f => {
+    const l = bOpciones.map((a, i) => [a, i]).filter(([a]) => fu(a) === f);
+    const esp = (f === "yahoo" || f === "ctrader") ? esperando : f === "ig" && bIG.estado === "buscando" && bIG.q === bQactual;
+    const nota = f === "ig" && bIG.q === bQactual && bIG.estado && bIG.estado !== "buscando" && !l.length ? `<p class="sub" style="margin:4px 0 8px">${esc(bIG.estado)}</p>` : "";
+    if (!l.length && !esp && !nota) return "";
+    return `<p class="etq" style="color:${B_FUENTES[f][1]}">● ${B_FUENTES[f][0]}${l.length ? " (" + l.length + ")" : ""}</p>${nota}<div class="bLis">` + l.map(([a, i]) => item(a, i)).join("")
+      + (esp ? `<div class="estado"><div class="spin"></div><span>Buscando en ${f === "ig" ? "IG" : f === "ctrader" ? "cTrader" : "Yahoo"}…</span></div>` : "") + "</div>";
+  };
+  const html = bloque("yahoo") + bloque("ctrader") + bloque("ig");
+  $("bAlt").innerHTML = html ? (titulo ? `<p class="etq">${esc(titulo)}</p>` : "") + html : "";
   $("bAlt").querySelectorAll(".bIt").forEach(el => el.onclick = ev => {
     const a = bOpciones[+el.dataset.i]; if (!a) return;
     if (ev.target.dataset && ev.target.dataset.a === "s"){
@@ -2369,6 +2407,7 @@ function pintaOpciones(lista, titulo, esperando){
   });
 }
 function elige(a){
+  if (/^ig:/.test(a.ticker)) return eligeIG(a);
   bNombres[a.ticker] = {nombre: a.nombre, tipo: a.tipo, bolsa: a.bolsa};
   // Si ya lo buscaste hace menos de 15 min, se abre al momento sin volver a descargar
   const ya = buscados().find(x => x.ticker === a.ticker);
@@ -2394,6 +2433,7 @@ async function buscar(q){
   if (q.startsWith("=")) return descargar(q.slice(1).trim());
   if (!store("bolsa_llave")){ toast("Para buscar pon tu llave de GitHub en ⚙️", 4000); return; }
   bParar(); bEstado("");
+  bQactual = q; buscaIG(q);
   const loc = bLocal(q);
   pintaOpciones(loc, "Elige cuál quieres:", true);
   const id = String(Date.now());
@@ -2414,18 +2454,19 @@ async function buscar(q){
       const todo = [...loc, ...(r.lista || [])];
       if (!todo.length){ pintaOpciones([], "", false); bEstado("No he encontrado nada con «" + q + "». Prueba con otro nombre o el ticker.", "mal"); return; }
       pintaOpciones(todo, todo.length > 1 ? "Elige cuál quieres (" + new Set(todo.map(x => x.ticker)).size + "):" : "Encontrado:", false);
-      if (new Set(todo.map(x => x.ticker)).size === 1) elige(todo[0]);
+      if (new Set(todo.map(x => x.ticker)).size === 1 && !igListo()) elige(todo[0]);
     } else if (Date.now() - inicio > 90 * 1000){ bParar(); pintaOpciones(loc, loc.length ? "Elige cuál quieres:" : "", false); if (!loc.length) bEstado("Yahoo no ha contestado. Prueba otra vez.", "mal"); }
   }, 2500);
 }
 // Paso 2: descargar las velas SOLO del valor elegido y abrir su gráfico
-async function descargar(ticker, nombre){
+async function descargar(ticker, nombre, libre){
   if (!store("bolsa_llave")){ toast("Para buscar pon tu llave de GitHub en ⚙️", 4000); return; }
+  if (ticker) bIGpend = null;   // elegido de Yahoo o cTrader: no es de IG
   bParar();
   const id = String(Date.now()), quien = nombre || ticker;
   bEstado("Descargando velas de " + quien + "…");
   const genD = bGen;
-  try{ await dispara("buscar.yml", {q: "=" + ticker, id}); }catch(e){ if (genD === bGen) bEstado(errLlave(e), "mal"); return; }
+  try{ await dispara("buscar.yml", {q: ticker ? "=" + ticker : libre, id}); }catch(e){ if (genD === bGen) bEstado(errLlave(e), "mal"); return; }
   if (genD !== bGen) return;
   const inicio = Date.now(), gen = bGen;
   clearInterval(bSondeo); clearInterval(bReloj);
@@ -2437,7 +2478,7 @@ async function descargar(ticker, nombre){
     if (gen !== bGen) return;
     if (r && r.id === id){
       bParar();
-      if (!r.ok){ bEstado("Yahoo no tiene velas de " + quien + ". Elige otro de la lista.", "mal"); return; }
+      if (!r.ok){ bEstado((bIGpend ? "No encuentro velas de " + quien + " para el gráfico (ni en Yahoo). " : (ticker && /^ct:/.test(ticker) ? "cTrader" : "Yahoo") + " no tiene velas de " + quien + ". ") + "Elige otro de la lista.", "mal"); bIGpend = null; return; }
       const extra = bNombres[r.ticker] || {};
       const b = {sim: r.sim, ticker: r.ticker, nombre: (r.nombre && r.nombre !== r.ticker) ? r.nombre : (extra.nombre || r.ticker),
                  tipo: r.tipo || extra.tipo, bolsa: r.bolsa || extra.bolsa, tv: r.tv, hora: Date.now()};
@@ -2446,6 +2487,12 @@ async function descargar(ticker, nombre){
       store("bolsa_buscados", [b, ...buscados().filter(x => x.sim !== b.sim)].slice(0, 15));
       if (esFav(b.sim, b.ticker)) store("bolsa_favoritos", favoritos().map(x => (x.sim === b.sim || x.ticker === b.ticker) ? b : x));
       pintaBuscados();
+      if (bIGpend){
+        // Se opera en IG con el mercado exacto que elegiste en la lista de IG
+        const el = store("bolsa_ig_elegidos") || {}; el[b.sim] = bIGpend.epic; store("bolsa_ig_elegidos", el);
+        IG.epics[b.sim] = bIGpend.epic; store("bolsa_ig_epics", IG.epics);
+        bIGpend = null; grafPend = "ig";
+      }
       abreBuscado(b, true);
     } else if (Date.now() - inicio > 5 * 60 * 1000){ bParar(); bEstado("No ha llegado respuesta en 5 minutos. Prueba otra vez.", "mal"); }
   }, 3000);
@@ -2455,6 +2502,7 @@ $("bQ").addEventListener("input", () => {
   const q = $("bQ").value.trim();
   if (q.length < 2){ if (!bSondeo) $("bAlt").innerHTML = ""; return; }
   if (bSondeo) return;
+  bQactual = "";
   const loc = bLocal(q); pintaOpciones(loc, loc.length ? "Coinciden (pulsa uno, o BUSCAR para ver todos los de Yahoo):" : "", false);
 });
 $("bBuscar").onclick = () => { ir("pBuscar"); pintaBuscados(); };
@@ -3492,7 +3540,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.19-8";
+const APP_VERSION = "2026.11.19-9";
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
