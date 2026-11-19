@@ -881,6 +881,25 @@ async function leeVelasDe(sim, carpeta, clave){
   velasCache[clave] = {leido: Date.now(), datos};
   return mezclaHist(datos, histCache[sim] && histCache[sim].datos);
 }
+// Si las velas guardadas son más viejas que el último cambio del radar, se vuelven a leer
+// cada 20 s (hasta 5 min) y el gráfico se redibuja solo en cuanto llegan las nuevas.
+let esperaVelasT = null;
+function esperaVelasNuevas(sim, actualizado, seq, redibuja){
+  clearTimeout(esperaVelasT);
+  let intentos = 0;
+  const prueba = async () => {
+    if (seq !== grafSeq || !$("graf").classList.contains("on")) return;
+    delete velasCache[sim]; delete velasCache["ct:" + sim];
+    try{
+      const d = await leeVelas(sim);
+      if (seq !== grafSeq) return;
+      if ((d.actualizado || 0) > (actualizado || 0)){ toast("Velas actualizadas", 2000); redibuja(); return; }
+    }catch(e){}
+    if (++intentos < 15) esperaVelasT = setTimeout(prueba, 20000);
+    else if (seq === grafSeq) $("gNota").textContent = "Las velas siguen atrasadas: vuelve a ejecutar el radar.";
+  };
+  esperaVelasT = setTimeout(prueba, 3000);
+}
 // --- Historial largo de cTrader (rama «historial» de forex-alertas, se actualiza una vez al día) ---
 // Se carga en segundo plano al abrir un gráfico y se une por delante de las velas recientes.
 const histCache = {}, histCargando = {};
@@ -1239,7 +1258,10 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
       $("gEtq").textContent = cambio;
       pintaSignos(orig.get(velas[i].time) + (tC - velas[i].time));
       const pasado = tC > velas[n-1].time + dur;
-      if (pasado) nota += " El cambio es posterior a la última vela guardada: vuelve a ejecutar el radar para actualizarlas.";
+      if (pasado){
+        nota += " Velas atrasadas respecto al radar: actualizándolas solas…";
+        esperaVelasNuevas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
+      }
       chart.timeScale().setVisibleLogicalRange({from: Math.max(0, Math.min(i - 25, n - 90)), to: n + 4});
     }
   }
