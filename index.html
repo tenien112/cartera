@@ -3540,7 +3540,23 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.20-1";
+const APP_VERSION = "2026.11.20-2";
+// Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
+(function avisoVisita(){
+  try{
+    if (store("bolsa_llave")) return;
+    const ult = +localStorage.getItem("bolsa_visita") || 0;
+    if (Date.now() - ult < 6*3600*1000) return;   // como mucho un aviso cada 6 h por aparato
+    localStorage.setItem("bolsa_visita", Date.now());
+    const ua = navigator.userAgent;
+    const so = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone/iPad" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "desconocido";
+    const nav = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "otro";
+    const inst = matchMedia("(display-mode: standalone)").matches ? "app instalada" : "navegador";
+    const hora = new Date().toLocaleString("es-ES", {timeZone:"Europe/Madrid", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    fetch(`https://ntfy.sh/${TEMA}`, {method:"POST", headers:{"Title":"ALGUIEN HA ABIERTO BOLSA-LORENZITO", "Tags":"eyes"},
+      body:`${hora} · ${so} · ${nav} · ${inst} · idioma ${navigator.language || "?"}${document.referrer ? " · venía de " + document.referrer : ""}`}).catch(()=>{});
+  }catch(e){}
+})();
 (() => {
   const prev = store("bolsa_version");
   store("bolsa_version", APP_VERSION);
