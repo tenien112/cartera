@@ -1,7 +1,34 @@
 {
- "actualizado": "2026-11-20T04:26:14+01:00",
+ "actualizado": "2026-11-20T14:01:49+01:00",
  "nota": "",
  "encuestas": [
+  {
+   "instituto": "Data10",
+   "medio": "Okdiario",
+   "fecha": "2026-11-20",
+   "pp": {
+    "pct": 31.5,
+    "esc": "129"
+   },
+   "psoe": {
+    "pct": 26.9,
+    "esc": "112"
+   },
+   "vox": {
+    "pct": 19.4,
+    "esc": "66"
+   },
+   "fa": {
+    "pct": 6.5,
+    "esc": "9"
+   },
+   "podemos": {
+    "pct": null,
+    "esc": "s/d"
+   },
+   "ppvox": "195",
+   "url": "https://okdiario.com/espana/feijoo-llega-debate-46-puntos-ventaja-sobre-sanchez-historica-mayoria-absoluta-vox-21189868"
+  },
   {
    "instituto": "40dB",
    "medio": "El País / Cadena SER",
@@ -30,31 +57,31 @@
    "url": "https://elpais.com/espana/elecciones-generales/2026-11-19/la-encuesta-antes-del-debate-ligera-ventaja-del-pp-y-muy-clara-del-bloque-derechista.html"
   },
   {
-   "instituto": "Data10",
-   "medio": "Okdiario",
-   "fecha": "2026-11-19",
+   "instituto": "Sondaxe",
+   "medio": "La Voz de Galicia",
+   "fecha": "2026-11-20",
    "pp": {
-    "pct": 31.6,
-    "esc": "130"
+    "pct": 29.3,
+    "esc": "123"
    },
    "psoe": {
-    "pct": 26.5,
-    "esc": "109"
+    "pct": 27.8,
+    "esc": "110"
    },
    "vox": {
-    "pct": 19.4,
-    "esc": "66"
+    "pct": 19.7,
+    "esc": "70"
    },
    "fa": {
-    "pct": 6.7,
-    "esc": "10"
+    "pct": 5.3,
+    "esc": "7"
    },
    "podemos": {
-    "pct": null,
-    "esc": "s/d"
+    "pct": 0.9,
+    "esc": "1"
    },
-   "ppvox": "196",
-   "url": "https://okdiario.com/espana/pp-saca-5-puntos-psoe-ecuador-primera-semana-campana-tendria-vox-mayoria-196-escanos-21117119"
+   "ppvox": "193",
+   "url": "https://www.lavozdegalicia.es/noticia/espana/2026/11/19/feijoo-repunta-primera-vez-campana-debate-sanchez/00031795116567415444664.htm"
   },
   {
    "instituto": "Sigma Dos",
@@ -82,33 +109,6 @@
    },
    "ppvox": "184-195",
    "url": "https://www.elmundo.es/elecciones/elecciones-generales/2026/11/19/6aff2a9afc6c83886c8b459b.html"
-  },
-  {
-   "instituto": "EM-Analytics",
-   "medio": "Electomanía",
-   "fecha": "2026-11-19",
-   "pp": {
-    "pct": 30.4,
-    "esc": "127"
-   },
-   "psoe": {
-    "pct": 27.6,
-    "esc": "120"
-   },
-   "vox": {
-    "pct": 18.7,
-    "esc": "60"
-   },
-   "fa": {
-    "pct": 5.8,
-    "esc": "11"
-   },
-   "podemos": {
-    "pct": 1.1,
-    "esc": "1"
-   },
-   "ppvox": "187",
-   "url": "https://electomania.es/tracking-electopanel-19-nov-sanchez-mete-el-turbo-a-costa-de-su-izquierda-con-la-derecha-en-187-escanos/"
   }
  ],
  "historial": [
@@ -142,10 +142,10 @@
   },
   {
    "fecha": "2026-11-20",
-   "pp": 31.3,
-   "psoe": 27.9,
-   "vox": 18.8,
-   "fa": 5.9
+   "pp": 31.0,
+   "psoe": 28.0,
+   "vox": 19.0,
+   "fa": 5.8
   }
  ],
  "politico": {
