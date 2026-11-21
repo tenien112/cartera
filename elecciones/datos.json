@@ -1,7 +1,88 @@
 {
- "actualizado": "2026-11-21T13:44:23+01:00",
+ "actualizado": "2026-11-21T21:34:29+01:00",
  "nota": "",
  "encuestas": [
+  {
+   "instituto": "40dB",
+   "medio": "El País / Cadena SER",
+   "fecha": "2026-11-21",
+   "pp": {
+    "pct": 31.9,
+    "esc": "127-138"
+   },
+   "psoe": {
+    "pct": 31.6,
+    "esc": "119-130"
+   },
+   "vox": {
+    "pct": 16.9,
+    "esc": "49-59"
+   },
+   "fa": {
+    "pct": 4.1,
+    "esc": "5-8"
+   },
+   "podemos": {
+    "pct": 1.0,
+    "esc": "0-1"
+   },
+   "ppvox": "176-197",
+   "url": "https://elpais.com/espana/elecciones-generales/2026-11-21/el-psoe-acaricia-el-empate-con-el-pp-segun-el-tracking-de-40db.html"
+  },
+  {
+   "instituto": "EM-Analytics",
+   "medio": "Electomanía",
+   "fecha": "2026-11-21",
+   "pp": {
+    "pct": 31.0,
+    "esc": "126"
+   },
+   "psoe": {
+    "pct": 27.9,
+    "esc": "121"
+   },
+   "vox": {
+    "pct": 18.5,
+    "esc": "59"
+   },
+   "fa": {
+    "pct": 5.7,
+    "esc": "11"
+   },
+   "podemos": {
+    "pct": 0.9,
+    "esc": "2"
+   },
+   "ppvox": "185",
+   "url": "https://electomania.es/tracking-electopanel-21-nov-psoe-y-vox-al-alza-con-34-escanos-en-disputa/"
+  },
+  {
+   "instituto": "SocioMétrica",
+   "medio": "El Español",
+   "fecha": "2026-11-21",
+   "pp": {
+    "pct": 32.3,
+    "esc": "134"
+   },
+   "psoe": {
+    "pct": 28.5,
+    "esc": "113"
+   },
+   "vox": {
+    "pct": 18.8,
+    "esc": "65"
+   },
+   "fa": {
+    "pct": 4.9,
+    "esc": "5"
+   },
+   "podemos": {
+    "pct": 1.0,
+    "esc": "0"
+   },
+   "ppvox": "199",
+   "url": "https://www.elespanol.com/espana/politica/20261121/tracking-semana-feijoo-sanchez-ganan-escanos-costa-aliados-oposicion-mantiene-debate/1003744467538_0.html"
+  },
   {
    "instituto": "Data10",
    "medio": "Okdiario",
@@ -28,87 +109,6 @@
    },
    "ppvox": "198",
    "url": "https://okdiario.com/espana/debate-impulsa-pp-hasta-135-escanos-costa-vox-psoe-que-retrocede-4-diputados-21236645"
-  },
-  {
-   "instituto": "40dB",
-   "medio": "El País / Cadena SER",
-   "fecha": "2026-11-20",
-   "pp": {
-    "pct": 31.9,
-    "esc": "127-137"
-   },
-   "psoe": {
-    "pct": 31.2,
-    "esc": "121-129"
-   },
-   "vox": {
-    "pct": 17.1,
-    "esc": "50-60"
-   },
-   "fa": {
-    "pct": 4.3,
-    "esc": "5-8"
-   },
-   "podemos": {
-    "pct": 1.1,
-    "esc": "0-1"
-   },
-   "ppvox": "177-197",
-   "url": "https://elpais.com/espana/elecciones-generales/2026-11-20/la-distancia-entre-el-pp-y-el-psoe-se-estrecha-al-minimo-pese-a-la-victoria-de-feijoo-en-el-debate.html"
-  },
-  {
-   "instituto": "EM-Analytics",
-   "medio": "Electomanía",
-   "fecha": "2026-11-20",
-   "pp": {
-    "pct": 31.0,
-    "esc": "129"
-   },
-   "psoe": {
-    "pct": 27.6,
-    "esc": "121"
-   },
-   "vox": {
-    "pct": 18.2,
-    "esc": "56"
-   },
-   "fa": {
-    "pct": 6.0,
-    "esc": "12"
-   },
-   "podemos": {
-    "pct": 0.9,
-    "esc": "2"
-   },
-   "ppvox": "185",
-   "url": "https://electomania.es/tracking-electopanel-20-nov-el-pp-sale-reforzado-del-cara-a-cara/"
-  },
-  {
-   "instituto": "Sondaxe",
-   "medio": "La Voz de Galicia",
-   "fecha": "2026-11-20",
-   "pp": {
-    "pct": 29.5,
-    "esc": "125"
-   },
-   "psoe": {
-    "pct": 27.9,
-    "esc": "110"
-   },
-   "vox": {
-    "pct": 19.8,
-    "esc": "70"
-   },
-   "fa": {
-    "pct": 5.0,
-    "esc": "7"
-   },
-   "podemos": {
-    "pct": null,
-    "esc": "0"
-   },
-   "ppvox": "195",
-   "url": "https://www.lavozdegalicia.es/noticia/espana/2026/11/20/pp-concentra-voto-util-minimiza-fugas-partidos-galicia/00031795200518832464353.htm"
   }
  ],
  "historial": [
@@ -149,22 +149,42 @@
   },
   {
    "fecha": "2026-11-21",
-   "pp": 31.2,
-   "psoe": 28.3,
-   "vox": 18.5,
-   "fa": 5.5
+   "pp": 31.9,
+   "psoe": 28.6,
+   "vox": 18.3,
+   "fa": 5.3
   }
  ],
  "politico": {
-  "fecha": "2026-11-17",
+  "fecha": "2026-11-19",
   "media": {
-   "pp": 31.2,
-   "psoe": 28.1,
-   "vox": 18.5,
-   "fa": 4.6,
-   "podemos": 1.2
+   "pp": 31.5,
+   "psoe": 28.8,
+   "vox": 18.1,
+   "fa": 4.0,
+   "podemos": 1.1
   },
   "encuestas": [
+   {
+    "firma": "40dB",
+    "fecha": "2026-11-19",
+    "muestra": 2000,
+    "pp": 32.2,
+    "psoe": 30.2,
+    "vox": 17.6,
+    "fa": 3.6,
+    "podemos": 1.1
+   },
+   {
+    "firma": "40dB",
+    "fecha": "2026-11-18",
+    "muestra": 2000,
+    "pp": 32.4,
+    "psoe": 30.4,
+    "vox": 17.2,
+    "fa": 3.7,
+    "podemos": 1.2
+   },
    {
     "firma": "40dB",
     "fecha": "2026-11-17",
@@ -324,16 +344,6 @@
     "vox": 19.6,
     "fa": 7.3,
     "podemos": 1.4
-   },
-   {
-    "firma": "SocioMétrica",
-    "fecha": "2026-11-08",
-    "muestra": 5460,
-    "pp": 32,
-    "psoe": 27.7,
-    "vox": 18.9,
-    "fa": 4.4,
-    "podemos": 1.2
    }
   ],
   "url": "https://www.politico.eu/europe-poll-of-polls/national-parliament-voting-intention/spain/"

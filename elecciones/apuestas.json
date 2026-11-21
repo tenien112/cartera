@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-21T13:44:23+01:00",
+ "actualizado": "2026-11-21T21:34:29+01:00",
  "nota": "",
  "ganar": [
   {
@@ -7,9 +7,9 @@
    "mercado": "Partido con más escaños",
    "fecha": "2026-11-21",
    "tipo": "prob",
-   "pp": 75.5,
-   "psoe": 23.5,
-   "vox": 0.1,
+   "pp": 70.5,
+   "psoe": 29.5,
+   "vox": 0.2,
    "url": "https://polymarket.com/event/spain-general-election-winner"
   },
   {
@@ -49,9 +49,9 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-21",
    "tipo": "prob",
-   "pp": 87.5,
-   "psoe": 11.8,
-   "vox": 1.2,
+   "pp": 88.5,
+   "psoe": 8.9,
+   "vox": 1.3,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
   {
@@ -103,10 +103,10 @@
   },
   {
    "fecha": "2026-11-21",
-   "gan_pp": 85.0,
-   "gan_psoe": 19.6,
-   "gob_pp": 85.6,
-   "gob_psoe": 13.0
+   "gan_pp": 83.8,
+   "gan_psoe": 21.1,
+   "gob_pp": 86.1,
+   "gob_psoe": 11.6
   }
  ]
 }
