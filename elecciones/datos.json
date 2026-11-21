@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-20T22:51:07+01:00",
+ "actualizado": "2026-11-21T04:15:50+01:00",
  "nota": "",
  "encuestas": [
   {
@@ -84,31 +84,31 @@
    "url": "https://electomania.es/tracking-electopanel-20-nov-el-pp-sale-reforzado-del-cara-a-cara/"
   },
   {
-   "instituto": "Sigma Dos",
-   "medio": "El Mundo",
+   "instituto": "Sondaxe",
+   "medio": "La Voz de Galicia",
    "fecha": "2026-11-20",
    "pp": {
-    "pct": 31.2,
-    "esc": "125-131"
+    "pct": 29.5,
+    "esc": "125"
    },
    "psoe": {
-    "pct": 27.6,
-    "esc": "111-117"
+    "pct": 27.9,
+    "esc": "110"
    },
    "vox": {
-    "pct": 18.9,
-    "esc": "57-62"
+    "pct": 19.8,
+    "esc": "70"
    },
    "fa": {
-    "pct": 7.1,
-    "esc": "11-14"
+    "pct": 4.9,
+    "esc": "7"
    },
    "podemos": {
-    "pct": 0.8,
+    "pct": null,
     "esc": "0"
    },
-   "ppvox": "182-193",
-   "url": "https://www.elmundo.es/elecciones/elecciones-generales/2026/11/20/6b00981ffdddffc8218b4590.html"
+   "ppvox": "195",
+   "url": "https://www.lavozdegalicia.es/noticia/espana/2026/11/20/pp-concentra-voto-util-minimiza-fugas-partidos-galicia/00031795200518832464353.htm"
   }
  ],
  "historial": [
@@ -146,6 +146,13 @@
    "psoe": 28.2,
    "vox": 18.2,
    "fa": 6.0
+  },
+  {
+   "fecha": "2026-11-21",
+   "pp": 31.2,
+   "psoe": 28.3,
+   "vox": 18.5,
+   "fa": 5.5
   }
  ],
  "politico": {
