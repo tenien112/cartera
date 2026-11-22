@@ -1,11 +1,11 @@
 {
- "actualizado": "2026-11-22T18:52:05+01:00",
+ "actualizado": "2026-11-23T00:39:14+01:00",
  "nota": "",
  "ganar": [
   {
    "casa": "Polymarket",
    "mercado": "Partido con más escaños",
-   "fecha": "2026-11-22",
+   "fecha": "2026-11-23",
    "tipo": "prob",
    "pp": 73.5,
    "psoe": 25.5,
@@ -15,7 +15,7 @@
   {
    "casa": "Manifold (dinero ficticio)",
    "mercado": "Partido ganador",
-   "fecha": "2026-11-22",
+   "fecha": "2026-11-23",
    "tipo": "prob",
    "pp": 91.0,
    "psoe": 8.9,
@@ -27,17 +27,17 @@
   {
    "casa": "Polymarket",
    "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-11-22",
+   "fecha": "2026-11-23",
    "tipo": "prob",
-   "pp": 89.5,
-   "psoe": 8.3,
-   "vox": 1.1,
+   "pp": 90.5,
+   "psoe": 8.6,
+   "vox": 0.5,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
   {
    "casa": "Manifold (dinero ficticio)",
    "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-11-22",
+   "fecha": "2026-11-23",
    "tipo": "prob",
    "pp": 81.4,
    "psoe": 17.1,
@@ -94,6 +94,13 @@
    "gan_psoe": 17.2,
    "gob_pp": 85.5,
    "gob_psoe": 12.7
+  },
+  {
+   "fecha": "2026-11-23",
+   "gan_pp": 82.2,
+   "gan_psoe": 17.2,
+   "gob_pp": 86.0,
+   "gob_psoe": 12.9
   }
  ]
 }

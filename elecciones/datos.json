@@ -1,7 +1,34 @@
 {
- "actualizado": "2026-11-22T18:52:05+01:00",
+ "actualizado": "2026-11-23T00:39:14+01:00",
  "nota": "",
  "encuestas": [
+  {
+   "instituto": "SocioMétrica",
+   "medio": "El Español",
+   "fecha": "2026-11-22",
+   "pp": {
+    "pct": 32.1,
+    "esc": "134"
+   },
+   "psoe": {
+    "pct": 28.7,
+    "esc": "114"
+   },
+   "vox": {
+    "pct": 18.4,
+    "esc": "63"
+   },
+   "fa": {
+    "pct": 4.9,
+    "esc": "5"
+   },
+   "podemos": {
+    "pct": 1.0,
+    "esc": "0"
+   },
+   "ppvox": "197",
+   "url": "https://www.elespanol.com/espana/politica/20261122/penultimo-sondeo-pp-aventaja-psoe-puntos-escanos-oposicion-semana/1003744468035_0.html"
+  },
   {
    "instituto": "Data10",
    "medio": "Okdiario",
@@ -30,6 +57,33 @@
    "url": "https://okdiario.com/espana/psoe-recorta-distancias-pero-pp-sigue-cinco-puntos-delante-socialistas-suma-vox-roza-200-escanos-21240493"
   },
   {
+   "instituto": "Sondaxe",
+   "medio": "La Voz de Galicia",
+   "fecha": "2026-11-22",
+   "pp": {
+    "pct": 31.1,
+    "esc": "130"
+   },
+   "psoe": {
+    "pct": 28.2,
+    "esc": "115"
+   },
+   "vox": {
+    "pct": 17.3,
+    "esc": "58"
+   },
+   "fa": {
+    "pct": 5.4,
+    "esc": "8"
+   },
+   "podemos": {
+    "pct": 1.5,
+    "esc": "0"
+   },
+   "ppvox": "188",
+   "url": "https://pbs.twimg.com/media/HXv0qh4WoAAhDom?format=jpg&name=large"
+  },
+  {
    "instituto": "40dB",
    "medio": "El País / Cadena SER",
    "fecha": "2026-11-22",
@@ -55,60 +109,6 @@
    },
    "ppvox": "176-197",
    "url": "https://elpais.com/espana/elecciones-generales/2026-11-22/el-psoe-acaricia-el-empate-con-el-pp-segun-el-tracking-de-40db.html"
-  },
-  {
-   "instituto": "EM-Analytics",
-   "medio": "Electomanía",
-   "fecha": "2026-11-22",
-   "pp": {
-    "pct": 31.2,
-    "esc": "129"
-   },
-   "psoe": {
-    "pct": 28.4,
-    "esc": "122"
-   },
-   "vox": {
-    "pct": 18.3,
-    "esc": "57"
-   },
-   "fa": {
-    "pct": 5.8,
-    "esc": "9"
-   },
-   "podemos": {
-    "pct": 0.9,
-    "esc": "2"
-   },
-   "ppvox": "186",
-   "url": "https://electomania.es/tracking-electopanel-22-nov-psoe-y-pp-meten-el-turbo-en-la-recta-final-de-campana-con-mas-escanos-cojos-que-nunca/"
-  },
-  {
-   "instituto": "SocioMétrica",
-   "medio": "El Español",
-   "fecha": "2026-11-21",
-   "pp": {
-    "pct": 32.3,
-    "esc": "134"
-   },
-   "psoe": {
-    "pct": 28.5,
-    "esc": "113"
-   },
-   "vox": {
-    "pct": 18.8,
-    "esc": "65"
-   },
-   "fa": {
-    "pct": 4.9,
-    "esc": "5"
-   },
-   "podemos": {
-    "pct": 1.0,
-    "esc": "0"
-   },
-   "ppvox": "199",
-   "url": "https://www.elespanol.com/espana/politica/20261121/tracking-semana-feijoo-sanchez-ganan-escanos-costa-aliados-oposicion-mantiene-debate/1003744467538_0.html"
   }
  ],
  "historial": [
@@ -160,6 +160,13 @@
    "psoe": 28.9,
    "vox": 18.2,
    "fa": 5.3
+  },
+  {
+   "fecha": "2026-11-23",
+   "pp": 31.8,
+   "psoe": 28.9,
+   "vox": 17.9,
+   "fa": 5.2
   }
  ],
  "politico": {
