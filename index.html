@@ -900,6 +900,47 @@ function esperaVelasNuevas(sim, actualizado, seq, redibuja){
   };
   esperaVelasT = setTimeout(prueba, 3000);
 }
+// 23/11/2026: los radares ya no se ejecutan solos, así que el gráfico pide él mismo velas nuevas a GitHub
+// (velas.yml) si las guardadas tienen más de 3 min, y con el gráfico abierto y a la vista repite cada 5 min.
+let velasPedidas = 0, refrescoT = null, rangoPrevio = null;
+async function pideVelas(){
+  if (Date.now() - velasPedidas < 150000) return true;   // ya pedidas hace nada: solo hay que esperarlas
+  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/velas.yml/dispatches`, {
+    method:"POST", headers:{Authorization:"Bearer " + store("bolsa_llave"), Accept:"application/vnd.github+json", "Content-Type":"application/json"},
+    body: JSON.stringify({ref:"main"})});
+  if (!r.ok) return false;
+  velasPedidas = Date.now(); return true;
+}
+function refrescaVelas(sim, actualizado, seq, redibuja){
+  clearTimeout(refrescoT);
+  if (/^B_/.test(sim) && !favoritos().some(x => x.sim === sim)) return;   // valores buscados que no son favoritos: velas.yml no los descarga
+  const vivo = () => seq === grafSeq && $("graf").classList.contains("on");
+  const espera = ms => { refrescoT = setTimeout(() => { if (vivo()) refrescaVelas(sim, actualizado, seq, redibuja); }, ms); };
+  if (Date.now() / 1000 - (actualizado || 0) < 180) return espera(5 * 60000);
+  if (document.visibilityState !== "visible") return espera(30000);
+  pideVelas().then(ok => {
+    if (!vivo()) return;
+    if (!ok) return espera(5 * 60000);
+    const n = $("gNota"); if (n && !/Actualizando velas/.test(n.textContent)) n.textContent += " 🔄 Actualizando velas…";
+    let intentos = 0;
+    const prueba = async () => {
+      if (!vivo()) return;
+      delete velasCache[sim]; delete velasCache["ct:" + sim];
+      try{
+        const d = await leeVelas(sim);
+        if (!vivo()) return;
+        if ((d.actualizado || 0) > (actualizado || 0)){
+          if (TK || MV){ refrescoT = setTimeout(prueba, 15000); return; }   // no estorbar mientras preparas una orden o mueves una línea
+          try{ const r = G.chart.timeScale().getVisibleLogicalRange(), k = G.serie.data().length; if (r) rangoPrevio = {sim, tf: G.tf, from: r.from - k, to: r.to - k}; }catch(e){}
+          toast("Velas actualizadas", 1500); redibuja(); return;
+        }
+      }catch(e){}
+      if (++intentos < 16) refrescoT = setTimeout(prueba, 15000);
+      else espera(5 * 60000);
+    };
+    refrescoT = setTimeout(prueba, 45000);
+  }).catch(() => vivo() && espera(5 * 60000));
+}
 // --- Historial largo de cTrader (rama «historial» de forex-alertas, se actualiza una vez al día) ---
 // Se carga en segundo plano al abrir un gráfico y se une por delante de las velas recientes.
 const histCache = {}, histCargando = {};
@@ -939,6 +980,7 @@ let G = null;   // {chart, serie, iCambio}
 let simGraf = null, simTV = null;   // mercado del gráfico abierto
 let posCerradaVer = null;   // posición cerrada del historial que se está viendo en el gráfico
 function cierraGraf(){
+  clearTimeout(refrescoT);
   const abierto = $("graf").classList.contains("on");
   $("graf").classList.remove("on");
   if (abierto && simTV){ const x = simTV; marcaVisto(x); setTimeout(() => irAlVisto(x), 50); }
@@ -1252,7 +1294,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   let nota = `Guardadas ${hace(datos.actualizado)}.`;
   if (tC != null){
     let i = -1; for (let k = 0; k < n; k++){ if (velas[k].time <= tC) i = k; else break; }
-    if (i < 0) nota += " El cambio es anterior a estas velas: pulsa una temporalidad mayor.";
+    if (i < 0){ nota += " El cambio es anterior a estas velas: pulsa una temporalidad mayor."; refrescaVelas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar)); }
     else {
       G.iCambio = i + Math.min(1, (tC - velas[i].time) / dur) - 0.5;   // en el punto exacto de la hora del cambio
       $("gEtq").textContent = cambio;
@@ -1260,11 +1302,13 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
       const pasado = tC > velas[n-1].time + dur;
       if (pasado){
         nota += " Velas atrasadas respecto al radar: actualizándolas solas…";
-        esperaVelasNuevas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
+        if (Date.now() / 1000 - (datos.actualizado || 0) > 180) refrescaVelas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
+        else esperaVelasNuevas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
       }
       chart.timeScale().setVisibleLogicalRange({from: Math.max(0, Math.min(i - 25, n - 90)), to: n + 4});
+      if (!pasado) refrescaVelas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
     }
-  }
+  } else refrescaVelas(sim, datos.actualizado, miSeq, () => abreGraf(sim, tf, cambio, titulo, tfs, selRadar));
   if (G.iCambio == null){
     const pe = posiciones().filter(p => p.sim === sim).map(p => aMadrid(p.hora)).sort((a, b) => a - b)[0];
     let i0 = n - 90;
@@ -1275,6 +1319,8 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const a = posCerradaVer._iE, b = posCerradaVer._iC != null ? posCerradaVer._iC : n - 1, m = Math.max(10, Math.round((b - a) * 0.5));
     chart.timeScale().setVisibleLogicalRange({from: Math.max(0, a - m), to: Math.min(n + 4, b + m)});
   } else if (posCerradaVer && posCerradaVer.sim === sim) nota += " La entrada es anterior a estas velas: pulsa una temporalidad mayor.";
+  if (rangoPrevio && rangoPrevio.sim === sim && rangoPrevio.tf === tf) chart.timeScale().setVisibleLogicalRange({from: n + rangoPrevio.from, to: n + rangoPrevio.to});   // tras actualizar, el gráfico se queda donde lo tenías
+  rangoPrevio = null;
   $("gNota").textContent = notaPos + nota;
   chart.timeScale().subscribeVisibleLogicalRangeChange(colocaLinea);
   chart.timeScale().subscribeVisibleTimeRangeChange(pintaTotal);
@@ -3540,7 +3586,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.20-2";
+const APP_VERSION = "2026.11.23-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
