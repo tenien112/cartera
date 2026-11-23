@@ -1,7 +1,34 @@
 {
- "actualizado": "2026-11-23T00:39:14+01:00",
+ "actualizado": "2026-11-23T08:48:45+01:00",
  "nota": "",
  "encuestas": [
+  {
+   "instituto": "Data10",
+   "medio": "Okdiario",
+   "fecha": "2026-11-22",
+   "pp": {
+    "pct": 31.7,
+    "esc": "130"
+   },
+   "psoe": {
+    "pct": 27.3,
+    "esc": "113"
+   },
+   "vox": {
+    "pct": 19.1,
+    "esc": "64"
+   },
+   "fa": {
+    "pct": 6.5,
+    "esc": "9"
+   },
+   "podemos": {
+    "pct": null,
+    "esc": "s/d"
+   },
+   "ppvox": "194",
+   "url": "https://okdiario.com/espana/derecha-aguanta-empuje-sanchez-pp-vox-sumarian-194-escanos-mayoria-absoluta-holgada-seis-dias-del-29-n-21244630"
+  },
   {
    "instituto": "SocioMétrica",
    "medio": "El Español",
@@ -30,85 +57,58 @@
    "url": "https://www.elespanol.com/espana/politica/20261122/penultimo-sondeo-pp-aventaja-psoe-puntos-escanos-oposicion-semana/1003744468035_0.html"
   },
   {
-   "instituto": "Data10",
-   "medio": "Okdiario",
-   "fecha": "2026-11-22",
+   "instituto": "Target Point",
+   "medio": "El Debate",
+   "fecha": "2026-11-23",
    "pp": {
-    "pct": 32.1,
-    "esc": "133"
+    "pct": 31.5,
+    "esc": "127-131"
    },
    "psoe": {
-    "pct": 27.0,
-    "esc": "111"
+    "pct": 28.8,
+    "esc": "114-118"
    },
    "vox": {
-    "pct": 19.0,
-    "esc": "63"
+    "pct": 17.4,
+    "esc": "59-63"
    },
    "fa": {
-    "pct": 6.6,
-    "esc": "10"
-   },
-   "podemos": {
-    "pct": null,
-    "esc": "s/d"
-   },
-   "ppvox": "196",
-   "url": "https://okdiario.com/espana/psoe-recorta-distancias-pero-pp-sigue-cinco-puntos-delante-socialistas-suma-vox-roza-200-escanos-21240493"
-  },
-  {
-   "instituto": "Sondaxe",
-   "medio": "La Voz de Galicia",
-   "fecha": "2026-11-22",
-   "pp": {
-    "pct": 31.1,
-    "esc": "130"
-   },
-   "psoe": {
-    "pct": 28.2,
-    "esc": "115"
-   },
-   "vox": {
-    "pct": 17.3,
-    "esc": "58"
-   },
-   "fa": {
-    "pct": 5.4,
-    "esc": "8"
-   },
-   "podemos": {
-    "pct": 1.5,
-    "esc": "0"
-   },
-   "ppvox": "188",
-   "url": "https://pbs.twimg.com/media/HXv0qh4WoAAhDom?format=jpg&name=large"
-  },
-  {
-   "instituto": "40dB",
-   "medio": "El País / Cadena SER",
-   "fecha": "2026-11-22",
-   "pp": {
-    "pct": 31.9,
-    "esc": "127-138"
-   },
-   "psoe": {
-    "pct": 31.6,
-    "esc": "119-130"
-   },
-   "vox": {
-    "pct": 16.9,
-    "esc": "49-59"
-   },
-   "fa": {
-    "pct": 4.1,
-    "esc": "5-8"
+    "pct": 7.3,
+    "esc": "11-12"
    },
    "podemos": {
     "pct": 1.0,
     "esc": "0-1"
    },
-   "ppvox": "176-197",
-   "url": "https://elpais.com/espana/elecciones-generales/2026-11-22/el-psoe-acaricia-el-empate-con-el-pp-segun-el-tracking-de-40db.html"
+   "ppvox": "186-194",
+   "url": "https://www.eldebate.com/espana/20261123/feijoo-sanchez-crecen-pelean-primer-puesto-mayoria-absoluta-derecha-sigue-solida_483831.html"
+  },
+  {
+   "instituto": "Cluster17",
+   "medio": "Agenda Pública",
+   "fecha": "2026-11-23",
+   "pp": {
+    "pct": 30.2,
+    "esc": "123"
+   },
+   "psoe": {
+    "pct": 32.6,
+    "esc": "133"
+   },
+   "vox": {
+    "pct": 16.9,
+    "esc": "57"
+   },
+   "fa": {
+    "pct": 5.2,
+    "esc": "7"
+   },
+   "podemos": {
+    "pct": 1.0,
+    "esc": "0"
+   },
+   "ppvox": "180",
+   "url": "https://agendapublica.es/noticia/21726/encuesta-29n-mayoria-absoluta-de-pp-y-vox-con-un-psoe-lider-a-costa-de-su-izquierda"
   }
  ],
  "historial": [
@@ -163,10 +163,10 @@
   },
   {
    "fecha": "2026-11-23",
-   "pp": 31.8,
-   "psoe": 28.9,
+   "pp": 31.4,
+   "psoe": 29.4,
    "vox": 17.9,
-   "fa": 5.2
+   "fa": 6.0
   }
  ],
  "politico": {
