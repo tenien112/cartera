@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-24T05:50:04+01:00",
+ "actualizado": "2026-11-24T18:52:43+01:00",
  "nota": "",
  "ganar": [
   {
@@ -7,8 +7,8 @@
    "mercado": "Partido con más escaños",
    "fecha": "2026-11-24",
    "tipo": "prob",
-   "pp": 75.5,
-   "psoe": 24.5,
+   "pp": 74.5,
+   "psoe": 25.5,
    "vox": 0.4,
    "url": "https://polymarket.com/event/spain-general-election-winner"
   },
@@ -29,8 +29,8 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-24",
    "tipo": "prob",
-   "pp": 88.5,
-   "psoe": 11.3,
+   "pp": 89.5,
+   "psoe": 9.3,
    "vox": 0.4,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
@@ -39,8 +39,8 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-24",
    "tipo": "prob",
-   "pp": 81.4,
-   "psoe": 17.1,
+   "pp": 82.3,
+   "psoe": 16.4,
    "vox": null,
    "url": "https://manifold.markets/Jack1/prime-minister-of-spain-after-novem"
   }
@@ -104,10 +104,10 @@
   },
   {
    "fecha": "2026-11-24",
-   "gan_pp": 83.2,
-   "gan_psoe": 16.7,
-   "gob_pp": 85.0,
-   "gob_psoe": 14.2
+   "gan_pp": 82.8,
+   "gan_psoe": 17.2,
+   "gob_pp": 85.9,
+   "gob_psoe": 12.8
   }
  ]
 }

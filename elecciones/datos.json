@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-24T05:50:04+01:00",
+ "actualizado": "2026-11-24T18:52:43+01:00",
  "nota": "Veda de encuestas en España desde el 24/11: se muestran las últimas publicadas.",
  "encuestas": [
   {
@@ -28,6 +28,33 @@
    },
    "ppvox": "193",
    "url": "https://okdiario.com/espana/ultima-encuesta-publicada-espana-antes-del-29-n-pp-saca-psoe-14-escanos-tendra-vox-mayoria-absoluta-193-21252508"
+  },
+  {
+   "instituto": "GESOP",
+   "medio": "The Adelaide Review",
+   "fecha": "2026-11-24",
+   "pp": {
+    "pct": 31.9,
+    "esc": "128-132"
+   },
+   "psoe": {
+    "pct": 28.2,
+    "esc": "108-114"
+   },
+   "vox": {
+    "pct": 18.3,
+    "esc": "59-63"
+   },
+   "fa": {
+    "pct": 7.6,
+    "esc": "9-13"
+   },
+   "podemos": {
+    "pct": 0.5,
+    "esc": "0"
+   },
+   "ppvox": "187-195",
+   "url": "https://encuestas.adelaidereview.com.au/primer-sondeo-elecciones-generales-espana-2026-29n-przj-K7m2Q9b.html"
   },
   {
    "instituto": "AtlasIntel",
@@ -82,33 +109,6 @@
    },
    "ppvox": "182-193",
    "url": "https://www.elmundo.es/elecciones/elecciones-generales/2026/11/23/6b048219e9cf4a411a8b4580.html"
-  },
-  {
-   "instituto": "EM-Analytics",
-   "medio": "Electomanía",
-   "fecha": "2026-11-23",
-   "pp": {
-    "pct": 31.5,
-    "esc": "130"
-   },
-   "psoe": {
-    "pct": 28.9,
-    "esc": "122"
-   },
-   "vox": {
-    "pct": 17.9,
-    "esc": "55"
-   },
-   "fa": {
-    "pct": 5.9,
-    "esc": "9"
-   },
-   "podemos": {
-    "pct": 0.9,
-    "esc": "2"
-   },
-   "ppvox": "185",
-   "url": "https://electomania.es/tracking-electopanel-23-nov-la-prohibicion-de-publicar-sondeos-entra-en-vigor-con-pp-y-psoe-en-empate-tecnico-y-un-vox-en-descenso/"
   }
  ],
  "historial": [
@@ -170,22 +170,52 @@
   },
   {
    "fecha": "2026-11-24",
-   "pp": 31.1,
-   "psoe": 28.9,
-   "vox": 18.0,
-   "fa": 6.3
+   "pp": 31.2,
+   "psoe": 28.7,
+   "vox": 18.1,
+   "fa": 6.7
   }
  ],
  "politico": {
-  "fecha": "2026-11-22",
+  "fecha": "2026-11-23",
   "media": {
-   "pp": 31.6,
-   "psoe": 28.9,
-   "vox": 18.2,
-   "fa": 4.6,
-   "podemos": 1.0
+   "pp": 31.5,
+   "psoe": 28.8,
+   "vox": 18.0,
+   "fa": 5.5,
+   "podemos": 0.8
   },
   "encuestas": [
+   {
+    "firma": "AtlasIntel",
+    "fecha": "2026-11-23",
+    "muestra": 1045,
+    "pp": 27.4,
+    "psoe": 28.1,
+    "vox": 16.8,
+    "fa": 6.9,
+    "podemos": 1.1
+   },
+   {
+    "firma": "SocioMetrica",
+    "fecha": "2026-11-23",
+    "muestra": 7781,
+    "pp": 32,
+    "psoe": 29,
+    "vox": 18.1,
+    "fa": 4.6,
+    "podemos": null
+   },
+   {
+    "firma": "Sigma Dos",
+    "fecha": "2026-11-23",
+    "muestra": 5252,
+    "pp": 31.9,
+    "psoe": 28.6,
+    "vox": 17.8,
+    "fa": 7.1,
+    "podemos": 0.6
+   },
    {
     "firma": "SocioMetrica",
     "fecha": "2026-11-22",
@@ -195,6 +225,16 @@
     "vox": 18.4,
     "fa": 4.2,
     "podemos": 1
+   },
+   {
+    "firma": "Sondaxe",
+    "fecha": "2026-11-22",
+    "muestra": 1000,
+    "pp": 31.8,
+    "psoe": 27.8,
+    "vox": 16.4,
+    "fa": 6.4,
+    "podemos": null
    },
    {
     "firma": "Cluster17",
@@ -305,6 +345,26 @@
     "vox": 17,
     "fa": 3.5,
     "podemos": 1.2
+   },
+   {
+    "firma": "Sigma Dos",
+    "fecha": "2026-11-17",
+    "muestra": 4511,
+    "pp": 30.7,
+    "psoe": 26.7,
+    "vox": 19.7,
+    "fa": 5.4,
+    "podemos": 0.8
+   },
+   {
+    "firma": "Sondaxe",
+    "fecha": "2026-11-17",
+    "muestra": 1000,
+    "pp": 28.5,
+    "psoe": 27.8,
+    "vox": 19.6,
+    "fa": 5.3,
+    "podemos": 1
    },
    {
     "firma": "Sigma Dos",
@@ -425,26 +485,6 @@
     "vox": 18.2,
     "fa": 6.7,
     "podemos": 2.2
-   },
-   {
-    "firma": "Sigma Dos",
-    "fecha": "2026-11-12",
-    "muestra": 4606,
-    "pp": 31,
-    "psoe": 25.4,
-    "vox": 19.7,
-    "fa": 7.3,
-    "podemos": 1.4
-   },
-   {
-    "firma": "40dB",
-    "fecha": "2026-11-12",
-    "muestra": 1000,
-    "pp": 31.5,
-    "psoe": 29.4,
-    "vox": 18.8,
-    "fa": 3.5,
-    "podemos": 1.3
    }
   ],
   "url": "https://www.politico.eu/europe-poll-of-polls/national-parliament-voting-intention/spain/"
