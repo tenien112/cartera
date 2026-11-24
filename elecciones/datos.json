@@ -1,7 +1,61 @@
 {
- "actualizado": "2026-11-23T21:17:57+01:00",
- "nota": "",
+ "actualizado": "2026-11-24T05:50:04+01:00",
+ "nota": "Veda de encuestas en España desde el 24/11: se muestran las últimas publicadas.",
  "encuestas": [
+  {
+   "instituto": "Data10",
+   "medio": "Okdiario",
+   "fecha": "2026-11-23",
+   "pp": {
+    "pct": 31.8,
+    "esc": "131"
+   },
+   "psoe": {
+    "pct": 28.3,
+    "esc": "117"
+   },
+   "vox": {
+    "pct": 18.4,
+    "esc": "62"
+   },
+   "fa": {
+    "pct": 6.3,
+    "esc": "8"
+   },
+   "podemos": {
+    "pct": 1.2,
+    "esc": "0"
+   },
+   "ppvox": "193",
+   "url": "https://okdiario.com/espana/ultima-encuesta-publicada-espana-antes-del-29-n-pp-saca-psoe-14-escanos-tendra-vox-mayoria-absoluta-193-21252508"
+  },
+  {
+   "instituto": "AtlasIntel",
+   "medio": "PollsterGraph",
+   "fecha": "2026-11-23",
+   "pp": {
+    "pct": 29.1,
+    "esc": "121"
+   },
+   "psoe": {
+    "pct": 29.8,
+    "esc": "120"
+   },
+   "vox": {
+    "pct": 17.8,
+    "esc": "64"
+   },
+   "fa": {
+    "pct": 7.4,
+    "esc": "13"
+   },
+   "podemos": {
+    "pct": 1.2,
+    "esc": "0"
+   },
+   "ppvox": "185",
+   "url": "https://web.archive.org/web/20261123222750/https://pollstergraph.com/uploads/reports/atlas/atlas-pollstergraph-es-20261123-f8115c808c94.pdf"
+  },
   {
    "instituto": "Sigma Dos",
    "medio": "El Mundo",
@@ -55,60 +109,6 @@
    },
    "ppvox": "185",
    "url": "https://electomania.es/tracking-electopanel-23-nov-la-prohibicion-de-publicar-sondeos-entra-en-vigor-con-pp-y-psoe-en-empate-tecnico-y-un-vox-en-descenso/"
-  },
-  {
-   "instituto": "Data10",
-   "medio": "Okdiario",
-   "fecha": "2026-11-22",
-   "pp": {
-    "pct": 31.7,
-    "esc": "130"
-   },
-   "psoe": {
-    "pct": 27.3,
-    "esc": "113"
-   },
-   "vox": {
-    "pct": 19.1,
-    "esc": "64"
-   },
-   "fa": {
-    "pct": 6.5,
-    "esc": "9"
-   },
-   "podemos": {
-    "pct": null,
-    "esc": "s/d"
-   },
-   "ppvox": "194",
-   "url": "https://okdiario.com/espana/derecha-aguanta-empuje-sanchez-pp-vox-sumarian-194-escanos-mayoria-absoluta-holgada-seis-dias-del-29-n-21244630"
-  },
-  {
-   "instituto": "Sondaxe",
-   "medio": "La Voz de Galicia",
-   "fecha": "2026-11-23",
-   "pp": {
-    "pct": 31.8,
-    "esc": "131"
-   },
-   "psoe": {
-    "pct": 27.8,
-    "esc": "113"
-   },
-   "vox": {
-    "pct": 16.4,
-    "esc": "55"
-   },
-   "fa": {
-    "pct": 6.9,
-    "esc": "11"
-   },
-   "podemos": {
-    "pct": null,
-    "esc": "0"
-   },
-   "ppvox": "186",
-   "url": "https://www.lavozdegalicia.es/noticia/espana/2026/11/23/ultima-encuesta-sondaxe-feijoo-logra-mejor-resultado-tracking-gobernar-vox/00031795453504723384652.htm"
   }
  ],
  "historial": [
@@ -167,6 +167,13 @@
    "psoe": 28.1,
    "vox": 17.8,
    "fa": 6.2
+  },
+  {
+   "fecha": "2026-11-24",
+   "pp": 31.1,
+   "psoe": 28.9,
+   "vox": 18.0,
+   "fa": 6.3
   }
  ],
  "politico": {
