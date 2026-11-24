@@ -2735,6 +2735,7 @@ function pintaIGEst(t){
   $("bIG").innerHTML = '<span class="e">🏦</span>IG ' + igModo();
 }
 // Mercado de IG (epic) para cada mercado de la app
+const IG_BUSCA_ES = {XAUUSD: "Oro", XAGUSD: "Plata", XPTUSD: "Platino", XPDUSD: "Paladio"};
 const IG_BUSCA = {XAUUSD: "Gold", XAGUSD: "Silver", XPTUSD: "Platinum", XPDUSD: "Palladium", USOIL: "Oil - US Crude", BTCUSD: "Bitcoin", ETHUSD: "Ether"};
 async function igDetalle(epic){
   if (IG.mer[epic] && Date.now() - IG.mer[epic].t < 3600e3) return IG.mer[epic];
@@ -2748,9 +2749,9 @@ async function igDetalle(epic){
   IG.mer[epic] = d; return d;
 }
 // Nombres de cTrader/otros que en la app son el mismo mercado (GOLD = XAUUSD…)
-const IG_ALIAS = {GOLD: "XAUUSD", ORO: "XAUUSD", SILVER: "XAGUSD", PLATA: "XAGUSD", PLATINUM: "XPTUSD", PLATINO: "XPTUSD", PALLADIUM: "XPDUSD", PALADIO: "XPDUSD",
+const IG_ALIAS = {GOLD: "XAUUSD", ORO: "XAUUSD", SILVER: "XAGUSD", PLATA: "XAGUSD", PLATINUM: "XPTUSD", PLATINO: "XPTUSD", PALLADIUM: "XPDUSD", PALADIO: "XPDUSD", "PA=F": "XPDUSD", "PL=F": "XPTUSD", XPD: "XPDUSD", XPT: "XPTUSD",
   XTIUSD: "USOIL", WTI: "USOIL", "PETROLEO WTI": "USOIL", "PETRÓLEO WTI": "USOIL", PETROLEO: "USOIL", "PETRÓLEO": "USOIL", "OIL WTI": "USOIL", "CL=F": "USOIL", USCRUDE: "USOIL", "US CRUDE": "USOIL", XAU: "XAUUSD", "GC=F": "XAUUSD", XAG: "XAGUSD", "SI=F": "XAGUSD", "OIL.WTI": "USOIL", USOUSD: "USOIL", SPOTCRUDE: "USOIL", BITCOIN: "BTCUSD", ETHEREUM: "ETHUSD"};
-const IG_NOMBRE = {XAUUSD: /spot gold|^gold/i, XAGUSD: /spot silver|^silver/i, XPTUSD: /platinum/i, XPDUSD: /palladium/i, USOIL: /us crude|wti/i, BTCUSD: /bitcoin/i, ETHUSD: /ether/i};
+const IG_NOMBRE = {XAUUSD: /spot gold|^gold/i, XAGUSD: /spot silver|^silver/i, XPTUSD: /platinum|platino/i, XPDUSD: /palladium|paladio/i, USOIL: /us crude|wti/i, BTCUSD: /bitcoin/i, ETHUSD: /ether/i};
 // Si IG no da bid/offer en la ficha del mercado (pasa con el MINI en la cuenta real), se saca de la búsqueda de mercados
 async function igPrecioBusca(epic, sim0){
   IG.pb = IG.pb || {};
@@ -2783,13 +2784,19 @@ async function igEpic(sim0){
   }
   if (!epic){
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
-    const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    let l = (j.markets || []).filter(m => m.expiry === "-" && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    let todos = (await ig("/markets?searchTerm=" + encodeURIComponent(q))).markets || [];
+    // Si en inglés no sale (p. ej. «Palladium»), se busca también con el nombre en español
+    const qEs = IG_BUSCA_ES[sim];
+    if (qEs && !todos.some(m => IG_NOMBRE[sim] && IG_NOMBRE[sim].test(m.instrumentName || ""))) try{ todos = todos.concat((await ig("/markets?searchTerm=" + encodeURIComponent(qEs))).markets || []); }catch(e){ if (/demasiadas/.test(e.message)) throw e; }
+    const okM = m => m.epic && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || "");
+    let l = todos.filter(m => m.expiry === "-" && okM(m));
+    // Si IG no tiene el mercado sin vencimiento, se usa el contrato con vencimiento (futuro) más cercano
+    if (!l.length || (IG_NOMBRE[sim] && !l.some(m => IG_NOMBRE[sim].test(m.instrumentName || "")))) l = l.concat(todos.filter(m => m.expiry !== "-" && okM(m)));
     if (IG_NOMBRE[sim]){ const f = l.filter(m => IG_NOMBRE[sim].test(m.instrumentName || "") && /COMMODITIES|CURRENCIES|CRYPTO/.test(m.instrumentType || "")); if (f.length) l = f; }
     // Primero los mini, luego el resto; se queda con el primero que IG deja operar (con tamaño de punto)
     l.sort((a, b) => (/mini/i.test(b.instrumentName) ? 1 : 0) - (/mini/i.test(a.instrumentName) ? 1 : 0));
     if (igEsFX(sim)) l = l.filter(m => igMini(m.instrumentName) || igMini(m.epic));
-    for (const m of l.slice(0, 6)) if (await igVale(m.epic)){ epic = m.epic; break; }
+    for (const m of l.slice(0, 8)) if (await igVale(m.epic)){ epic = m.epic; break; }
     if (!epic) throw new Error("no encuentro " + merDe(sim0)[1] + " en IG para operar");
   }
   IG.epics[sim] = epic; IG.epics[sim0] = epic; store("bolsa_ig_epics", IG.epics);
@@ -3351,7 +3358,12 @@ async function igElegir(){
   try{
     const q = IG_BUSCA[sim] || (/^[A-Z]{6}$/.test(sim) ? sim.slice(0, 3) + "/" + sim.slice(3) : merDe(sim0)[1].replace(/\(.*?\)/g, "").trim());
     const j = await ig("/markets?searchTerm=" + encodeURIComponent(q));
-    let l = (j.markets || []).filter(m => m.expiry === "-" && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    let todos = j.markets || [];
+    if (IG_BUSCA_ES[sim]) try{ todos = todos.concat((await ig("/markets?searchTerm=" + encodeURIComponent(IG_BUSCA_ES[sim]))).markets || []); }catch(e){}
+    const vistos = {};
+    todos = todos.filter(m => m.epic && !vistos[m.epic] && (vistos[m.epic] = 1) && !igFinde(m.instrumentName) && !/BINARY|OPT_|SPRINT|KNOCK/.test(m.instrumentType || ""));
+    let l = todos.filter(m => m.expiry === "-");
+    if (!l.length) l = todos;   // sin mercado sin vencimiento: se ofrecen los futuros
     l.sort((a, b) => (igMini(b.instrumentName) ? 1 : 0) - (igMini(a.instrumentName) ? 1 : 0));
     l = l.slice(0, 12);
     if (!l.length){ v.querySelector("p").textContent = "IG no devuelve mercados para «" + q + "»."; return; }
@@ -3363,7 +3375,7 @@ async function igElegir(){
       const e = b.dataset.e, el = store("bolsa_ig_elegidos") || {};
       el[sim] = e; store("bolsa_ig_elegidos", el);
       IG.epics[sim] = e; IG.epics[sim0] = e; store("bolsa_ig_epics", IG.epics);
-      IG.simAct = null; IG.epicAct = null; IG.altProbado = {}; tkFuera(); cierra();
+      IG.simAct = null; IG.epicAct = null; IG.pausaEpic = 0; IG.altProbado = {}; tkFuera(); cierra();
       toast("✅ Para " + merDe(sim0)[1] + " usarás «" + b.querySelector("b").textContent + "» de IG", 4000);
     });
   }catch(err){ v.querySelector("p") && (v.querySelector("p").textContent = "No se pudo buscar en IG: " + err.message); }
@@ -3385,17 +3397,19 @@ function igPintaGraf(pls){
 let igTick = 0;
 setInterval(async () => {
   if (!grafIG || !igListo() || !G || !simGraf || !$("graf").classList.contains("on") || document.visibilityState !== "visible"){ if (!$("graf").classList.contains("on")){ IG.simAct = null; if (TK) tkFuera(); } return; }
-  if (Date.now() < (IG.pausa || 0) || IG.sondeando) return;
+  if (Date.now() < (IG.pausa || 0) || Date.now() < (IG.pausaEpic || 0) || IG.sondeando) return;
   IG.sondeando = true;
   try{
     if (IG.simAct !== simGraf){
       IG.simAct = simGraf; IG.epicAct = null; $("gIG").style.display = "none"; tkFuera();
-      IG.epicAct = await igEpic(simGraf);
+      try{ IG.epicAct = await igEpic(simGraf); }
+      catch(err){ IG.simAct = null; IG.pausaEpic = Date.now() + 30e3; throw err; }
       const d = await igDetalle(IG.epicAct);
       $("gLote").value = igTam(IG.epicAct) || d.min;
       igTick = 0;
     }
     let epic = IG.epicAct, d = IG.mer[epic];
+    if (!epic){ IG.simAct = null; return; }
     let j = await ig("/markets/" + encodeURIComponent(epic), {version: "3"});
     if (IG.epicAct !== epic || !G) return;
     const snp = j.snapshot || {};
@@ -3422,7 +3436,7 @@ setInterval(async () => {
     }
     if (TK && TK.serie !== G.serie) tkLineas();
     if (igTick++ % 4 === 0) await igPintaPos(); else igPintaGraf();
-  }catch(e){ $("gIG").style.display = "block"; $("gIG").textContent = "IG: " + e.message; }
+  }catch(e){ $("gIG").style.display = "block"; $("gIG").innerHTML = "IG: " + esc(e.message) + (IG.epicAct ? "" : ' · <b id="igEli" style="cursor:pointer;color:var(--oro);text-decoration:underline dotted">ELEGIR MERCADO DE IG ▾</b>'); }
   finally{ IG.sondeando = false; }
 }, 6000);
 // Elegir cuenta de IG (p. ej. CFD-2)
@@ -3586,7 +3600,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.11.23-1";
+const APP_VERSION = "2026.11.24-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
