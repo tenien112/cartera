@@ -1525,6 +1525,7 @@ async function lanzar(v){
   estado("Ejecutando " + v.n + "…");
   try{
     await disparar(v.wf);
+    pideVelas().catch(() => {});   // 25/11/2026: las velas del gráfico se piden a la vez que el radar, no 3 min después
   }catch(e){
     if (e.message === "llave"){ estado("GitHub no acepta la llave guardada. Ponla otra vez en ⚙️", "mal"); return; }
     estado("No se pudo ejecutar: " + e.message, "mal"); $("resRepetir").hidden = false; return;
