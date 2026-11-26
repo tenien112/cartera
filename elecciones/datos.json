@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-25T15:30:09+01:00",
+ "actualizado": "2026-11-26T01:28:04+01:00",
  "nota": "Veda de encuestas en España desde el 24/11: se muestran las últimas publicadas.",
  "encuestas": [
   {
@@ -181,14 +181,21 @@
    "psoe": 28.8,
    "vox": 17.8,
    "fa": 6.6
+  },
+  {
+   "fecha": "2026-11-26",
+   "pp": 31.2,
+   "psoe": 28.8,
+   "vox": 17.8,
+   "fa": 6.6
   }
  ],
  "politico": {
   "fecha": "2026-11-23",
   "media": {
-   "pp": 31.5,
-   "psoe": 28.8,
-   "vox": 18.0,
+   "pp": 31.3,
+   "psoe": 28.7,
+   "vox": 17.9,
    "fa": 5.5,
    "podemos": 0.8
   },
@@ -222,6 +229,16 @@
     "vox": 17.8,
     "fa": 7.1,
     "podemos": 0.6
+   },
+   {
+    "firma": "AtlasIntel",
+    "fecha": "2026-11-23",
+    "muestra": 1045,
+    "pp": 27.4,
+    "psoe": 28.1,
+    "vox": 16.8,
+    "fa": 6.9,
+    "podemos": 1.1
    },
    {
     "firma": "SocioMetrica",
