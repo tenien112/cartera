@@ -177,7 +177,7 @@ def main():
     # Sin fecha (raro): se colocan como recientes de su fuente
     lista.sort(key=lambda n: n["d"] or AHORA, reverse=True)
     for n in lista:
-        n["d"] = (n["d"] or AHORA).strftime("%Y-%m-%dT%H:%M:%SZ")
+        n["d"] = (n["d"] or AHORA).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     lista = lista[:250]
     anterior = {}
     try:
