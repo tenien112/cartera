@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-      - name: Noticias de bolsa (XTB, IG, Investing)
+      - name: Noticias de bolsa (XTB, IG, Investing, Expansión...)
         run: python3 noticias/actualizar.py
       - name: Guardar
         run: |

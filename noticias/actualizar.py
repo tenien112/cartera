@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""BOLSA-LORENZITO · NOTICIAS. Recoge noticias de bolsa y mercados (XTB, IG e Investing.com)
+"""BOLSA-LORENZITO · NOTICIAS. Recoge noticias de bolsa y mercados (XTB, IG, Investing.com, Expansión, Cinco Días, Bolsamanía).
+IG España lleva desde julio de 2026 sin publicar noticias en abierto: sus artículos solo entran si son de los últimos 4 días
 y las guarda en noticias/noticias.json para el botón NOTICIAS de la app. Solo librería estándar."""
 import json, re, html, os, sys, time, urllib.request
 from datetime import datetime, timezone, timedelta
@@ -29,22 +30,25 @@ def limpia(s):
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
-# ---------- Investing.com (RSS) ----------
-INVESTING = [("https://es.investing.com/rss/news_356.rss", "Bolsa"),
-             ("https://es.investing.com/rss/news_25.rss", "Bolsa"),
-             ("https://es.investing.com/rss/news_1.rss", "Divisas"),
-             ("https://es.investing.com/rss/news_11.rss", "Materias primas"),
-             ("https://es.investing.com/rss/news_95.rss", "Indicadores"),
-             ("https://es.investing.com/rss/news_14.rss", "Economía")]
+# ---------- Investing.com, Expansión, Cinco Días, Bolsamanía (RSS) ----------
+RSS = [("Investing", "https://es.investing.com/rss/news_356.rss", "Bolsa"),
+             ("Investing", "https://es.investing.com/rss/news_25.rss", "Bolsa"),
+             ("Investing", "https://es.investing.com/rss/news_1.rss", "Divisas"),
+             ("Investing", "https://es.investing.com/rss/news_11.rss", "Materias primas"),
+             ("Investing", "https://es.investing.com/rss/news_95.rss", "Indicadores"),
+             ("Investing", "https://es.investing.com/rss/news_14.rss", "Economía"),
+       ("Expansión", "https://e00-expansion.uecdn.es/rss/mercados.xml", "Mercados"),
+       ("Cinco Días", "https://cincodias.elpais.com/seccion/rss/mercados/", "Mercados"),
+       ("Bolsamanía", "https://www.bolsamania.com/rss/noticias/mercados.xml", "Mercados")]
 
 
-def investing():
+def rss():
     out = []
-    for url, sec in INVESTING:
+    for fuente, url, sec in RSS:
         try:
             raiz = ET.fromstring(baja(url).encode("utf-8"))
         except Exception as e:
-            print("Investing", url, e, file=sys.stderr); continue
+            print(fuente, url, e, file=sys.stderr); continue
         for it in raiz.iter("item"):
             tit = limpia(it.findtext("title"))
             enl = (it.findtext("link") or "").strip()
@@ -59,7 +63,7 @@ def investing():
                 except Exception:
                     d = None
             if tit and enl:
-                out.append({"t": tit, "u": enl, "f": "Investing", "s": sec, "d": d})
+                out.append({"t": tit, "u": enl, "f": fuente, "s": sec, "d": d})
     return out
 
 
@@ -151,16 +155,15 @@ def etiqueta(n):
 
 def main():
     todas, cuenta = [], {}
-    for nombre, fn in (("XTB", xtb), ("IG", ig), ("Investing", investing)):
+    for nombre, fn in (("XTB", xtb), ("IG", ig), ("RSS", rss)):
         try:
             l = fn()
         except Exception as e:
             print(nombre, "falló:", e, file=sys.stderr); l = []
-        cuenta[nombre] = len(l)
         todas += l
+    for n in todas:
+        cuenta[n["f"]] = cuenta.get(n["f"], 0) + 1
     print("Recogidas:", cuenta)
-    igs = sorted({(str(n["d"]), n["u"]) for n in todas if n["f"] == "IG"}, reverse=True)[:6]
-    for x in igs: print("IG:", *x)
     vistas, lista = set(), []
     for n in todas:
         clave = re.sub(r"\W+", "", n["t"].lower())[:70]
