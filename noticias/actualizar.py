@@ -75,9 +75,10 @@ def xtb():
             url, txt = m.group(1), limpia(m.group(2))
             if url.startswith("/"):
                 url = "https://www.xtb.com" + url
+            txt = re.sub(r"\s*\bHot\s*$", "", txt)
             hora = re.search(r"(\d{1,2}):(\d{2})\s*$", txt)
             tit = re.sub(r"\s*·?\s*\d{1,2}:\d{2}\s*$", "", txt)
-            tit = re.sub(r"\s*(Noticias sobre [^,·]+[,\s]*)+$", "", tit).strip(" ·,")
+            tit = re.sub(r"(\s*,?\s*(Noticias (sobre|de) [^\s,·]+|Informes econ[oó]micos|An[aá]lisis t[eé]cnico|Comentarios?|Hot))+\s*[·,]?\s*$", "", tit).strip(" ·,")
             tit = re.sub(r"^Hot\s+", "", tit)
             if len(tit) < 15:
                 continue
@@ -157,6 +158,8 @@ def main():
         cuenta[nombre] = len(l)
         todas += l
     print("Recogidas:", cuenta)
+    for n in todas:
+        if n["f"] == "IG": print("IG:", n["d"], n["t"][:80], n["u"])
     vistas, lista = set(), []
     for n in todas:
         clave = re.sub(r"\W+", "", n["t"].lower())[:70]
