@@ -38,7 +38,6 @@ RSS = [("Investing", "https://es.investing.com/rss/news_356.rss", "Bolsa"),
              ("Investing", "https://es.investing.com/rss/news_95.rss", "Indicadores"),
              ("Investing", "https://es.investing.com/rss/news_14.rss", "Economía"),
        ("Expansión", "https://e00-expansion.uecdn.es/rss/mercados.xml", "Mercados"),
-       ("Cinco Días", "https://cincodias.elpais.com/seccion/rss/mercados/", "Mercados"),
        ("Bolsamanía", "https://www.bolsamania.com/rss/noticias/mercados.xml", "Mercados")]
 
 
@@ -62,6 +61,8 @@ def rss():
                     d = datetime.strptime(f.strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
                 except Exception:
                     d = None
+            if d and d > AHORA + timedelta(minutes=5):      # hora de Madrid marcada como UTC
+                d = min(d - timedelta(hours=1), AHORA)
             if tit and enl:
                 out.append({"t": tit, "u": enl, "f": fuente, "s": sec, "d": d})
     return out
@@ -82,7 +83,7 @@ def xtb():
             txt = re.sub(r"\s*\bHot\s*$", "", txt)
             hora = re.search(r"(\d{1,2}):(\d{2})\s*$", txt)
             tit = re.sub(r"\s*·?\s*\d{1,2}:\d{2}\s*$", "", txt)
-            tit = re.sub(r"(\s*,?\s*(Noticias (sobre|de) [^\s,·]+|Informes econ[oó]micos|An[aá]lisis t[eé]cnico|Comentarios?|Hot))+\s*[·,]?\s*$", "", tit).strip(" ·,")
+            tit = re.sub(r"(\s*,?\s*(Noticias (sobre|de)( [^\s,·]+)?|Informes econ[oó]micos|An[aá]lisis t[eé]cnico|Comentarios?|Hot))+\s*[·,]?\s*$", "", tit).strip(" ·,")
             tit = re.sub(r"^Hot\s+", "", tit)
             if len(tit) < 15:
                 continue
@@ -138,7 +139,7 @@ MERCADOS = [("Oro", r"\boro\b|\bgold\b|xau"), ("Plata", r"\bplata\b|silver|xag")
             ("Nasdaq", r"nasdaq"), ("Dow Jones", r"dow jones|\bdow\b"), ("Wall Street", r"wall street"),
             ("Nikkei", r"nikkei"), ("Fed", r"\bfed\b|reserva federal|powell"), ("BCE", r"\bbce\b|lagarde"),
             ("Nvidia", r"nvidia"), ("Santander", r"santander"), ("Tesla", r"tesla"), ("Apple", r"\bapple\b")]
-SUBE = r"\bsub(e|en|ida|idas)\b|repunt|dispar|escal|avanz|gana|alza|rebot|m[aá]ximos|r[eé]cord|se recupera|al alza|impuls"
+SUBE = r"\bsub(e|en|ida|idas)\b|ascien|repunt|dispar|escal|avanz|gana|alza|rebot|m[aá]ximos|r[eé]cord|se recupera|al alza|impuls"
 BAJA = r"\bbaj(a|an|ada|adas)\b|\bca(e|en|ída|ídas)\b|desplom|hund|retroce|pierd|m[ií]nimos|ventas|a la baja|recort|se deja|derrumb"
 ALERTA = r"desplom|hund|dispar|r[eé]cord|m[aá]ximos hist|m[ií]nimos|p[aá]nico|alerta|giro|cambio de tendencia|rompe|ruptura|soporte|resistencia|volatilidad|urgente|sorprend|derrumb|[uú]ltima hora"
 

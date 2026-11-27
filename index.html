@@ -201,6 +201,19 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 .g-pos{background:#C9A2FF}
 .g-buscar{background:#7FD3FF}
 .g-ig{background:#FFB37F}
+.g-noti{background:#F7E27A;grid-column:1/-1;flex-direction:row!important;gap:12px!important;padding:16px 8px!important}
+.nFil{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:4px}
+.nFil button{flex:none;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:700 13px Archivo,sans-serif;cursor:pointer}
+.nFil button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
+.nDia{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin:16px 0 6px}
+.noti{display:block;text-decoration:none;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 8px}
+.noti.sube{border-left-color:var(--verde)} .noti.baja{border-left-color:var(--rojo)}
+.noti.al{box-shadow:inset 0 0 0 1px var(--oro)}
+.noti .tt{font:700 15px/1.3 Archivo,sans-serif}
+.noti .me{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--mut)}
+.noti .me b{color:var(--txt)}
+.noti .tg{background:var(--panel2);border-radius:999px;padding:2px 8px;font-weight:700;color:var(--txt)}
+.noti.visto{opacity:.6}
 #pIG label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
 #pIG input{margin:4px 0}
 #pIG .seg{display:flex;gap:8px;margin:6px 0}#pIG .seg button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:900 14px Archivo,sans-serif;cursor:pointer}
@@ -301,6 +314,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
     <button class="grande g-pos" id="bPos"><span class="e">📌</span>MIS POSICIONES</button>
     <button class="grande g-buscar" id="bBuscar"><span class="e">🔎</span>BUSCAR VALOR</button>
     <button class="grande g-ig" id="bIG"><span class="e">🏦</span>IG</button>
+    <button class="grande g-noti" id="bNoti"><span class="e" style="font-size:30px">📰</span>NOTICIAS</button>
     <button class="grande" id="bSalir" style="grid-column:1/-1;background:var(--rojo);color:#fff;padding:14px 8px;flex-direction:row;gap:10px"><span class="e" style="font-size:26px">⏻</span>SALIR</button>
   </div>
   <button class="btn sec" id="install" style="margin-top:20px">📲 Instalar la app</button>
@@ -402,6 +416,18 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div class="estado" id="bEstado" style="display:none"><div class="spin"></div><span></span></div>
   <div id="bAlt"></div>
   <div id="bRec"></div>
+</section>
+
+<!-- NOTICIAS -->
+<section class="pant" id="pNoti">
+  <button class="volver" data-ir="pInicio">← Volver</button>
+  <h2>📰 NOTICIAS</h2>
+  <p class="sub" id="nAct">Noticias de bolsa y mercados de XTB, Investing, Expansión, Bolsamanía e IG. Pulsa una para leerla.</p>
+  <button class="btn" id="nRefresca">🔄 Actualizar ahora</button>
+  <div class="estado" id="nEstado" style="display:none"><div class="spin"></div><span></span></div>
+  <div class="nFil" id="nFil"></div>
+  <div class="nFil" id="nFuente"></div>
+  <div id="nLista"></div>
 </section>
 
 <!-- MIS POSICIONES: menú -->
@@ -2557,6 +2583,83 @@ $("bIr").onclick = () => buscar($("bQ").value);
 $("bQ").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("bQ").blur(); buscar($("bQ").value); } });
 pintaChips();
 
+// ---------- NOTICIAS: las recoge GitHub (noticias/actualizar.py, cada hora de 7 a 23 entre semana) en noticias/noticias.json ----------
+const NOTI = {datos: null, filtro: store("bolsa_noti_filtro") || "todas", fuente: "todas", vistas: store("bolsa_noti_vistas") || [], reloj: null};
+const N_FILTROS = [["todas", "📋 TODAS"], ["mias", "⭐ MIS MERCADOS"], ["alertas", "🚨 ALERTAS"], ["sube", "🔼 SUBEN"], ["baja", "🔽 BAJAN"]];
+async function cargaNoti(silencio){
+  try{
+    const r = await fetch("noticias/noticias.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    NOTI.datos = await r.json();
+    pintaNoti();
+  }catch(e){ if (!silencio) $("nLista").innerHTML = `<p class="sub">No se pudieron cargar las noticias (${esc(e.message)}). Prueba con 🔄 Actualizar ahora.</p>`; }
+}
+function misPalabras(){
+  const p = [...chipsFijos(), ...favoritos().map(b => b.nombre || b.ticker || "")]
+    .map(x => String(x).toLowerCase().replace(/[^a-záéíóúñ0-9/ &.]/g, "").trim()).filter(x => x.length >= 3);
+  return [...new Set(p)];
+}
+function haceCuanto(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "ahora"; if (m < 60) return "hace " + m + " min";
+  const h = Math.floor(m / 60); return h < 24 ? "hace " + h + " h" : new Date(iso).toLocaleDateString("es-ES", {day: "numeric", month: "short"});
+}
+function pintaNoti(){
+  const D = NOTI.datos; if (!D) return;
+  $("nAct").innerHTML = `Actualizadas <b>${haceCuanto(D.act)}</b> (${new Date(D.act).toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"})}). Pulsa una noticia para leerla.`;
+  const mias = misPalabras();
+  const esMia = n => (n.m && n.m.length) || mias.some(w => n.t.toLowerCase().includes(w));
+  const fuentes = ["todas", ...Object.keys(D.fuentes || {}).filter(f => D.n.some(n => n.f === f))];
+  if (!fuentes.includes(NOTI.fuente)) NOTI.fuente = "todas";
+  $("nFil").innerHTML = N_FILTROS.map(([k, t]) => `<button data-f="${k}" class="${NOTI.filtro === k ? "on" : ""}">${t}</button>`).join("");
+  $("nFuente").innerHTML = fuentes.map(f => `<button data-u="${esc(f)}" class="${NOTI.fuente === f ? "on" : ""}">${f === "todas" ? "TODAS LAS FUENTES" : esc(f.toUpperCase())}</button>`).join("");
+  $("nFil").querySelectorAll("button").forEach(b => b.onclick = () => { NOTI.filtro = b.dataset.f; store("bolsa_noti_filtro", NOTI.filtro); pintaNoti(); });
+  $("nFuente").querySelectorAll("button").forEach(b => b.onclick = () => { NOTI.fuente = b.dataset.u; pintaNoti(); });
+  const l = D.n.filter(n => (NOTI.fuente === "todas" || n.f === NOTI.fuente) && (
+    NOTI.filtro === "todas" ? true : NOTI.filtro === "mias" ? esMia(n) : NOTI.filtro === "alertas" ? n.a : n.dir === NOTI.filtro));
+  if (!l.length){ $("nLista").innerHTML = `<p class="sub">No hay noticias con este filtro ahora mismo.</p>`; return; }
+  let dia = "", h = "";
+  const hoy = new Date().toDateString(), ayer = new Date(Date.now() - 864e5).toDateString();
+  for (const n of l){
+    const f = new Date(n.d), dd = f.toDateString();
+    if (dd !== dia){ dia = dd; h += `<div class="nDia">${dd === hoy ? "Hoy" : dd === ayer ? "Ayer" : f.toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"})}</div>`; }
+    const flecha = n.dir === "sube" ? "🔼 " : n.dir === "baja" ? "🔽 " : "";
+    h += `<a class="noti ${n.dir || ""} ${n.a ? "al" : ""} ${NOTI.vistas.includes(n.u) ? "visto" : ""}" href="${esc(n.u)}" target="_blank" rel="noopener">
+      <div class="tt">${n.a ? "🚨 " : ""}${flecha}${esc(n.t)}</div>
+      <div class="me"><b>${f.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"})}</b> · ${esc(n.f)}${(n.m || []).map(m => ` <span class="tg">${esc(m)}</span>`).join("")}</div></a>`;
+  }
+  $("nLista").innerHTML = h;
+  $("nLista").querySelectorAll("a.noti").forEach(a => a.onclick = () => {
+    NOTI.vistas = [a.getAttribute("href"), ...NOTI.vistas.filter(u => u !== a.getAttribute("href"))].slice(0, 300);
+    store("bolsa_noti_vistas", NOTI.vistas); a.classList.add("visto");
+  });
+}
+$("bNoti").onclick = () => {
+  ir("pNoti");
+  if (NOTI.datos) pintaNoti(); else $("nLista").innerHTML = `<div class="estado"><div class="spin"></div><span>Cargando noticias…</span></div>`;
+  cargaNoti();
+  clearInterval(NOTI.reloj);
+  NOTI.reloj = setInterval(() => { if (pantalla === "pNoti") cargaNoti(true); else clearInterval(NOTI.reloj); }, 120000);
+};
+$("nRefresca").onclick = async () => {
+  const est = $("nEstado"), txt = est.querySelector("span"), antes = NOTI.datos && NOTI.datos.act;
+  est.style.display = ""; est.className = "estado"; txt.textContent = "Buscando noticias nuevas…";
+  let lanzado = false;
+  try{
+    const r = await fetch("https://api.github.com/repos/tenien112/cartera/actions/workflows/noticias.yml/dispatches", {method: "POST",
+      headers: {Authorization: "Bearer " + store("bolsa_llave"), Accept: "application/vnd.github+json"}, body: JSON.stringify({ref: "main"})});
+    lanzado = r.ok;
+  }catch(e){}
+  if (!lanzado){ await cargaNoti(); est.style.display = "none"; toast("Noticias recargadas (se renuevan solas cada hora)", 3000); return; }
+  for (let i = 0; i < 24; i++){                // hasta ~2 minutos
+    await new Promise(r => setTimeout(r, 5000));
+    await cargaNoti(true);
+    if (NOTI.datos && NOTI.datos.act !== antes) break;
+  }
+  est.style.display = "none";
+  toast(NOTI.datos && NOTI.datos.act !== antes ? "📰 Noticias al día" : "Aún no han llegado: vuelve a mirar en un minuto", 3000);
+};
+
 // ---------- Viñetas de ayuda: al dejar el ratón un momento sobre un botón sale qué hace ----------
 const AYUDA = {
   "#bLlave": "Ajustes: guardar, cambiar o borrar la llave de GitHub. Con ella la app ejecuta los vigilantes al momento y enseña los gráficos.",
@@ -2565,6 +2668,7 @@ const AYUDA = {
   '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4 y SUPERCOMÚN).",
   "#bBuscar": "BUSCAR VALOR: escribe cualquier par, acción, índice, materia prima o cripto, eliges el tuyo entre los que coinciden y te abre su gráfico en la app, con la línea amarilla del último cambio, el MACD y el radar al tocar una vela.",
   "#bIr": "Busca el valor en GitHub (tarda 1-2 minutos) y abre su gráfico.",
+  "#bNoti": "NOTICIAS: las últimas noticias de bolsa y mercados (XTB, Investing, Expansión, Bolsamanía e IG), de la más reciente a la más antigua, con filtros: mis mercados, alertas, suben y bajan.",
   "#bPos": "MIS POSICIONES: elige entre tus posiciones de verdad en IG o las ficticias que apuntas a mano.",
   "#bPosIG": "Tus posiciones abiertas en IG. Pulsa una y se abre su gráfico con la entrada, el SL, el TP y la línea amarilla del último cambio.",
   "#bPosFic": "Las posiciones que apuntas a mano. Pulsa una y se abre su gráfico con la línea amarilla y tu posición dibujada.",
