@@ -93,9 +93,10 @@ def xtb():
 
 
 # ---------- IG (páginas de noticias, sin RSS) ----------
-IG_PAGS = ["https://www.ig.com/es/noticias-de-trading", "https://www.ig.com/es/analisis-de-mercado",
+IG_PAGS = ["https://www.ig.com/es/ideas-de-trading-y-noticias", "https://www.ig.com/es/analisis-de-mercado",
            "https://www.ig.com/es/noticias-acciones", "https://www.ig.com/es/noticias-forex",
-           "https://www.ig.com/es/noticias-materias-primas", "https://www.ig.com/es/noticias-indices"]
+           "https://www.ig.com/es/noticias-indices", "https://www.ig.com/latam/ideas-de-trading-y-noticias",
+           "https://www.ig.com/es/ideas-de-trading-y-noticias/noticias-del-dia"]
 
 
 def ig():
@@ -105,7 +106,7 @@ def ig():
             h = baja(pag)
         except Exception as e:
             print("IG", pag, e, file=sys.stderr); continue
-        for m in re.finditer(r'<a[^>]+href="((?:https://www\.ig\.com)?/es/(?:noticias|estrategias|ideas)[a-z-]*/[a-z0-9-]+-\d{5,7})"[^>]*>(.*?)</a>', h, re.S):
+        for m in re.finditer(r'<a[^>]+href="((?:https://www\.ig\.com)?/(?:es|latam)/(?:noticias|estrategias|ideas)[a-z-]*/[a-z0-9-]+-\d{5,7})"[^>]*>(.*?)</a>', h, re.S):
             url, txt = m.group(1), limpia(m.group(2))
             if url.startswith("/"):
                 url = "https://www.ig.com" + url
@@ -158,8 +159,8 @@ def main():
         cuenta[nombre] = len(l)
         todas += l
     print("Recogidas:", cuenta)
-    for n in todas:
-        if n["f"] == "IG": print("IG:", n["d"], n["t"][:80], n["u"])
+    igs = sorted({(str(n["d"]), n["u"]) for n in todas if n["f"] == "IG"}, reverse=True)[:6]
+    for x in igs: print("IG:", *x)
     vistas, lista = set(), []
     for n in todas:
         clave = re.sub(r"\W+", "", n["t"].lower())[:70]
