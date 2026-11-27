@@ -1,0 +1,28 @@
+name: noticias
+on:
+  workflow_dispatch:
+  push:
+    paths: ["noticias/actualizar.py", ".github/workflows/noticias.yml"]
+  schedule:
+    - cron: "7 6-22 * * 1-5"
+    - cron: "7 8,14,20 * * 0,6"
+permissions:
+  contents: write
+concurrency:
+  group: noticias
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Noticias de bolsa (XTB, IG, Investing)
+        run: python3 noticias/actualizar.py
+      - name: Guardar
+        run: |
+          git config user.name "NOTICIAS BOLSA"
+          git config user.email "actions@users.noreply.github.com"
+          git add noticias/noticias.json
+          git commit -m "NOTICIAS: actualizadas" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
