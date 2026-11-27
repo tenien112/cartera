@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-26T22:39:37+01:00",
+ "actualizado": "2026-11-27T05:18:00+01:00",
  "nota": "Veda de encuestas en España desde el 24/11: se muestran las últimas publicadas.",
  "encuestas": [
   {
@@ -188,15 +188,22 @@
    "psoe": 28.7,
    "vox": 17.6,
    "fa": 6.8
+  },
+  {
+   "fecha": "2026-11-27",
+   "pp": 31.4,
+   "psoe": 28.7,
+   "vox": 17.6,
+   "fa": 6.8
   }
  ],
  "politico": {
   "fecha": "2026-11-23",
   "media": {
-   "pp": 31.3,
+   "pp": 31.2,
    "psoe": 28.7,
    "vox": 17.9,
-   "fa": 5.5,
+   "fa": 5.6,
    "podemos": 0.8
   },
   "encuestas": [
@@ -351,6 +358,16 @@
     "podemos": 1.1
    },
    {
+    "firma": "Sigma Dos",
+    "fecha": "2026-11-19",
+    "muestra": 4561,
+    "pp": 31.2,
+    "psoe": 27.6,
+    "vox": 18.9,
+    "fa": 5.5,
+    "podemos": 0.8
+   },
+   {
     "firma": "40dB",
     "fecha": "2026-11-18",
     "muestra": 2000,
@@ -359,6 +376,26 @@
     "vox": 17.2,
     "fa": 3.7,
     "podemos": 1.2
+   },
+   {
+    "firma": "Sigma Dos",
+    "fecha": "2026-11-18",
+    "muestra": 4491,
+    "pp": 31,
+    "psoe": 27.1,
+    "vox": 19.4,
+    "fa": 5.5,
+    "podemos": 0.8
+   },
+   {
+    "firma": "Sondaxe",
+    "fecha": "2026-11-18",
+    "muestra": 1000,
+    "pp": 29.3,
+    "psoe": 27.8,
+    "vox": 19.7,
+    "fa": 4.9,
+    "podemos": 0.9
    },
    {
     "firma": "40dB",
@@ -389,6 +426,16 @@
     "vox": 19.6,
     "fa": 5.3,
     "podemos": 1
+   },
+   {
+    "firma": "Public First",
+    "fecha": "2026-11-17",
+    "muestra": 2454,
+    "pp": 29.5,
+    "psoe": 27.7,
+    "vox": 19.6,
+    "fa": 5.9,
+    "podemos": 2.2
    },
    {
     "firma": "Sigma Dos",
@@ -509,6 +556,16 @@
     "vox": 18.2,
     "fa": 6.7,
     "podemos": 2.2
+   },
+   {
+    "firma": "Sigma Dos",
+    "fecha": "2026-11-13",
+    "muestra": 5370,
+    "pp": 31,
+    "psoe": 25.6,
+    "vox": 19.7,
+    "fa": 5.6,
+    "podemos": null
    }
   ],
   "url": "https://www.politico.eu/europe-poll-of-polls/national-parliament-voting-intention/spain/"
