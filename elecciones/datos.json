@@ -1,33 +1,33 @@
 {
- "actualizado": "2026-11-27T14:57:22+01:00",
+ "actualizado": "2026-11-27T23:45:20+01:00",
  "nota": "Veda de encuestas en España desde el 24/11: se muestran las últimas publicadas.",
  "encuestas": [
   {
    "instituto": "GESOP",
    "medio": "The Adelaide Review",
-   "fecha": "2026-11-26",
+   "fecha": "2026-11-27",
    "pp": {
-    "pct": 32.8,
-    "esc": "131-137"
+    "pct": 33.0,
+    "esc": "132-138"
    },
    "psoe": {
-    "pct": 28.1,
+    "pct": 28.0,
     "esc": "108-113"
    },
    "vox": {
-    "pct": 16.5,
+    "pct": 16.4,
     "esc": "53-57"
    },
    "fa": {
-    "pct": 8.2,
-    "esc": "13-16"
+    "pct": 8.0,
+    "esc": "12-15"
    },
    "podemos": {
     "pct": 0.7,
     "esc": "0"
    },
-   "ppvox": "184-194",
-   "url": "https://encuestas.adelaidereview.com.au/tercer-sondeo-elecciones-generales-espana-2026-29n-przj-p6X1n5B.html"
+   "ppvox": "185-195",
+   "url": "https://encuestas.adelaidereview.com.au/cuarto-sondeo-elecciones-generales-espana-2026-29n-przj-Z3c7H2d.html"
   },
   {
    "instituto": "Data10",
