@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-29T08:37:26+01:00",
+ "actualizado": "2026-11-29T17:58:20+01:00",
  "nota": "",
  "ganar": [
   {
@@ -7,9 +7,9 @@
    "mercado": "Partido con más escaños",
    "fecha": "2026-11-29",
    "tipo": "prob",
-   "pp": 72.5,
-   "psoe": 27.5,
-   "vox": 0.4,
+   "pp": 79.5,
+   "psoe": 19.5,
+   "vox": 0.2,
    "url": "https://polymarket.com/event/spain-general-election-winner"
   },
   {
@@ -17,9 +17,9 @@
    "mercado": "Partido ganador",
    "fecha": "2026-11-29",
    "tipo": "prob",
-   "pp": 91.0,
-   "psoe": 8.9,
-   "vox": 0.1,
+   "pp": 81.0,
+   "psoe": 19.0,
+   "vox": 0.0,
    "url": "https://manifold.markets/JoseReyesTolentino/which-party-will-win-the-2026-spani"
   }
  ],
@@ -29,9 +29,9 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-29",
    "tipo": "prob",
-   "pp": 90.5,
-   "psoe": 9.2,
-   "vox": 0.5,
+   "pp": 91.5,
+   "psoe": 9.0,
+   "vox": 0.1,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
   {
@@ -39,8 +39,8 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-29",
    "tipo": "prob",
-   "pp": 87.0,
-   "psoe": 12.0,
+   "pp": 75.0,
+   "psoe": 24.8,
    "vox": null,
    "url": "https://manifold.markets/Jack1/prime-minister-of-spain-after-novem"
   }
@@ -139,10 +139,10 @@
   },
   {
    "fecha": "2026-11-29",
-   "gan_pp": 81.8,
-   "gan_psoe": 18.2,
-   "gob_pp": 88.8,
-   "gob_psoe": 10.6
+   "gan_pp": 80.2,
+   "gan_psoe": 19.2,
+   "gob_pp": 83.2,
+   "gob_psoe": 16.9
   }
  ]
 }
