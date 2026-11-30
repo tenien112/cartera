@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T01:23:52+01:00",
+ "actualizado": "2026-11-30T12:45:39+01:00",
  "nota": "",
  "ganar": [
   {
@@ -30,7 +30,7 @@
    "fecha": "2026-11-30",
    "tipo": "prob",
    "pp": 98.4,
-   "psoe": 0.2,
+   "psoe": 0.4,
    "vox": 0.1,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
@@ -39,8 +39,8 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-11-30",
    "tipo": "prob",
-   "pp": 98.7,
-   "psoe": 1.0,
+   "pp": 99.0,
+   "psoe": 0.6,
    "vox": null,
    "url": "https://manifold.markets/Jack1/prime-minister-of-spain-after-novem"
   }
@@ -148,8 +148,8 @@
    "fecha": "2026-11-30",
    "gan_pp": 99.6,
    "gan_psoe": 0.5,
-   "gob_pp": 98.6,
-   "gob_psoe": 0.6
+   "gob_pp": 98.7,
+   "gob_psoe": 0.5
   }
  ]
 }
