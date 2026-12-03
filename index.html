@@ -1255,7 +1255,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const hh = new Date(gi.cierre * 1000).toLocaleTimeString("es-ES", {timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit"});
     const cerrado = gi.cierre <= (datos.actualizado || 0);    // mercado cerrado al calcularlo: vale para la próxima vela
     const viejo = !cerrado && Date.now() / 1000 > gi.cierre;
-    const linea = (p, c, t) => serie.createPriceLine({price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t});
+    const linea = (p, c, t) => serie.createPriceLine({price: p, color: c, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: t});   // 03/12/2026: más gruesa para que se vea
     if (gi.baja != null) linea(gi.baja, "#E5484D", "▼ BAJISTA");
     if (gi.sube != null) linea(gi.sube, "#2FBF71", "▲ ALCISTA");
     const R = "color:#E5484D", V = "color:#2FBF71", partes = [];
@@ -3757,7 +3757,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.03-7";
+const APP_VERSION = "2026.12.03-8";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
