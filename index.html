@@ -748,6 +748,10 @@ function intervaloTV(l){
 }
 // Las líneas de los bots no traen temporalidades: se usan las que mira cada bot (03/12/2026)
 // BOT COMMODITIES: H1-H2-H4-H8 · BOT COMPRAVENTA: M30-H1-H2-H4 en divisas, H1-H2-H4-H8 en materias primas y criptos
+function botDe(d){
+  const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
+  return /BOT COMMODITIES/i.test(tit) ? "BOT COMMODITIES" : /BOT COMPRAVENTA/i.test(tit) ? "BOT COMPRAVENTA" : "";
+}
 function tfsDeBot(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
   if (/BOT COMMODITIES/i.test(tit)) return ["H1", "H2", "H4", "H8"];
@@ -778,7 +782,8 @@ window.addEventListener("popstate", () => {
 });
 document.addEventListener("click", e => {
   const d = e.target.closest(".lin.tv"); if (!d) return;
-  elegido = {tv: d.dataset.tv, tf: d.dataset.tf || "30", cambio: d.dataset.cambio || "", tfs: tfsDeLinea(d.textContent).length ? tfsDeLinea(d.textContent) : tfsDeBot(d)};
+  elegido = {tv: d.dataset.tv, tf: d.dataset.tf || "30", cambio: d.dataset.cambio || "", tfs: tfsDeLinea(d.textContent).length ? tfsDeLinea(d.textContent) : tfsDeBot(d),
+             bot: tfsDeLinea(d.textContent).length ? "" : botDe(d)};
   const x = simboloXTB(elegido.tv);
   $("hojaTit").textContent = x;
   $("hojaCambio").innerHTML = elegido.cambio
@@ -1201,8 +1206,8 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   fijaModoGraf($("graf").classList.contains("on"));
   $("graf").classList.add("on");
   $("gTit").innerHTML = `${esc(titulo.replace(/ · [MHDW]\d*$/, "") + " · " + nombreTF(TF_NOM[tf] ? tf : "240"))}${fuenteGraf === "ctrader" ? ' <span style="font-size:.6em;background:#2F6FED;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle">cTrader</span>' : ""}<small id="gCamb">${cambio ? "📍 " + esc(cambio) : posiciones().some(p => p.sim === sim) ? "📌 Con tu posición dibujada" : "Sin hora de cambio en esta línea"}</small>`
-    + (selRadar ? `<select id="gRadSel" title="Radar con el que se calcula la línea amarilla">${B_RADARES.map((r, i) => `<option value="${i}"${i === selRadar.i ? " selected" : ""}>Radar ${esc(r.n)}</option>`).join("")}</select>` : "");
-  if (selRadar) $("gRadSel").onchange = e => { store("bolsa_radar_buscar", +e.target.value); selRadar.cambia(+e.target.value, tf); };
+    + (selRadar ? `<select id="gRadSel" title="Radar con el que se calcula la línea amarilla">${selRadar.bot ? `<option value="-1"${selRadar.i < 0 ? " selected" : ""}>${esc(selRadar.bot.n)} (${selRadar.bot.tfs.join("-")})</option>` : ""}${B_RADARES.map((r, i) => `<option value="${i}"${i === selRadar.i ? " selected" : ""}>Radar ${esc(r.n)}</option>`).join("")}</select>` : "");
+  if (selRadar) $("gRadSel").onchange = e => { if (+e.target.value >= 0) store("bolsa_radar_buscar", +e.target.value); selRadar.cambia(+e.target.value, tf); };
   $("gTfs").innerHTML = Object.keys(TF_NOM).map(k => `<button data-tf="${k}" class="${k === tf ? "on" : ""}">${TF_NOM[k]}</button>`).join("");
   $("gTfs").querySelectorAll("button").forEach(b => b.onclick = () => abreGraf(sim, b.dataset.tf, cambio, titulo, tfs, selRadar));
   $("gNota").textContent = "Cargando velas…";
@@ -1460,7 +1465,14 @@ function abreGrafElegido(){
   simTV = e.tv;
   const fv = favDeTV(e.tv);
   if (fv) fuenteGraf = "yahoo";
-  abreGraf(fv ? fv.sim : simboloCT(e.tv), TF_NOM[e.tf] ? e.tf : "240", e.cambio, (fv ? fv.par : simboloXTB(e.tv)) + " · " + nombreTF(TF_NOM[e.tf] ? e.tf : "240"), e.tfs);
+  const sim = fv ? fv.sim : simboloCT(e.tv), tf0 = TF_NOM[e.tf] ? e.tf : "240", tit = (fv ? fv.par : simboloXTB(e.tv)) + " · " + nombreTF(tf0);
+  // Desde un bot: selector con el propio bot (su hora de entrada y sus temporalidades) y todos los radares (03/12/2026)
+  const sel = e.bot ? {i: -1, bot: {n: e.bot, tfs: e.tfs}, cambia: async (k, t) => {
+    if (k < 0){ abreGraf(sim, t, e.cambio, tit, e.tfs, {...sel, i: -1}); return; }
+    let c = ""; try{ c = cambioBuscado(await leeVelas(sim), B_RADARES[k].tfs); }catch(x){}
+    abreGraf(sim, t, c, tit, B_RADARES[k].tfs, {...sel, i: k});
+  }} : undefined;
+  abreGraf(sim, tf0, e.cambio, tit, e.tfs, sel);
 }
 
 // En radares y robots, los mercados van del cambio más reciente al más antiguo (los que no traen hora, al final del bloque)
@@ -3715,7 +3727,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.03-3";
+const APP_VERSION = "2026.12.03-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
