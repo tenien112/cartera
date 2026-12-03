@@ -746,6 +746,14 @@ function intervaloTV(l){
   for (const m of limpio.matchAll(/\b([MHDW])(\d*)[+\-.\]]/g)){ const min = aMin(m[1], m[2]); if (min > max) max = min; }
   return max ? fmt(max) : "120";
 }
+// Las líneas de los bots no traen temporalidades: se usan las que mira cada bot (03/12/2026)
+// BOT COMMODITIES: H1-H2-H4-H8 · BOT COMPRAVENTA: M30-H1-H2-H4 en divisas, H1-H2-H4-H8 en materias primas y criptos
+function tfsDeBot(d){
+  const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
+  if (/BOT COMMODITIES/i.test(tit)) return ["H1", "H2", "H4", "H8"];
+  if (/BOT COMPRAVENTA/i.test(tit)) return /\b[A-Z]{3}\/[A-Z]{3}\b/.test(d.textContent) ? ["M30", "H1", "H2", "H4"] : ["H1", "H2", "H4", "H8"];
+  return [];
+}
 // Temporalidades que trae la línea del radar (M15+ M30- H1+ …), en su orden
 function tfsDeLinea(t){
   const vistas = [];
@@ -770,7 +778,7 @@ window.addEventListener("popstate", () => {
 });
 document.addEventListener("click", e => {
   const d = e.target.closest(".lin.tv"); if (!d) return;
-  elegido = {tv: d.dataset.tv, tf: d.dataset.tf || "30", cambio: d.dataset.cambio || "", tfs: tfsDeLinea(d.textContent)};
+  elegido = {tv: d.dataset.tv, tf: d.dataset.tf || "30", cambio: d.dataset.cambio || "", tfs: tfsDeLinea(d.textContent).length ? tfsDeLinea(d.textContent) : tfsDeBot(d)};
   const x = simboloXTB(elegido.tv);
   $("hojaTit").textContent = x;
   $("hojaCambio").innerHTML = elegido.cambio
@@ -3707,7 +3715,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.03-2";
+const APP_VERSION = "2026.12.03-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
