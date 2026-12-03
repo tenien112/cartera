@@ -3514,7 +3514,7 @@ function igPintaGraf(pls){
   if (!grafIG || !igListo() || !simGraf || !IG.epicAct){ caja.style.display = "none"; $("gLoteT").textContent = "LOTE"; return; }
   $("gLoteT").textContent = "IG";
   const d = IG.mer[IG.epicAct], s = d && d.snap;
-  const l = IG.pos.map((p, i) => [p, pls ? pls[i] : null]).filter(([p]) => p.market.epic === IG.epicAct);
+  const l = IG.pos.map((p, i) => [p, pls ? pls[i] : null]).filter(([p]) => p.market.epic === IG.epicAct || simDeIG(p) === simGraf);   // 03/12/2026: también las del mismo mercado en otro instrumento de IG (MINI / normal)
   caja.innerHTML = `<span style="color:${IG.cfg.real ? "var(--rojo)" : "var(--verde)"}">● IG ${igModo()}</span> · <b id="igEli" style="cursor:pointer;color:var(--oro);text-decoration:underline dotted">${esc((d && d.nombre) || IG.epicAct)} ▾</b>${s ? " · " + s.bid + " / " + s.offer : ""} · precio de IG${IG.aviso ? ' · <b style="color:var(--rojo)">⚠ ' + IG.aviso + "</b>" : ""}` + l.map(([p, pl]) => igFila(p, pl)).join("");
   caja.style.display = "block";
   igBotonesCerrar(caja);
@@ -3727,7 +3727,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.03-4";
+const APP_VERSION = "2026.12.03-5";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
