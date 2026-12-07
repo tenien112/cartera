@@ -156,6 +156,8 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
 #gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:transparent;transition:background .15s}
 #gSep.on::after{background:#F6C453}   /* invisible: solo se ve mientras se arrastra */
+#gUlt{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #2FBF71;pointer-events:none;z-index:4;display:none}
+#gUlt.n{border-left-color:#E5484D}
 #gLinea{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--oro);pointer-events:none;z-index:5;display:none}
 #gEtq{position:absolute;top:calc(6px + var(--plh,0px));left:0;transform:translateX(-50%);background:var(--oro);color:#0E1A14;font:700 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:6px;white-space:nowrap}
 #gSig{position:absolute;top:calc(34px + var(--plh,0px));left:5px;display:flex;flex-direction:column;gap:0;background:var(--velo);border:1px solid var(--oro);border-radius:4px;padding:0 2px;font:700 8px "JetBrains Mono",monospace;line-height:1.22;white-space:nowrap}
@@ -505,7 +507,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Poner o quitar el MACD">MACD</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Poner o quitar el MACD">MACD</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1032,9 +1034,10 @@ function cierraGraf(){
   if (G && G.chart) G.chart.remove();
   grafSeq++; limpiaCaja();
   posCerradaVer = null;
-  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gSep").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
+  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gUlt").style.display = "none"; $("gRadar").style.display = "none"; $("gSep").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
 }
 function colocaLinea(){
+  colocaUlt();
   if (!G || G.iCambio == null) { $("gLinea").style.display = "none"; return; }
   const ts = G.chart.timeScale(), b = Math.floor(G.iCambio), f = G.iCambio - b;
   const x0 = ts.logicalToCoordinate(b), x1 = ts.logicalToCoordinate(b + 1);
@@ -1157,24 +1160,25 @@ function marcasTendencia(velas){
     }
     ant = s;
   }
-  lineaUltTramo(ult, velas);
+  lineaUltTramo(ult);
   if (!mk.length) return;
   const ya = G.serie.markers ? G.serie.markers() : [];
   G.serie.setMarkers([...ya, ...mk].sort((a, b) => a.time - b.time));
 }
-// Línea horizontal del último momento ALCISTA (verde) o BAJISTA (roja) con todas las temporalidades del radar:
-// sale del precio de cierre de la vela donde empezó y llega hasta donde dejó de serlo (o hasta ahora, si sigue)
-function lineaUltTramo(ult, velas){
+// Línea vertical del último momento en que pasó a ALCISTA (verde) o BAJISTA (roja) con todas las temporalidades del radar
+function lineaUltTramo(ult){
   if (!G) return;
-  if (G.serieUlt){ try { G.chart.removeSeries(G.serieUlt); } catch(e){} G.serieUlt = null; }
-  if (!ult || !velas.length) return;
-  const fin = ult.t1 != null ? ult.t1 : velas[velas.length - 1].time;
-  const col = ult.s > 0 ? "#2FBF71" : "#E5484D";
-  const s = G.chart.addLineSeries({color: col, lineWidth: 2, lineStyle: 0, priceLineVisible: false, lastValueVisible: true,
-    crosshairMarkerVisible: false, title: ult.s > 0 ? "ALC" : "BAJ"});
-  const datos = fin > ult.t0 ? [{time: ult.t0, value: ult.p}, {time: fin, value: ult.p}] : [{time: ult.t0, value: ult.p}];
-  s.setData(datos);
-  G.serieUlt = s;
+  G.ult = ult || null;
+  colocaUlt();
+}
+function colocaUlt(){
+  const l = $("gUlt");
+  if (!G || !G.ult || !G.chart){ l.style.display = "none"; return; }
+  const x = G.chart.timeScale().timeToCoordinate(G.ult.t0);
+  const ancho = $("gCaja").clientWidth - G.chart.priceScale("right").width();
+  if (x == null || x < 0 || x > ancho){ l.style.display = "none"; return; }
+  l.classList.toggle("n", G.ult.s < 0);
+  l.style.left = x + "px"; l.style.display = "block";
 }
 // Botón €: muestra u oculta la cifra ficticia de cada tramo sin volver a cargar el gráfico
 $("gFict").onclick = () => {
@@ -1222,7 +1226,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const miSeq = ++grafSeq;
   try{ marcaPosB(); $("gPosL").classList.remove("on"); }catch(e){}
   if (G && G.chart) G.chart.remove();
-  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gRadar").style.display = "none"; $("gSep").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
+  G = null; $("gPL").style.display = "none"; $("gLinea").style.display = "none"; $("gUlt").style.display = "none"; $("gRadar").style.display = "none"; $("gSep").style.display = "none"; $("gCaja").style.setProperty("--rdh", "0px"); $("gSig").innerHTML = ""; $("gTot").style.display = "none";
   simGraf = sim;
   if (!store("bolsa_llave")) { toast("Para ver el gráfico pon tu llave de GitHub en ⚙️", 4000); return; }
   fijaModoGraf($("graf").classList.contains("on"));
@@ -3775,7 +3779,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.07-1";
+const APP_VERSION = "2026.12.07-2";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
