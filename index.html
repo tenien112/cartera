@@ -1247,6 +1247,12 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     return;
   }
   if (!$("graf").classList.contains("on") || miSeq !== grafSeq) return;
+  // Si la línea no traía hora de cambio, se saca del propio radar del mercado (07/12/2026)
+  if (!cambio && datos.radar){
+    const tl = (tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar[String(TF_MIN[k])]);
+    try{ if (tl.length) cambio = cambioBuscado(datos, tl); }catch(e){}
+    if (cambio) $("gCamb").textContent = "📍 " + cambio;
+  }
   // En segundo plano: historial largo de cTrader; cuando llega, se vuelve a dibujar con él
   if (!datos.conHist && datos.fuente === "ctrader")
     cargaHistorial(sim).then(ok => { if (ok && miSeq === grafSeq && $("graf").classList.contains("on")) abreGraf(sim, tf, cambio, titulo, tfs, selRadar); });
@@ -3780,7 +3786,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.07-3";
+const APP_VERSION = "2026.12.07-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
