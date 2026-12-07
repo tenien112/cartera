@@ -1137,6 +1137,7 @@ function marcasTendencia(velas){
   $("gFict").classList.toggle("on", verFict); $("gFict").style.display = grafIG ? "none" : "";
   G.txtFict = {};
   let ant, entrada = null;   // ant undefined = aún sin historial del radar
+  let ult = null;            // último tramo ALCISTA/BAJISTA: {s, t0, p, t1}
   for (const v of velas){
     const t = Math.min(G.orig.get(v.time) + G.dur, tope);
     const es = listas.map(l => { const r = estadoEn(l, t); return r ? r.e : null; });
@@ -1150,13 +1151,30 @@ function marcasTendencia(velas){
       }
       if (s > 0) mk.push({time: v.time, position: "belowBar", color: "#2FBF71", shape: "arrowUp", text: "", size: 0.7});
       else if (s < 0) mk.push({time: v.time, position: "aboveBar", color: "#E5484D", shape: "arrowDown", text: "", size: 0.7});
+      if (ult && ult.t1 == null && ant !== 0) ult.t1 = v.time;   // ahí dejó de serlo
+      if (s !== 0) ult = {s, t0: v.time, p: v.close, t1: null};
       entrada = s !== 0 ? v.close : null;
     }
     ant = s;
   }
+  lineaUltTramo(ult, velas);
   if (!mk.length) return;
   const ya = G.serie.markers ? G.serie.markers() : [];
   G.serie.setMarkers([...ya, ...mk].sort((a, b) => a.time - b.time));
+}
+// Línea horizontal del último momento ALCISTA (verde) o BAJISTA (roja) con todas las temporalidades del radar:
+// sale del precio de cierre de la vela donde empezó y llega hasta donde dejó de serlo (o hasta ahora, si sigue)
+function lineaUltTramo(ult, velas){
+  if (!G) return;
+  if (G.serieUlt){ try { G.chart.removeSeries(G.serieUlt); } catch(e){} G.serieUlt = null; }
+  if (!ult || !velas.length) return;
+  const fin = ult.t1 != null ? ult.t1 : velas[velas.length - 1].time;
+  const col = ult.s > 0 ? "#2FBF71" : "#E5484D";
+  const s = G.chart.addLineSeries({color: col, lineWidth: 2, lineStyle: 0, priceLineVisible: false, lastValueVisible: true,
+    crosshairMarkerVisible: false, title: ult.s > 0 ? "ALC" : "BAJ"});
+  const datos = fin > ult.t0 ? [{time: ult.t0, value: ult.p}, {time: fin, value: ult.p}] : [{time: ult.t0, value: ult.p}];
+  s.setData(datos);
+  G.serieUlt = s;
 }
 // Botón €: muestra u oculta la cifra ficticia de cada tramo sin volver a cargar el gráfico
 $("gFict").onclick = () => {
@@ -3757,7 +3775,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.03-8";
+const APP_VERSION = "2026.12.07-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
