@@ -276,8 +276,8 @@ select{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);b
 .posi .d{font:400 13.5px/1.5 "JetBrains Mono",monospace;color:var(--mut);margin-top:6px}
 .posi .r{font:900 22px "JetBrains Mono",monospace;margin-top:6px}
 .posi .r.g{color:var(--verde)}.posi .r.p{color:var(--rojo)}.posi .r small{font:500 12px Archivo,sans-serif;color:var(--mut);display:block}
-.posi .bs{display:flex;gap:8px;margin-top:10px}
-.posi .bs button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:700 14px Archivo,sans-serif;cursor:pointer}
+.posi .bs{display:flex;gap:6px;margin-top:10px}
+.posi .bs button{flex:1;min-width:0;padding:11px 0;white-space:nowrap;letter-spacing:-.2px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:700 14px Archivo,sans-serif;cursor:pointer}
 .lin.conpos::after{content:" 📌"}
 
 .ordenBar{display:flex;gap:8px;margin:10px 0 4px;position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0}
@@ -1986,13 +1986,24 @@ async function pintaPosiciones(){
       <div class="t">${esc(m[1])}<b class="${p.dir === "C" ? "c" : "l"}">${p.dir === "C" ? "▼ CORTO" : "▲ LARGO"}</b></div>
       <div class="d">${p.lote != null ? "Lote " + String(p.lote).replace(".", ",") + " · " : ""}Entrada ${fmtP(p.precio)} · ${fHora(p.hora)}${p.sl != null ? "<br>Stop loss " + fmtP(p.sl, p.precio) : ""}${p.tp != null ? (p.sl != null ? " · " : "<br>") + "Take profit " + fmtP(p.tp, p.precio) : ""}</div>
       <div class="r" id="r${p.id}"><small>Calculando…</small></div>
-      <div class="bs"><button data-a="g">📍 Gráfico</button><button data-a="e">✏️ Cambiar</button><button data-a="x">🔒 Cerrar</button></div>
+      <div class="bs"><button data-a="g">📍 Gráfico</button><button data-a="e">✏️ Cambiar</button><button data-a="d">⧉ Duplicar</button><button data-a="x">🔒 Cerrar</button></div>
     </div>`;
   }).join("");
   cont.querySelectorAll(".posi").forEach(d => d.onclick = ev => { if (ev.target.closest("button")) return; d.querySelector('button[data-a="g"]').click(); });
   cont.querySelectorAll(".posi button").forEach(b => b.onclick = () => {
     const p = posiciones().find(x => x.id === b.closest(".posi").dataset.id); if (!p) return;
     if (b.dataset.a === "e") abrePosF(null, p);
+    else if (b.dataset.a === "d"){
+      // Duplicar: otra posición igual (mercado, sentido, lote, SL y TP) al último precio guardado y con la hora de ahora
+      if (b.dataset.ocup) return; b.dataset.ocup = 1; b.textContent = "⏳ Duplicando";
+      (async () => { let u = null; try{ u = await conTope(ultimoPrecio(p.sim), 6000); }catch(e){}
+        const pr = u ? u.precio : (_px[p.sim] != null ? _px[p.sim] : p.precio);
+        const n = {...p, id: String(Date.now()), precio: pr, hora: Math.floor(Date.now() / 1000)};
+        const l = posiciones(); l.push(n); l.sort((a, c) => c.hora - a.hora); guardaPos(l);
+        if (navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+        toast("⧉ Duplicada: " + merDe(p.sim)[1] + " " + (p.dir === "C" ? "CORTO" : "LARGO") + (p.lote != null ? " lote " + String(p.lote).replace(".", ",") : "") + " a " + fmtP(pr) + (u ? "" : " (sin precio nuevo: precio de entrada)"), 4000);
+        pintaPosiciones(); })();
+    }
     else if (b.dataset.a === "x"){
       if (b.dataset.seguro){
         // Se quita al momento de la lista y de las abiertas; luego se apunta en el historial con el último precio
@@ -3786,7 +3797,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.07-4";
+const APP_VERSION = "2026.12.08-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
