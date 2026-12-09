@@ -331,6 +331,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
     <button class="grande g-buscar" id="bBuscar"><span class="e">🔎</span>BUSCAR VALOR</button>
     <button class="grande g-ig" id="bIG"><span class="e">🏦</span>IG</button>
     <button class="grande g-noti" id="bNoti"><span class="e" style="font-size:30px">📰</span>NOTICIAS</button>
+    <button class="grande" id="bAvisos" style="grid-column:1/-1;flex-direction:row;gap:10px;padding:14px 8px;background:#f5a623;color:#111"><span class="e" style="font-size:26px">🔔</span>AVISOS NTFY</button>
     <button class="grande" id="bSalir" style="grid-column:1/-1;background:var(--rojo);color:#fff;padding:14px 8px;flex-direction:row;gap:10px"><span class="e" style="font-size:26px">⏻</span>SALIR</button>
   </div>
   <button class="btn sec" id="install" style="margin-top:20px">📲 Instalar la app</button>
@@ -435,6 +436,16 @@ button.ico.girando::after{right:50%;margin-right:-9px}
 </section>
 
 <!-- NOTICIAS -->
+<section class="pant" id="pAvisos">
+  <button class="volver" data-ir="pInicio">← Volver</button>
+  <h2>🔔 AVISOS NTFY</h2>
+  <p class="sub">Todo lo que te llega a ntfy en las últimas 12 horas, en una sola pantalla y con los mensajes partidos (1/2, 2/2) unidos. Lo más reciente arriba.</p>
+  <div class="ordenBar"><button data-f="todo">📋 TODO</button><button data-f="accion">🔔 SOLO ABRIR / CERRAR</button></div>
+  <button class="btn" id="avRefresca">🔄 Actualizar ahora</button>
+  <div class="estado" id="avEstado" style="display:none"><div class="spin"></div><span></span></div>
+  <div id="avLista"></div>
+</section>
+
 <section class="pant" id="pNoti">
   <button class="volver" data-ir="pInicio">← Volver</button>
   <h2>📰 NOTICIAS</h2>
@@ -2269,7 +2280,7 @@ document.querySelectorAll(".ordenBar button").forEach(b => b.onclick = () => {
 });
 pintaOrden();
 // Cada vez que llegan resultados nuevos, se ordenan solos
-["resAhora", "resGuardado", "comRes"].forEach(id => new MutationObserver(() => ordenaDOM($(id))).observe($(id), {childList: true}));
+["resAhora", "resGuardado", "comRes", "resAvisos", "avLista"].forEach(id => new MutationObserver(() => ordenaDOM($(id))).observe($(id), {childList: true}));
 
 
 // ---------- SUPERCOMÚN: todos los radares y todos los robots a la vez ----------
@@ -2774,6 +2785,43 @@ function pintaNoti(){
     store("bolsa_noti_vistas", NOTI.vistas); a.classList.add("visto");
   });
 }
+// ---------- AVISOS NTFY: todos los mensajes en una sola pantalla, con las partes unidas ----------
+const AV = {filtro: store("bolsa_av_filtro") === "accion" ? "accion" : "todo", reloj: null};
+const esAccion = m => /\b(ABRE|CIERRA) (LARGO|CORTO)\b/i.test((m.title || "") + " " + (m.message || ""));
+function agrupaAvisos(ms){
+  // Las partes (1/2, 2/2…) del mismo vigilante enviadas a la vez se unen en un solo mensaje
+  const grupos = [], sueltos = [];
+  ms.forEach(m => {
+    if (!parte(m)){ sueltos.push(m); return; }
+    const base = (m.title || "").replace(/\s*\(\d\/\d\)/, "");
+    let g = grupos.find(g => g.base === base && Math.abs(g.t - m.time) < 180);
+    if (!g){ g = {base, t: m.time, ms: []}; grupos.push(g); }
+    g.ms.push(m); g.t = Math.max(g.t, m.time);
+  });
+  return [...sueltos, ...grupos.map(g => une(g.ms)[0])].sort((a, b) => b.time - a.time);
+}
+async function cargaAvisos(callado){
+  const e = $("avEstado");
+  if (!callado){ e.style.display = ""; e.className = "estado"; e.innerHTML = '<div class="spin"></div><span>Leyendo ntfy…</span>'; }
+  try{
+    let ms = agrupaAvisos(await leerNtfy("12h"));
+    if (AV.filtro === "accion") ms = ms.filter(esAccion);
+    $("avLista").innerHTML = ms.length ? ms.map(m => tarjeta(m, false)).join("")
+      : `<p class="sub">${AV.filtro === "accion" ? "Ningún aviso de abrir o cerrar" : "No hay mensajes"} en las últimas 12 horas.</p>`;
+    e.style.display = "none";
+  }catch(x){
+    e.style.display = ""; e.className = "estado mal"; e.innerHTML = "⚠️<span>No se ha podido leer ntfy (¿sin conexión?).</span>";
+  }
+}
+function pintaFiltroAv(){ document.querySelectorAll("#pAvisos .ordenBar button").forEach(b => b.classList.toggle("on", b.dataset.f === AV.filtro)); }
+document.querySelectorAll("#pAvisos .ordenBar button").forEach(b => b.onclick = () => { AV.filtro = b.dataset.f; store("bolsa_av_filtro", AV.filtro); pintaFiltroAv(); cargaAvisos(); });
+$("bAvisos").onclick = () => {
+  ir("pAvisos"); pintaFiltroAv(); cargaAvisos();
+  clearInterval(AV.reloj);
+  AV.reloj = setInterval(() => { if (pantalla === "pAvisos") cargaAvisos(true); else clearInterval(AV.reloj); }, 30000);
+};
+$("avRefresca").onclick = () => cargaAvisos();
+
 $("bNoti").onclick = () => {
   ir("pNoti");
   if (NOTI.datos) pintaNoti(); else $("nLista").innerHTML = `<div class="estado"><div class="spin"></div><span>Cargando noticias…</span></div>`;
@@ -2808,6 +2856,7 @@ const AYUDA = {
   '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4 y SUPERCOMÚN).",
   "#bBuscar": "BUSCAR VALOR: escribe cualquier par, acción, índice, materia prima o cripto, eliges el tuyo entre los que coinciden y te abre su gráfico en la app, con la línea amarilla del último cambio, el MACD y el radar al tocar una vela.",
   "#bIr": "Busca el valor en GitHub (tarda 1-2 minutos) y abre su gráfico.",
+  "#bAvisos": "AVISOS NTFY: todo lo que te llega a ntfy (abrir, cerrar, estados de radares y robots) en una sola pantalla, con los mensajes 1/2 y 2/2 unidos. Lo más reciente arriba.",
   "#bNoti": "NOTICIAS: las últimas noticias de bolsa y mercados (XTB, Investing, Expansión, Bolsamanía e IG), de la más reciente a la más antigua, con filtros: mis mercados, alertas, suben y bajan.",
   "#bPos": "MIS POSICIONES: elige entre tus posiciones de verdad en IG o las ficticias que apuntas a mano.",
   "#bPosIG": "Tus posiciones abiertas en IG. Pulsa una y se abre su gráfico con la entrada, el SL, el TP y la línea amarilla del último cambio.",
@@ -3846,7 +3895,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.09-4";
+const APP_VERSION = "2026.12.09-5";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
