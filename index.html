@@ -381,9 +381,9 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <h2 id="resTit"></h2>
   <div class="estado" id="resEstado"><div class="spin"></div><span>Cargando…</span></div>
   <div class="ordenBar"><button data-o="a">🔤 MERCADO (A-Z)</button><button data-o="t">🕒 ÚLTIMO CAMBIO</button></div>
+  <div id="resAvisos" class="bloque"></div>
   <div id="resAhora" class="bloque"></div>
   <div id="resGuardado" class="bloque"></div>
-  <div id="resAvisos" class="bloque"></div>
   <button class="btn" id="resRepetir" hidden>🔄 Volver a ejecutar</button>
 </section>
 
@@ -1561,7 +1561,7 @@ function tarjeta(m, vieja){
   let crudas = (m.message || "").split("\n");
 
   const lineas = crudas.map(l => {
-    const cls = /CIERRA EL (LARGO|CORTO)/.test(l) ? " c" : /BAJISTA|CORTO|⬇|🔴|baja/i.test(l) ? " b" : /ALCISTA|LARGO|⬆|🟢|sube/i.test(l) ? " a" : "";
+    const cls = /CIERRA EL (LARGO|CORTO)/i.test(l) ? " c" : /BAJISTA|CORTO|⬇|🔴|baja/i.test(l) ? " b" : /ALCISTA|LARGO|⬆|🟢|sube/i.test(l) ? " a" : "";
     const sim = simboloTV(l), tfm = intervaloTV(l);
     return l.trim() ? `<div class="lin${cls}${sim ? " tv" : ""}"${sim ? ` data-tv="${sim}" data-tf="${tfm}" data-cambio="${horaCambio(l)}"` : ""}>${subraya(esc(l))}</div>` : "";
   }).join("");
@@ -1593,6 +1593,14 @@ async function abrir(v, desde){
   }
 }
 
+// Avisos de ABRE/CIERRA LARGO/CORTO: arriba del todo y a la vista (antes iban plegados al final)
+function pintaAvisos(ms){
+  const av = ms.filter(m => !esEstado(m)).reverse();
+  $("resAvisos").innerHTML = av.length
+    ? `<p class="etq">🔔 Qué abrir y qué cerrar · últimas 12 horas (${av.length})</p>` + av.map(m => tarjeta(m, false)).join("")
+    : "";
+  return av;
+}
 async function pintaGuardado(v){
   try{
     const ms = (await leerNtfy("12h")).filter(m => deVig(m, v));
@@ -1602,10 +1610,7 @@ async function pintaGuardado(v){
       const grupo = une(est.filter(m => ult - m.time < 180));
       $("resGuardado").innerHTML = `<p class="etq">Último estado guardado · ${hace(ult)}</p>` + grupo.map(m => tarjeta(m, true)).join("");
     }
-    const av = ms.filter(m => !esEstado(m)).reverse();
-    if (av.length){
-      $("resAvisos").innerHTML = `<details><summary>Avisos de las últimas 12 horas (${av.length})</summary>${av.map(m => tarjeta(m, true)).join("")}</details>`;
-    }
+    const av = pintaAvisos(ms);
     if (!est.length && !av.length) $("resGuardado").innerHTML = `<p class="sub">No hay mensajes de este vigilante en las últimas 12 horas.</p>`;
   }catch(e){
     $("resGuardado").innerHTML = `<p class="sub">No se han podido leer los mensajes guardados (¿sin conexión?).</p>`;
@@ -1661,6 +1666,7 @@ async function lanzar(v){
         $("resAhora").innerHTML = `<p class="etq">Ahora mismo</p>` + une(ms).map(m => tarjeta(m, false)).join("");
         if (ms.length >= v.partes){
           parar(); estado("Estado actual recibido", "ok");
+          try{ pintaAvisos((await leerNtfy("12h")).filter(m => deVig(m, v))); }catch(e){}
           $("resGuardado").innerHTML = ""; $("resRepetir").hidden = false;
           if (navigator.vibrate) navigator.vibrate(80);
           return;
@@ -3840,7 +3846,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.09-3";
+const APP_VERSION = "2026.12.09-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
