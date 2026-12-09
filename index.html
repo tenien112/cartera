@@ -270,6 +270,13 @@ select{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);b
 .posres small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
 .posi{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--verde);border-radius:16px;padding:14px;margin-bottom:12px}
 .posi.c{border-left-color:var(--rojo)}
+.posg{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-left:6px solid #C9A2FF;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;user-select:none}
+.posg .fl{font:900 16px Archivo,sans-serif;width:16px;color:#C9A2FF}
+.posg .n{flex:1;font:900 18px Archivo,sans-serif}
+.posg .n small{display:block;font:600 12px Archivo,sans-serif;color:var(--mut);margin-top:2px}
+.posg .s{font:900 16px "JetBrains Mono",monospace;white-space:nowrap}
+.posg .s.g{color:var(--verde)}.posg .s.p{color:var(--rojo)}
+.posgc{margin:0 0 12px 10px}.posgc.cerr{display:none}
 .posi .t{font:900 18px Archivo,sans-serif}
 .posi .t b{font-size:13px;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
 .posi .t b.l{background:var(--verde);color:#0E1A14}.posi .t b.c{background:var(--rojo);color:#fff}
@@ -1980,7 +1987,12 @@ async function pintaPosiciones(){
   if (!l.length) $("posRes").style.display = "none";
   else cajaResumen(l.length, null, null, null, "Calculando…");
   if (!l.length){ cont.innerHTML = `<div class="vacio" style="margin-bottom:12px">No tienes posiciones apuntadas. Pulsa «Apuntar una posición», o pulsa un mercado en un radar y elige «Apuntar mi posición».</div>`; return; }
-  cont.innerHTML = l.map(p => {
+  // Agrupadas por par (A-Z); cada grupo se pliega/despliega tocando su cabecera y se recuerda
+  const abiertos = store("bolsa_grupos_abiertos") || [];
+  const grupos = {};
+  l.forEach(p => (grupos[p.sim] = grupos[p.sim] || []).push(p));
+  const orden = Object.keys(grupos).sort((a, b) => merDe(a)[1].localeCompare(merDe(b)[1], "es"));
+  const tarjeta = p => {
     const m = merDe(p.sim);
     return `<div class="posi ${p.dir === "C" ? "c" : ""}" data-id="${p.id}">
       <div class="t">${esc(m[1])}<b class="${p.dir === "C" ? "c" : "l"}">${p.dir === "C" ? "▼ CORTO" : "▲ LARGO"}</b></div>
@@ -1988,7 +2000,20 @@ async function pintaPosiciones(){
       <div class="r" id="r${p.id}"><small>Calculando…</small></div>
       <div class="bs"><button data-a="g">📍 Gráfico</button><button data-a="e">✏️ Cambiar</button><button data-a="d">⧉ Duplicar</button><button data-a="x">🔒 Cerrar</button></div>
     </div>`;
+  };
+  cont.innerHTML = orden.map(sim => {
+    const g = grupos[sim], ab = abiertos.includes(sim), nL = g.filter(p => p.dir !== "C").length, nC = g.length - nL;
+    const lotes = g.reduce((a, p) => a + (p.lote || 0), 0);
+    return `<div class="posg" data-sim="${esc(sim)}"><span class="fl">${ab ? "▾" : "▸"}</span><div class="n">${esc(merDe(sim)[1])}<small>${g.length} ${g.length === 1 ? "posición" : "posiciones"}${nL ? " · ▲" + nL : ""}${nC ? " · ▼" + nC : ""}${lotes ? " · lote total " + String(+lotes.toFixed(2)).replace(".", ",") : ""}</small></div><span class="s" id="gs${esc(sim)}">…</span></div>
+      <div class="posgc ${ab ? "" : "cerr"}">${g.map(tarjeta).join("")}</div>`;
   }).join("");
+  cont.querySelectorAll(".posg").forEach(h => h.onclick = () => {
+    const c = h.nextElementSibling, cerr = c.classList.toggle("cerr");
+    h.querySelector(".fl").textContent = cerr ? "▸" : "▾";
+    const a = (store("bolsa_grupos_abiertos") || []).filter(x => x !== h.dataset.sim);
+    if (!cerr) a.push(h.dataset.sim);
+    store("bolsa_grupos_abiertos", a);
+  });
   cont.querySelectorAll(".posi").forEach(d => d.onclick = ev => { if (ev.target.closest("button")) return; d.querySelector('button[data-a="g"]').click(); });
   cont.querySelectorAll(".posi button").forEach(b => b.onclick = () => {
     const p = posiciones().find(x => x.id === b.closest(".posi").dataset.id); if (!p) return;
@@ -2017,12 +2042,17 @@ async function pintaPosiciones(){
       else { b.dataset.seguro = 1; b.textContent = "¿Quitar? Pulsa otra vez"; setTimeout(() => { if (b.isConnected){ delete b.dataset.seguro; b.textContent = "🔒 Cerrar"; } }, 4000); }
     } else abreGrafPos(p.sim, p.tv, "fic");
   });
-  if (!store("bolsa_llave")){ l.forEach(p => { const el = $("r" + p.id); if (el) el.innerHTML = "<small>Pon tu llave de GitHub en ⚙️ para ver el precio</small>"; }); pintaResumen(l, {}); return; }
+  if (!store("bolsa_llave")){ l.forEach(p => { const el = $("r" + p.id); if (el) el.innerHTML = "<small>Pon tu llave de GitHub en ⚙️ para ver el precio</small>"; }); orden.forEach(sim => { const e = $("gs" + sim); if (e) e.textContent = ""; }); pintaResumen(l, {}); return; }
   const precios = {};
   for (const k in _px) delete _px[k];
   for (const sim of [...new Set(l.map(p => p.sim))]){
     let u = await conTope(ultimoPrecio(sim), 8000);
     precios[sim] = u ? u.precio : null; _px[sim] = precios[sim];
+    // Suma del grupo en euros
+    (async () => { const eg = $("gs" + sim); if (!eg) return;
+      if (!u){ eg.textContent = "sin precio"; eg.className = "s"; return; }
+      let t = 0; for (const p of grupos[sim]){ const d = dinero(p, u.precio); const v = d ? await aEURseg(d.v, d.m) : 0; if (v != null) t += v; }
+      eg.textContent = fEur(t, 1); eg.className = "s " + (t >= 0 ? "g" : "p"); })();
     l.filter(p => p.sim === sim).forEach(p => {
       const el = $("r" + p.id); if (!el) return;
       if (!u){ el.innerHTML = "<small>No hay precio guardado de este mercado: ejecuta un radar y vuelve</small>"; return; }
@@ -3797,7 +3827,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.08-1";
+const APP_VERSION = "2026.12.09-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
