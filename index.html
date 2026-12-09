@@ -1606,11 +1606,9 @@ async function abrir(v, desde){
 
 // Avisos de ABRE/CIERRA LARGO/CORTO: arriba del todo y a la vista (antes iban plegados al final)
 function pintaAvisos(ms){
-  const av = ms.filter(m => !esEstado(m)).reverse();
-  $("resAvisos").innerHTML = av.length
-    ? `<p class="etq">🔔 Qué abrir y qué cerrar · últimas 12 horas (${av.length})</p>` + av.map(m => tarjeta(m, false)).join("")
-    : "";
-  return av;
+  // 09/12/2026: Lorenzo prefiere solo el estado (ya trae «CIERRA EL LARGO/CORTO»); los avisos sueltos no se repiten aquí
+  $("resAvisos").innerHTML = "";
+  return ms.filter(m => !esEstado(m));
 }
 async function pintaGuardado(v){
   try{
@@ -3895,7 +3893,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.09-5";
+const APP_VERSION = "2026.12.09-6";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
