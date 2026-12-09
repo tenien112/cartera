@@ -70,6 +70,7 @@ h2{font-size:19px;margin:0 0 6px;line-height:1.25}
 .lin{font:400 13.5px/1.45 "JetBrains Mono",monospace;padding:6px 8px;border-radius:8px;margin:2px 0;white-space:pre-wrap;word-break:break-word}
 .lin.b{background:rgba(229,72,77,.13);border-left:3px solid var(--rojo)}
 .lin.a{background:rgba(47,191,113,.13);border-left:3px solid var(--verde)}
+.lin.c{background:rgba(245,166,35,.22);border-left:3px solid #f5a623;font-weight:700}
 .lin.tv{cursor:pointer}
 .lin.tv:active{filter:brightness(1.4)}
 .lin.visto{outline:2px solid var(--oro);outline-offset:-1px}
@@ -1560,7 +1561,7 @@ function tarjeta(m, vieja){
   let crudas = (m.message || "").split("\n");
 
   const lineas = crudas.map(l => {
-    const cls = /BAJISTA|CORTO|⬇|🔴|baja/i.test(l) ? " b" : /ALCISTA|LARGO|⬆|🟢|sube/i.test(l) ? " a" : "";
+    const cls = /CIERRA EL (LARGO|CORTO)/.test(l) ? " c" : /BAJISTA|CORTO|⬇|🔴|baja/i.test(l) ? " b" : /ALCISTA|LARGO|⬆|🟢|sube/i.test(l) ? " a" : "";
     const sim = simboloTV(l), tfm = intervaloTV(l);
     return l.trim() ? `<div class="lin${cls}${sim ? " tv" : ""}"${sim ? ` data-tv="${sim}" data-tf="${tfm}" data-cambio="${horaCambio(l)}"` : ""}>${subraya(esc(l))}</div>` : "";
   }).join("");
@@ -1683,7 +1684,7 @@ function direcciones(msg, tipo){
   (msg || "").split("\n").forEach(l => {
     const x = l.match(/^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ\/ ]{3,25}):\s*(.+)$/); if (!x) return;
     const r = x[2].replace(/\u0332/g, "");
-    const d = tipo === "radar" ? (/\bALCISTA\b/.test(r) ? 1 : /\bBAJISTA\b/.test(r) ? -1 : 0)
+    const d = /CIERRA EL (LARGO|CORTO)/.test(r) ? 0 : tipo === "radar" ? (/\bALCISTA\b/.test(r) ? 1 : /\bBAJISTA\b/.test(r) ? -1 : 0)
                                : (/\bLARGO\b/.test(r) ? 1 : /\bCORTO\b/.test(r) ? -1 : 0);
     o[normaliza(x[1])] = {nombre: x[1].trim(), d, linea: l.trim()};
   });
@@ -2272,7 +2273,7 @@ function sentidos(msg){
   (msg || "").split("\n").forEach(l => {
     const x = l.match(/^\s*([A-Za-zÁÉÍÓÚÑáéíóúñ\/ ]{3,25}):\s*(.+)$/); if (!x) return;
     const r = x[2].replace(/̲/g, "");
-    const d = /\bALCISTA\b|\bLARGO\b/.test(r) ? 1 : /\bBAJISTA\b|\bCORTO\b/.test(r) ? -1 : 0;
+    const d = /CIERRA EL (LARGO|CORTO)/.test(r) ? 0 : /\bALCISTA\b|\bLARGO\b/.test(r) ? 1 : /\bBAJISTA\b|\bCORTO\b/.test(r) ? -1 : 0;
     o[normaliza(x[1])] = {nombre: x[1].trim(), d, linea: l.trim(), cambio: horaCambio(l)};
   });
   return o;
@@ -3839,7 +3840,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.09-2";
+const APP_VERSION = "2026.12.09-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
