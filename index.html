@@ -930,10 +930,11 @@ function cambioASeg(txt){
 }
 const velasCache = {};
 let fuenteGraf = "yahoo";   // "yahoo" (gráfico de siempre) o "ctrader"
+let ctSilencio = false;     // sin aviso al pasar a Yahoo cuando el mercado no está en cTrader (gráfico de siempre)
 async function leeVelas(sim){
   if (fuenteGraf === "ctrader" && !/^B_/.test(sim)){
     try { return await leeVelasDe(sim, "velas_ct", "ct:" + sim); }
-    catch(e){ if (e.message !== "sinvelas") throw e; toast("Este mercado no está en cTrader: te enseño el gráfico normal", 3500); fuenteGraf = "yahoo"; }
+    catch(e){ if (e.message !== "sinvelas") throw e; if (!ctSilencio) toast("Este mercado no está en cTrader: te enseño el gráfico normal", 3500); fuenteGraf = "yahoo"; }
   }
   return leeVelasDe(sim, "velas", sim);
 }
@@ -1533,8 +1534,9 @@ function fijaModoGraf(yaAbierto){
   $("gOrig").textContent = ORIGEN[grafModo]; $("gOrig").className = grafIG ? "ig" : "";
   if (!grafIG){ $("gIG").style.display = "none"; if (typeof TK !== "undefined" && TK) tkFuera(); }
 }
-$("abreGrafCT").onclick = () => { grafPend = "ct"; fuenteGraf = "ctrader"; abreGrafElegido(); };
-$("abreGraf").onclick = () => { grafPend = "app"; fuenteGraf = "yahoo"; abreGrafElegido(); };
+$("abreGrafCT").onclick = () => { grafPend = "ct"; fuenteGraf = "ctrader"; ctSilencio = false; abreGrafElegido(); };
+// 10/12/2026: el gráfico de siempre usa las mismas velas que los radares (cTrader); Yahoo solo si el mercado no está en cTrader
+$("abreGraf").onclick = () => { grafPend = "app"; fuenteGraf = "ctrader"; ctSilencio = true; abreGrafElegido(); };
 $("abreGrafIG").onclick = () => {
   if (!igListo()){ cierraHoja(); toast("Primero conecta IG (usuario, contraseña y clave API)", 4000); $("bIG").onclick(); return; }
   grafPend = "ig"; fuenteGraf = "ctrader"; abreGrafElegido();   // velas de cTrader, operaciones en IG
@@ -3893,7 +3895,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.09-6";
+const APP_VERSION = "2026.12.10-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
