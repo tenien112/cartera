@@ -1294,25 +1294,32 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     localization: {locale: "es-ES"},
     crosshair: {mode: 0}
   });
+  // 12/12/2026: el eje de precios no pone números dentro de la franja del MACD (allí no significan nada).
+  // «corte» = precio a la altura del separador velas / MACD; por debajo, la etiqueta sale vacía
+  let corte = null;
   const serie = chart.addCandlestickSeries({upColor:"#2FBF71", downColor:"#E5484D", borderVisible:false, wickUpColor:"#2FBF71", wickDownColor:"#E5484D",
-    priceFormat: {type:"price", precision: dec, minMove: Math.pow(10, -dec)}});
+    priceFormat: {type:"custom", minMove: Math.pow(10, -dec), formatter: p => corte != null && p < corte ? "" : p.toFixed(dec)}});
   serie.setData(velas);
   const notaPos = dibujaPosiciones(sim, serie, velas, L);
   // PRECIO DE GIRO: a qué precio tiene que cerrar la vela en curso para que esta temporalidad pase a BAJISTA o ALCISTA
   // (lo calcula velas.py en forex-alertas con los mismos 4 indicadores del radar)
   const gi = (datos.giro || {})[tf];
   let notaGiro = "";
+  const lineasGiro = [];   // [línea, precio]: se esconden si caen en la franja del MACD
+  // 12/12/2026: precio actual en la cabecera, para no confundirlo con el precio de giro
+  $("gCamb").insertAdjacentHTML("beforeend", ` · <span title="Último precio de las velas">💲 <b>${fmtP(ultimo)}</b></span>`);
   if (gi){
     const hh = new Date(gi.cierre * 1000).toLocaleTimeString("es-ES", {timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit"});
     const cerrado = gi.cierre <= (datos.actualizado || 0);    // mercado cerrado al calcularlo: vale para la próxima vela
     const viejo = !cerrado && Date.now() / 1000 > gi.cierre;
-    const linea = (p, c, t) => serie.createPriceLine({price: p, color: c, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: t});   // 03/12/2026: más gruesa para que se vea
+    const linea = (p, c, t) => lineasGiro.push([serie.createPriceLine({price: p, color: c, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: t}), p]);   // 03/12/2026: más gruesa para que se vea
     if (gi.baja != null) linea(gi.baja, "#E5484D", "▼ BAJISTA");
     if (gi.sube != null) linea(gi.sube, "#2FBF71", "▲ ALCISTA");
     const R = "color:#E5484D", V = "color:#2FBF71", partes = [];
-    if (gi.baja != null) partes.push(`<b style="${R}">▼ ${fmtP(gi.baja, ultimo)}</b>`);
-    if (gi.sube != null) partes.push(`<b style="${V}">▲ ${fmtP(gi.sube, ultimo)}</b>`);
-    if (partes.length) $("gCamb").insertAdjacentHTML("beforeend", ` · 🎯 ${partes.join(" ")}${viejo ? " (recalcular)" : ""}`);
+    const dist = p => { const x = (p / ultimo - 1) * 100; return (x >= 0 ? "+" : "−") + Math.abs(x).toLocaleString("es-ES", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " %"; };
+    if (gi.baja != null) partes.push(`<b style="${R}">▼ ${fmtP(gi.baja, ultimo)}</b> <span style="opacity:.75">(${dist(gi.baja)})</span>`);
+    if (gi.sube != null) partes.push(`<b style="${V}">▲ ${fmtP(gi.sube, ultimo)}</b> <span style="opacity:.75">(${dist(gi.sube)})</span>`);
+    if (partes.length) $("gCamb").insertAdjacentHTML("beforeend", ` · <span title="Precio de giro: a qué precio tiene que cerrar la vela de ${esc(nombreTF(tf))} de las ${hh} para que pase a BAJISTA (▼) o ALCISTA (▲). No es el precio actual.">🎯 giro ${partes.join(" ")}${viejo ? " (recalcular)" : ""}</span>`);
     notaGiro = "";
   }
   // MACD (12, 26, 9) en la parte de abajo del gráfico, con su propia escala. Botón MACD para quitarlo o ponerlo (se guarda)
@@ -1371,8 +1378,23 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
       chart.priceScale("macdm").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
     }
   };
+  // 12/12/2026: lo que cae por debajo del separador (franja del MACD) no se pinta como precio: ni números del eje
+  // ni líneas de giro. Y si no se ve la última vela, se quita la etiqueta del último precio (enseñaba el de la vela visible)
+  let zonaRAF = 0;
+  const ajustaZona = () => { cancelAnimationFrame(zonaRAF); zonaRAF = requestAnimationFrame(() => {
+    if (!G || G.chart !== chart) return;
+    const H = $("gCaja").clientHeight - chart.timeScale().height(), on = $("gMacd").classList.contains("on");
+    const yc = H * (1 - fM - 0.025);
+    const c = on ? serie.coordinateToPrice(yc) : null;
+    lineasGiro.forEach(([l, p]) => { const y = serie.priceToCoordinate(p), ve = !on || (y != null && y <= yc); l.applyOptions({lineVisible: ve, axisLabelVisible: ve}); });
+    const r = chart.timeScale().getVisibleLogicalRange(), finVis = !r || r.to >= velas.length - 1;
+    const mueve = (c == null) !== (corte == null) || (c != null && Math.abs(c - corte) > Math.abs(ultimo) * 1e-4);
+    if (mueve) corte = c;
+    if (mueve || serie.options().lastValueVisible !== finVis) serie.applyOptions({priceFormat: serie.options().priceFormat, lastValueVisible: finVis});   // volver a poner priceFormat repinta el eje
+  }); };
   const posSep = () => {
     const sp = $("gSep"), caja = $("gCaja");
+    ajustaZona();
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
@@ -1421,6 +1443,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   // Si se estira el eje de precios con el dedo, AUTO se quita solo (igual que en TradingView)
   const revisaAuto = () => setTimeout(() => {
     if (!G || G.chart !== chart) return;
+    ajustaZona();   // el eje se ha podido estirar con el dedo
     const on = !!chart.priceScale("right").options().autoScale;
     if (on !== (store("bolsa_auto") !== false)){ store("bolsa_auto", on); pintaAuto(); }
   }, 50);
@@ -1493,6 +1516,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   rangoPrevio = null;
   $("gNota").textContent = notaPos + nota;
   chart.timeScale().subscribeVisibleLogicalRangeChange(colocaLinea);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(ajustaZona);
   chart.timeScale().subscribeVisibleTimeRangeChange(pintaTotal);
   pintaTotal();
   new ResizeObserver(colocaLinea).observe($("gCaja"));
