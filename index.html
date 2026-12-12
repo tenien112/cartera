@@ -1321,9 +1321,11 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const hist = chart.addHistogramSeries(sM);
   const lMacd = chart.addLineSeries({...sM, color: "#4DA3FF", lineWidth: 2, title: "MACD"});
   const lSen = chart.addLineSeries({...sM, color: "#FF9F1C", lineWidth: 2, title: "Señal"});
-  // MACD MEDIO (12/12/2026): media del MACD (12, 26, 9) de M30, H1, H2, H4 y H8. Para cada vela se usa la última
-  // vela YA CERRADA de cada temporalidad (no repinta). Va en su propia franja, debajo del MACD normal
-  const TFM = ["30", "60", "120", "240", "480"];
+  // MACD MEDIO (12/12/2026): media del MACD (12, 26, 9) de las temporalidades del radar o robot con que se abrió el gráfico
+  // (p. ej. M30-H1-H2 o M30-H1-H2-H4-H8). Para cada vela se usa la última vela YA CERRADA de cada temporalidad (no repinta)
+  const tfsMed = ((tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar && datos.radar[String(TF_MIN[k])])).filter(k => TF_MIN[k]);
+  const TFM = (tfsMed.length ? tfsMed : ["M30", "H1", "H2", "H4", "H8"]).map(k => String(TF_MIN[k]));
+  const nomMed = TFM.map(k => TF_NOM[k]).join("-");
   const porTF = TFM.map(k => {
     const cr = []; let a2 = -Infinity;
     for (const v of ((datos.tf || {})[k] || [])){ if (v[0] <= a2) continue; a2 = v[0]; cr.push(v); }
@@ -1342,7 +1344,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   }
   const sMM = {...sM, priceScaleId: "macdm"};
   const histM = chart.addHistogramSeries(sMM);
-  const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: "MACD medio"});
+  const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: "MACD medio " + nomMed});
   const lSenM = chart.addLineSeries({...sMM, color: "#FFD23F", lineWidth: 1, title: "Señal"});
   // Alto del MACD (parte de abajo): se cambia arrastrando la línea separadora y se guarda. 0.25 = como antes
   let fM = +store("bolsa_macd_alto"); if (!(fM >= 0.1 && fM <= 0.7)) fM = 0.25;
@@ -1404,7 +1406,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   ponMACD();
   $("gMacd").onclick = () => {
     modoM = {"2": "1", "1": "m", "m": "0", "0": "2"}[modoM]; store("bolsa_macd_modo", modoM); store("bolsa_macd", modoM !== "0"); ponMACD();
-    toast({"2": "Los dos MACD: normal y medio (M30-H8)", "1": "Solo el MACD normal", "m": "Solo el MACD medio (M30, H1, H2, H4, H8)", "0": "MACD ocultos"}[modoM], 2200);
+    toast({"2": "Los dos MACD: normal y medio (" + nomMed + ")", "1": "Solo el MACD normal", "m": "Solo el MACD medio (" + nomMed + ")", "0": "MACD ocultos"}[modoM], 2200);
   };
   // Botón AUTO (como en TradingView): ajusta el alto de las velas a lo que se ve. Se guarda la elección
   const pintaAuto = () => $("gAuto").classList.toggle("on", !!chart.priceScale("right").options().autoScale);
@@ -2938,7 +2940,7 @@ const AYUDA = {
   "#gHisB": "Historial: tus posiciones cerradas, con lo ganado o perdido. Pulsa una y se abre su gráfico.",
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
-  "#gMacd": "Cada toque cambia: los dos MACD (normal y medio de M30-H1-H2-H4-H8) → solo el normal → solo el medio → ninguno.",
+  "#gMacd": "Cada toque cambia: los dos MACD (normal y medio de las temporalidades del radar) → solo el normal → solo el medio → ninguno.",
   "#gVerPos": "Quita o vuelve a poner en el gráfico tus posiciones abiertas (recuadros con CERRAR, líneas y marcas de entrada). Siguen abiertas; solo se ocultan.",
   "#gFict": "Muestra u oculta, en cada punto donde deja de ser ALCISTA o BAJISTA, lo que se habría ganado o perdido (ficticio). El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
@@ -3942,7 +3944,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.12-1";
+const APP_VERSION = "2026.12.12-2";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
