@@ -152,7 +152,7 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gTfs{display:flex;gap:4px;margin:8px 0}
 #gTfs button{flex:1;min-width:0;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 13px "JetBrains Mono",monospace;cursor:pointer}
 #gTfs button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
-#gMedEtq{position:absolute;left:6px;z-index:4;display:none;pointer-events:none;font-size:10px;line-height:1.2;opacity:.6;white-space:nowrap;background:transparent}
+#gMedEtq{position:absolute;left:62px;z-index:4;display:none;pointer-events:none;font-size:10px;line-height:1.2;opacity:.85;white-space:nowrap;background:transparent}
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 /* Separador entre velas y MACD: se arrastra arriba o abajo (03/12/2026) */
 #gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
@@ -1401,7 +1401,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const me = $("gMedEtq");
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
-    me.style.top = Math.round(H * (modoM === "2" ? 1 - fM / 2 + 0.01 : 1 - fM)) + "px";
+    me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
     me.style.display = (modoM === "2" || modoM === "m") ? "block" : "none";
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
     sp.style.width = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
@@ -3974,7 +3974,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.12-3";
+const APP_VERSION = "2026.12.12-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
