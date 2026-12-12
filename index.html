@@ -528,7 +528,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Poner o quitar el MACD">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1321,6 +1321,29 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const hist = chart.addHistogramSeries(sM);
   const lMacd = chart.addLineSeries({...sM, color: "#4DA3FF", lineWidth: 2, title: "MACD"});
   const lSen = chart.addLineSeries({...sM, color: "#FF9F1C", lineWidth: 2, title: "Señal"});
+  // MACD MEDIO (12/12/2026): media del MACD (12, 26, 9) de M30, H1, H2, H4 y H8. Para cada vela se usa la última
+  // vela YA CERRADA de cada temporalidad (no repinta). Va en su propia franja, debajo del MACD normal
+  const TFM = ["30", "60", "120", "240", "480"];
+  const porTF = TFM.map(k => {
+    const cr = []; let a2 = -Infinity;
+    for (const v of ((datos.tf || {})[k] || [])){ if (v[0] <= a2) continue; a2 = v[0]; cr.push(v); }
+    return {k: +k * 60, t: cr.map(v => v[0]), m: calculaMACD(cr.map(v => v[4]))};
+  });
+  const med = {macd: [], sen: [], h: []}, ix = porTF.map(() => -1);
+  for (const v of velas){
+    const fin = orig.get(v.time) + (+tf) * 60; let sm = 0, ss = 0, sh = 0, ok = porTF.every(p => p.t.length);
+    porTF.forEach((p, j) => {
+      while (ix[j] + 1 < p.t.length && p.t[ix[j] + 1] + p.k <= fin) ix[j]++;
+      const i = ix[j]; if (i < 0 || p.m.macd[i] == null || p.m.sen[i] == null){ ok = false; return; }
+      sm += p.m.macd[i]; ss += p.m.sen[i]; sh += p.m.h[i];
+    });
+    const n5 = porTF.length;
+    med.macd.push(ok ? sm / n5 : null); med.sen.push(ok ? ss / n5 : null); med.h.push(ok ? sh / n5 : null);
+  }
+  const sMM = {...sM, priceScaleId: "macdm"};
+  const histM = chart.addHistogramSeries(sMM);
+  const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: "MACD medio"});
+  const lSenM = chart.addLineSeries({...sMM, color: "#FFD23F", lineWidth: 1, title: "Señal"});
   // Alto del MACD (parte de abajo): se cambia arrastrando la línea separadora y se guarda. 0.25 = como antes
   let fM = +store("bolsa_macd_alto"); if (!(fM >= 0.1 && fM <= 0.7)) fM = 0.25;
   chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}, borderColor: "#2A4234"});
@@ -1329,6 +1352,23 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     color: x >= 0 ? (k && m.h[k-1] != null && x < m.h[k-1] ? "#1F7A4A" : "#2FBF71") : (k && m.h[k-1] != null && x > m.h[k-1] ? "#8E2E31" : "#E5484D")})));
   lMacd.setData(pts(m.macd, (x, k, t) => ({time: t, value: x})));
   lSen.setData(pts(m.sen, (x, k, t) => ({time: t, value: x})));
+  histM.setData(pts(med.h, (x, k) => ({time: velas[k].time, value: x,
+    color: x >= 0 ? (k && med.h[k-1] != null && x < med.h[k-1] ? "#1F7A4A" : "#2FBF71") : (k && med.h[k-1] != null && x > med.h[k-1] ? "#8E2E31" : "#E5484D")})));
+  lMacdM.setData(pts(med.macd, (x, k, t) => ({time: t, value: x})));
+  lSenM.setData(pts(med.sen, (x, k, t) => ({time: t, value: x})));
+  chart.priceScale("macdm").applyOptions({borderColor: "#2A4234"});
+  // Modo del botón MACD: "2" los dos, "1" solo el normal, "m" solo el medio, "0" ninguno (se guarda)
+  let modoM = store("bolsa_macd_modo"); if (!["2", "1", "m", "0"].includes(modoM)) modoM = store("bolsa_macd") === false ? "0" : "2";
+  const franjas = () => {
+    const a = modoM === "2" || modoM === "1", b = modoM === "2" || modoM === "m";
+    if (a && b){
+      chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: fM / 2 + 0.01}});
+      chart.priceScale("macdm").applyOptions({scaleMargins: {top: 1 - fM / 2 + 0.01, bottom: 0.02}});
+    } else {
+      chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
+      chart.priceScale("macdm").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
+    }
+  };
   const posSep = () => {
     const sp = $("gSep"), caja = $("gCaja");
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; return; }
@@ -1339,12 +1379,16 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   };
   const altoMACD = f => {
     fM = Math.min(0.7, Math.max(0.1, f));
-    chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
+    franjas();
     if ($("gMacd").classList.contains("on")) serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: fM + 0.05}});
     posSep();
   };
-  const ponMACD = on => {
-    [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: on}));
+  const ponMACD = () => {
+    const on = modoM !== "0";
+    [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "1"}));
+    [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "m"}));
+    franjas();
+    $("gMacd").textContent = {"2": "MACD ×2", "1": "MACD", "m": "MEDIO", "0": "MACD"}[modoM];
     serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: on ? fM + 0.05 : 0.05}});
     $("gMacd").classList.toggle("on", on);
     posSep();
@@ -1357,8 +1401,11 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     sp.onpointerup = sp.onpointercancel = () => { sp.classList.remove("on"); sp.onpointermove = sp.onpointerup = sp.onpointercancel = null; store("bolsa_macd_alto", +fM.toFixed(3)); };
   };
   if (!window.gSepRO){ window.gSepRO = new ResizeObserver(() => { try{ G && G.posSep && G.posSep(); }catch(e){} }); window.gSepRO.observe($("gCaja")); }
-  ponMACD(store("bolsa_macd") !== false);
-  $("gMacd").onclick = () => { const on = !$("gMacd").classList.contains("on"); store("bolsa_macd", on); ponMACD(on); };
+  ponMACD();
+  $("gMacd").onclick = () => {
+    modoM = {"2": "1", "1": "m", "m": "0", "0": "2"}[modoM]; store("bolsa_macd_modo", modoM); store("bolsa_macd", modoM !== "0"); ponMACD();
+    toast({"2": "Los dos MACD: normal y medio (M30-H8)", "1": "Solo el MACD normal", "m": "Solo el MACD medio (M30, H1, H2, H4, H8)", "0": "MACD ocultos"}[modoM], 2200);
+  };
   // Botón AUTO (como en TradingView): ajusta el alto de las velas a lo que se ve. Se guarda la elección
   const pintaAuto = () => $("gAuto").classList.toggle("on", !!chart.priceScale("right").options().autoScale);
   chart.priceScale("right").applyOptions({autoScale: store("bolsa_auto") !== false});
@@ -2891,7 +2938,7 @@ const AYUDA = {
   "#gHisB": "Historial: tus posiciones cerradas, con lo ganado o perdido. Pulsa una y se abre su gráfico.",
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
-  "#gMacd": "Pone o quita el indicador MACD (12, 26, 9) debajo de las velas.",
+  "#gMacd": "Cada toque cambia: los dos MACD (normal y medio de M30-H1-H2-H4-H8) → solo el normal → solo el medio → ninguno.",
   "#gVerPos": "Quita o vuelve a poner en el gráfico tus posiciones abiertas (recuadros con CERRAR, líneas y marcas de entrada). Siguen abiertas; solo se ocultan.",
   "#gFict": "Muestra u oculta, en cada punto donde deja de ser ALCISTA o BAJISTA, lo que se habría ganado o perdido (ficticio). El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
@@ -3895,7 +3942,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.10-1";
+const APP_VERSION = "2026.12.12-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
