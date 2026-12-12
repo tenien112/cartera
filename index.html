@@ -152,6 +152,7 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gTfs{display:flex;gap:4px;margin:8px 0}
 #gTfs button{flex:1;min-width:0;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 13px "JetBrains Mono",monospace;cursor:pointer}
 #gTfs button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
+#gMedEtq{position:absolute;left:6px;z-index:4;display:none;pointer-events:none;font-size:10px;line-height:1.2;opacity:.6;white-space:nowrap;background:transparent}
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 /* Separador entre velas y MACD: se arrastra arriba o abajo (03/12/2026) */
 #gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
@@ -528,7 +529,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1351,8 +1352,10 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   }
   const sMM = {...sM, priceScaleId: "macdm"};
   const histM = chart.addHistogramSeries(sMM);
-  const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: "MACD medio " + nomMed});
-  const lSenM = chart.addLineSeries({...sMM, color: "#FFD23F", lineWidth: 1, title: "Señal"});
+  const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: ""});
+  const lSenM = chart.addLineSeries({...sMM, color: "#FFD23F", lineWidth: 1, title: ""});
+  // 12/12/2026: la etiqueta del MACD medio ya no va en un recuadro opaco que tapaba las líneas: texto pequeño y transparente, arriba a la izquierda de su franja
+  $("gMedEtq").innerHTML = `<span style="color:#B57BFF">MACD medio ${nomMed}</span> · <span style="color:#FFD23F">señal</span>`;
   // Alto del MACD (parte de abajo): se cambia arrastrando la línea separadora y se guarda. 0.25 = como antes
   let fM = +store("bolsa_macd_alto"); if (!(fM >= 0.1 && fM <= 0.7)) fM = 0.25;
   chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}, borderColor: "#2A4234"});
@@ -1395,8 +1398,11 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const posSep = () => {
     const sp = $("gSep"), caja = $("gCaja");
     ajustaZona();
-    if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; return; }
+    const me = $("gMedEtq");
+    if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
+    me.style.top = Math.round(H * (modoM === "2" ? 1 - fM / 2 + 0.01 : 1 - fM)) + "px";
+    me.style.display = (modoM === "2" || modoM === "m") ? "block" : "none";
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
     sp.style.width = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
     sp.style.display = "block";
@@ -3968,7 +3974,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.12-2";
+const APP_VERSION = "2026.12.12-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
