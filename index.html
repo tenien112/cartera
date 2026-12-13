@@ -1465,6 +1465,30 @@ function agrupaVelas(h1, mins){
   }
   return out;
 }
+// 13/12/2026: al cambiar de temporalidad, el gráfico se queda centrado en la misma hora (la vela que tocó con el dedo
+// o, si no tocó ninguna, el centro de la pantalla), con el mismo número de velas a lo ancho, y el dedo en el mismo sitio
+let centroTF = null;
+function guardaCentro(sim){
+  centroTF = null;
+  try{
+    if (!G || !G.chart) return;
+    const ts = G.chart.timeScale(), r = ts.getVisibleLogicalRange(), d = G.serie.data();
+    if (!r || !d.length) return;
+    let t = G.dedo ? G.dedo.t : null;
+    if (t == null){ const k = Math.max(0, Math.min(d.length - 1, Math.round((r.from + r.to) / 2))); t = G.orig.get(d[k].time) + G.dur / 2; }
+    centroTF = {sim, t, ancho: Math.max(20, r.to - r.from), precio: G.dedo ? G.dedo.precio : null};
+  }catch(e){ centroTF = null; }
+}
+function ponCentro(sim, chart, serie, velas, orig){
+  const c = centroTF; centroTF = null;
+  if (!c || c.sim !== sim || !velas.length) return;
+  let k = 0; for (let j = 0; j < velas.length; j++){ if (orig.get(velas[j].time) <= c.t) k = j; else break; }
+  const h = c.ancho / 2;
+  chart.timeScale().setVisibleLogicalRange({from: k - h, to: k + h});
+  if (c.precio != null && chart.setCrosshairPosition){ try{ chart.setCrosshairPosition(c.precio, velas[k].time, serie); }catch(e){} }
+  if (G && G.chart === chart) G.dedo = {t: orig.get(velas[k].time), precio: c.precio};
+  try{ pintaRadar(velas[k].time); }catch(e){}
+}
 let grafSeq = 0;   // cada apertura del gráfico tiene su número: si llega tarde una carga vieja, se descarta
 function limpiaCaja(){ document.querySelectorAll("#gCaja .tv-lightweight-charts").forEach(e => e.remove()); }
 async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
@@ -1480,7 +1504,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     + (selRadar ? `<select id="gRadSel" title="Radar con el que se calcula la línea amarilla">${selRadar.bot ? `<option value="-1"${selRadar.i < 0 ? " selected" : ""}>${esc(selRadar.bot.n)} (${selRadar.bot.tfs.join("-")})</option>` : ""}${B_RADARES.map((r, i) => `<option value="${i}"${i === selRadar.i ? " selected" : ""}>Radar ${esc(r.n)}</option>`).join("")}</select>` : "");
   if (selRadar) $("gRadSel").onchange = e => { if (+e.target.value >= 0) store("bolsa_radar_buscar", +e.target.value); selRadar.cambia(+e.target.value, tf); };
   $("gTfs").innerHTML = Object.keys(TF_NOM).map(k => `<button data-tf="${k}" class="${k === tf ? "on" : ""}">${TF_NOM[k]}</button>`).join("");
-  $("gTfs").querySelectorAll("button").forEach(b => b.onclick = () => abreGraf(sim, b.dataset.tf, cambio, titulo, tfs, selRadar));
+  $("gTfs").querySelectorAll("button").forEach(b => b.onclick = () => { guardaCentro(sim); abreGraf(sim, b.dataset.tf, cambio, titulo, tfs, selRadar); });
   $("gNota").textContent = "Cargando velas…";
   let L, datos;
   try { [L, datos] = await Promise.all([cargaLW(), leeVelas(sim)]); }
@@ -1713,6 +1737,11 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   pintaPL();
   // Al tocar o arrastrar el dedo sobre una vela: cómo estaba el radar en ese momento
   chart.subscribeCrosshairMove(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
+  // 13/12/2026: se recuerda la vela y el precio donde puso el dedo, para no perder el sitio al cambiar de temporalidad
+  const apuntaDedo = p => { if (!G || G.chart !== chart || !p || p.time == null || !orig.has(p.time)) return;
+    let pr = null; try{ if (p.point) pr = serie.coordinateToPrice(p.point.y); }catch(e){}
+    G.dedo = {t: orig.get(p.time), precio: pr}; };
+  chart.subscribeCrosshairMove(apuntaDedo); chart.subscribeClick(apuntaDedo);
   chart.subscribeClick(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
   // Líneas dibujadas a mano (13/12/2026)
   G.velas = velas;
@@ -1751,6 +1780,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   } else if (posCerradaVer && posCerradaVer.sim === sim) nota += " La entrada es anterior a estas velas: pulsa una temporalidad mayor.";
   if (rangoPrevio && rangoPrevio.sim === sim && rangoPrevio.tf === tf) chart.timeScale().setVisibleLogicalRange({from: n + rangoPrevio.from, to: n + rangoPrevio.to});   // tras actualizar, el gráfico se queda donde lo tenías
   rangoPrevio = null;
+  ponCentro(sim, chart, serie, velas, orig);
   $("gNota").textContent = notaPos + nota;
   chart.timeScale().subscribeVisibleLogicalRangeChange(colocaLinea);
   chart.timeScale().subscribeVisibleLogicalRangeChange(ajustaZona);
@@ -4205,7 +4235,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-8";
+const APP_VERSION = "2026.12.13-9";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
