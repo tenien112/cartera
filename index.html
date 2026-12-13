@@ -1234,7 +1234,7 @@ function marcasTendencia(velas){
     const tv = enVela(o.tEnt); if (tv == null) return null;
     const L = o.dir === "L";
     pon({time: tv, position: L ? "belowBar" : "aboveBar", color: L ? "#2FBF71" : "#E5484D", shape: L ? "arrowUp" : "arrowDown", size: 0.9, id: "ent" + o.tEnt},
-      (L ? "LARGO " : "CORTO ") + fmtP(o.pEnt));
+      (L ? "LARGO " : "CORTO ") + fmtP(o.pEnt) + " · " + o.tfEnt);   // 13/12/2026: temporalidad que manda en esta operación
     return tv;
   };
   sim.ops.forEach(o => {
@@ -1243,7 +1243,7 @@ function marcasTendencia(velas){
     if (te != null) G.ultBot = {s: o.dir === "L" ? 1 : -1, t0: te};
     const g = gan(o.dir, o.pEnt, o.pSal, ts, true);
     pon({time: ts, position: o.dir === "L" ? "aboveBar" : "belowBar", color: g.startsWith("+") ? "#2FBF71" : "#E5484D", shape: "circle", size: 0.6, id: "fict" + o.tSal},
-      "SALE " + g + " (fict.)");
+      "SALE " + g + " (fict.) · MACD " + o.tfSal + (o.dir === "L" ? " < 0" : " > 0"));
   });
   // Operación todavía abierta: cómo va ahora mismo
   if (sim.abierta){
@@ -1552,6 +1552,8 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const hist = chart.addHistogramSeries(sM);
   const lMacd = chart.addLineSeries({...sM, color: "#4DA3FF", lineWidth: 2, title: "MACD"});
   const lSen = chart.addLineSeries({...sM, color: "#FF9F1C", lineWidth: 2, title: "Señal"});
+  // 13/12/2026: línea del cero del MACD (el robot sale cuando la línea azul de SU temporalidad cruza el cero)
+  lMacd.createPriceLine({price: 0, color: "#8A9A8F", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: ""});
   // MACD MEDIO (12/12/2026): media del MACD (12, 26, 9) de las temporalidades del radar o robot con que se abrió el gráfico
   // (p. ej. M30-H1-H2 o M30-H1-H2-H4-H8). Para cada vela se usa la última vela YA CERRADA de cada temporalidad (no repinta)
   const tfsMed = ((tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar && datos.radar[String(TF_MIN[k])])).filter(k => TF_MIN[k]);
@@ -4203,7 +4205,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-7";
+const APP_VERSION = "2026.12.13-8";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
