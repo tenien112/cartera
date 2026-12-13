@@ -149,6 +149,14 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gOrig{font:700 12px Archivo,sans-serif;margin:2px 0 4px;padding:3px 8px;border-radius:8px;align-self:flex-start;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
 #gOrig.ig{background:#3A2A12;color:var(--oro);border-color:var(--oro)}
 #graf h3 small{display:block;color:var(--oro);font-size:14px}
+/* 13/12/2026: 🔍 junto al nombre del gráfico para cargar otro instrumento */
+#gNom{cursor:pointer}
+#gBusB{background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:.75em;padding:2px 7px;margin-left:6px;cursor:pointer;vertical-align:middle;line-height:1.3}
+#gBus{display:none;position:absolute;left:10px;top:max(60px,calc(env(safe-area-inset-top) + 48px));width:min(460px,calc(100% - 20px));max-height:72%;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:12px;flex-direction:column;gap:8px}
+#gBus.on{display:flex}
+#gBus .fila{display:flex;gap:8px;align-items:center}#gBus .fila .btn{flex:0 0 auto;width:auto;margin:0;padding:10px 14px}#gBus input{flex:1 1 auto;min-width:0;width:auto;margin:0;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}
+#gBus .res{overflow:auto;display:grid;gap:6px}#gBus .etq{margin:6px 0 0}
+#gBus .bIt{padding:9px 10px}#gBus .bIt .n{font-size:14px}
 #gTfs{display:flex;gap:3px;margin:8px 0}
 #gTfs button{flex:1;min-width:0;padding:9px 0;letter-spacing:-.5px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 13px "JetBrains Mono",monospace;cursor:pointer}
 #gTfs button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
@@ -538,6 +546,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   </div>
 </div>
 <div id="graf">
+  <div id="gBus"><div class="fila"><input id="gBusQ" type="search" placeholder="Busca: oro, EUR/USD, bitcoin, Apple, IBEX…" autocomplete="off" enterkeyhint="search"><button class="btn sec" id="gBusX">✕</button></div><div class="res" id="gBusR"></div></div>
   <div class="cab"><h3 id="gTit"></h3><button class="ico" id="gPosB" aria-label="Posiciones abiertas">📌</button><button class="ico" id="gHisB" aria-label="Posiciones cerradas">📜</button><button class="ico" id="gTema" title="Modo día / noche" aria-label="Modo día o noche">☀️</button><button class="ico" id="gSolo" aria-label="Solo el gráfico" title="Ocultar o enseñar la parte de abajo">⬇</button><button class="ico" id="gCerrar" aria-label="Cerrar">✕</button></div>
   <div id="gOrig"></div>
   <div id="gPosL"></div>
@@ -1506,7 +1515,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (!store("bolsa_llave")) { toast("Para ver el gráfico pon tu llave de GitHub en ⚙️", 4000); return; }
   fijaModoGraf($("graf").classList.contains("on"));
   $("graf").classList.add("on");
-  $("gTit").innerHTML = `${esc(titulo.replace(/ · [MHDW]\d*$/, "") + " · " + nombreTF(TF_NOM[tf] ? tf : "240"))}${fuenteGraf === "ctrader" ? ' <span style="font-size:.6em;background:#2F6FED;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle">cTrader</span>' : ""}<small id="gCamb">${cambio ? "📍 " + esc(cambio) : posiciones().some(p => p.sim === sim) ? "📌 Con tu posición dibujada" : "Sin hora de cambio en esta línea"}</small>`
+  $("gTit").innerHTML = `<span id="gNom" title="Pulsa para buscar otro instrumento">${esc(titulo.replace(/ · [MHDW]\d*$/, "") + " · " + nombreTF(TF_NOM[tf] ? tf : "240"))}</span><button id="gBusB" title="Buscar otro instrumento y cargarlo en este gráfico" aria-label="Buscar otro instrumento">🔍</button>${fuenteGraf === "ctrader" ? ' <span style="font-size:.6em;background:#2F6FED;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle">cTrader</span>' : ""}<small id="gCamb">${cambio ? "📍 " + esc(cambio) : posiciones().some(p => p.sim === sim) ? "📌 Con tu posición dibujada" : "Sin hora de cambio en esta línea"}</small>`
     + (selRadar ? `<select id="gRadSel" title="Radar con el que se calcula la línea amarilla">${selRadar.bot ? `<option value="-1"${selRadar.i < 0 ? " selected" : ""}>${esc(selRadar.bot.n)} (${selRadar.bot.tfs.join("-")})</option>` : ""}${B_RADARES.map((r, i) => `<option value="${i}"${i === selRadar.i ? " selected" : ""}>Radar ${esc(r.n)}</option>`).join("")}</select>` : "");
   if (selRadar) $("gRadSel").onchange = e => { if (+e.target.value >= 0) store("bolsa_radar_buscar", +e.target.value); selRadar.cambia(+e.target.value, tf); };
   $("gTfs").innerHTML = Object.keys(TF_NOM).map(k => `<button data-tf="${k}" class="${k === tf ? "on" : ""}">${TF_NOM[k]}</button>`).join("");
@@ -1796,6 +1805,59 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   setTimeout(colocaLinea, 50);
 }
 $("gCerrar").onclick = () => { $("gPosL").classList.remove("on"); cierraGraf(); cierraCapa(); };
+// ---------- 13/12/2026: 🔍 en el gráfico: buscar otro instrumento (divisas, materias primas, criptos, acciones…) ----------
+// Al momento: los mercados de la app (velas de cTrader), tus favoritos y buscados, y el catálogo de BUSCAR VALOR.
+// Los de la app y los ya descargados se cargan en este mismo gráfico; los demás se descargan por BUSCAR VALOR (~40 s).
+let gBusOp = [];
+function gBusAbre(){ $("gBus").classList.add("on"); $("gBusQ").value = ""; gBusPinta(); setTimeout(() => $("gBusQ").focus(), 60); }
+function gBusCierra(){ $("gBus").classList.remove("on"); }
+function gBusLista(q){
+  const u = bNorm(q), uj = u.replace(/ /g, ""), out = [], vistos = new Set();
+  const add = x => { if (vistos.has(x.k)) return; vistos.add(x.k); out.push(x); };
+  const coincide = (...t) => !u || t.some(s => { const n = bNorm(s || ""); return n.replace(/ /g, "").includes(uj) || (" " + n).includes(" " + u); });
+  MERCADOS.forEach(([sim, nom, tv]) => { if (coincide(sim, nom)) add({k: sim, g: "app", sim, tv, nombre: nom,
+    tipo: nom.includes("/") ? "Divisa" : /BITCOIN|ETHEREUM/.test(nom) ? "Cripto" : "Materia prima"}); });
+  [...favoritos(), ...buscados()].forEach(b => { if (b && b.sim && coincide(b.nombre, b.ticker, b.sim)) add({k: b.ticker || b.sim, g: "tuyo", b, nombre: b.nombre || b.ticker, tipo: b.tipo || ""}); });
+  if (u.length >= 2) bLocal(q).slice(0, 40).forEach(a => add({k: a.ticker, g: "cat", a, nombre: a.nombre || a.ticker, tipo: [a.tipo, a.bolsa].filter(Boolean).join(" · ")}));
+  return out;
+}
+function gBusPinta(){
+  const q = $("gBusQ").value.trim();
+  gBusOp = gBusLista(q);
+  const TIT = {app: "📊 Mercados de la app · se cargan al momento", tuyo: "⭐ Tus favoritos y buscados · al momento", cat: "🔎 Acciones, índices y más · se descargan (unos 40 s)"};
+  let h = "";
+  for (const g of ["app", "tuyo", "cat"]){
+    const l = gBusOp.map((x, i) => [x, i]).filter(([x]) => x.g === g);
+    if (!l.length) continue;
+    h += `<p class="etq">${TIT[g]}</p>` + l.map(([x, i]) => `<div class="bIt${g === "tuyo" ? " fav" : ""}" data-i="${i}"><div class="n">${esc(x.nombre)}<small>${esc(x.tipo || "")}</small></div><span style="font-size:20px">›</span></div>`).join("");
+  }
+  if (q.length >= 2) h += `<button class="btn sec" id="gBusMas">🔎 Buscar «${esc(q)}» en Yahoo, cTrader e IG</button>`;
+  else if (!q) h = `<p class="sub" style="margin:4px 0">Escribe el nombre o el símbolo. Abajo, los mercados de la app y tus favoritos.</p>` + h;
+  if (!gBusOp.length && q.length >= 2) h = `<p class="sub" style="margin:4px 0">Nada al momento con «${esc(q)}».</p>` + h;
+  $("gBusR").innerHTML = h;
+  $("gBusR").querySelectorAll(".bIt").forEach(el => el.onclick = () => gBusElige(gBusOp[+el.dataset.i]));
+  const mas = $("gBusMas"); if (mas) mas.onclick = () => gBusFuera(() => buscar(q), q);
+}
+// Lo que hay que descargar se hace en la pantalla BUSCAR VALOR (allí se ve cómo va); al terminar abre el gráfico solo
+function gBusFuera(f, q){
+  gBusCierra(); $("gCerrar").onclick();
+  ir("pBuscar"); pintaBuscados(); $("bQ").value = q || "";
+  setTimeout(f, 400);   // que termine de cerrarse el gráfico (vuelta atrás del historial) antes de empezar
+}
+function gBusElige(x){
+  if (!x) return;
+  const tf = G && G.tf && TF_NOM[G.tf] ? G.tf : "60";
+  if (x.g === "app"){ gBusCierra(); abreGrafPos(x.sim, x.tv, grafModo === "ig" ? "ig" : "ct", null, tf); return; }
+  if (x.g === "tuyo"){ gBusCierra(); abreBuscado(x.b, false, null, tf); return; }
+  gBusFuera(() => elige(x.a), $("gBusQ").value.trim());
+}
+$("gTit").addEventListener("click", e => { if (e.target.id === "gBusB" || e.target.id === "gNom") gBusAbre(); });
+$("gBusX").onclick = gBusCierra;
+$("gBusQ").addEventListener("input", gBusPinta);
+$("gBusQ").addEventListener("keydown", e => {
+  if (e.key === "Escape") gBusCierra();
+  if (e.key === "Enter"){ const q = $("gBusQ").value.trim(); if (gBusOp.length === 1) gBusElige(gBusOp[0]); else if (q.length >= 2) gBusFuera(() => buscar(q), q); }
+});
 // Historial de posiciones cerradas (botón 📜 del gráfico y de MIS POSICIONES)
 function htmlHistorial(){
   const h = store("bolsa_cerradas") || [];
