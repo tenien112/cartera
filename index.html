@@ -1195,15 +1195,17 @@ function simulaRobot(datos){
 function marcasTendencia(velas){
   if (!G) return;
   const sim = simulaRobot(G.datos);
-  G.tramos = []; G.txtFict = {};
+  G.tramos = []; G.txtFict = {}; G.tramoAbierto = null;
   if (!sim){ lineaUltTramo(null); return; }
   // Ganancia ficticia con el lote del gráfico
   const lv = +String(($("gLote") || {}).value || "").replace(",", "."), lote = lv > 0 ? lv : loteDef();
+  // cuenta: true = operación cerrada (va a G.tramos); "abierta" = la que sigue abierta (G.tramoAbierto)
+  const apunta = (cuenta, x) => { if (cuenta === "abierta") G.tramoAbierto = x; else if (cuenta) G.tramos.push(x); };
   const gan = (dir, ent, sal, t, cuenta) => {
     const d = dinero({sim: simGraf, dir, precio: ent, lote}, sal);
-    if (d){ if (cuenta) G.tramos.push({t, v: d.v, m: d.m}); return fDin(d); }
+    if (d){ apunta(cuenta, {t, v: d.v, m: d.m}); return fDin(d); }
     const r = resultado({dir, precio: ent}, sal);
-    if (cuenta) G.tramos.push({t, v: r.pct, m: "%"});
+    apunta(cuenta, {t, v: r.pct, m: "%"});
     return (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %";
   };
   const verFict = !grafIG && store("bolsa_fict") !== false;   // en los gráficos de IG, nada ficticio
@@ -1232,7 +1234,7 @@ function marcasTendencia(velas){
   if (sim.abierta){
     const te = entrada(sim.abierta), ts = velas[velas.length - 1].time;
     if (te != null){
-      const g = gan(sim.abierta.dir, sim.abierta.pEnt, sim.ultimo, ts, false);
+      const g = gan(sim.abierta.dir, sim.abierta.pEnt, sim.ultimo, ts, "abierta");
       pon({time: ts, position: sim.abierta.dir === "L" ? "aboveBar" : "belowBar", color: "#F6C453", shape: "square", size: 0.6, id: "abierta"}, "ABIERTA " + g + " (fict.)");
       ult = {s: sim.abierta.dir === "L" ? 1 : -1, t0: te, p: sim.abierta.pEnt, t1: null};
     }
@@ -1269,10 +1271,18 @@ $("gFict").onclick = () => {
 // Total ficticio de los tramos ALCISTA/BAJISTA que terminan dentro de lo que se ve en pantalla
 function pintaTotal(){
   const caja = $("gTot");
-  if (grafIG || !G || !G.tramos || !G.tramos.length){ caja.style.display = "none"; return; }
+  if (grafIG || !G || !G.tramos || (!G.tramos.length && !G.tramoAbierto)){ caja.style.display = "none"; return; }
   const r = G.chart.timeScale().getVisibleRange();
   if (!r){ caja.style.display = "none"; return; }
   const l = G.tramos.filter(x => x.t >= r.from && x.t <= r.to);
+  // la operación abierta cuenta si se ve la última vela (13/12/2026)
+  const ab = G.tramoAbierto && G.tramoAbierto.t >= r.from && G.tramoAbierto.t <= r.to ? G.tramoAbierto : null;
+  if (ab){
+    const m0 = l.length ? l[0].m : ab.m, tot = l.reduce((a, x) => a + x.v, 0) + ab.v, bien = l.filter(x => x.v >= 0).length;
+    const fm = v => (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + m0;
+    caja.innerHTML = `🤖 ${ROBOT_NOM} · En pantalla: <span class="${tot >= 0 ? "p" : "n"}">${fm(tot)}</span> <small>(fict.) · ${l.length} cerradas${l.length ? ` (${bien}✔ ${l.length - bien}✘)` : ""} + 1 abierta (${fm(ab.v)})</small>`;
+    caja.style.display = "block"; return;
+  }
   if (!l.length){ caja.innerHTML = `🤖 ${ROBOT_NOM} · En pantalla: <small>ninguna operación cerrada</small>`; caja.style.display = "block"; return; }
   const tot = l.reduce((a, x) => a + x.v, 0), m = l[0].m, bien = l.filter(x => x.v >= 0).length;
   const num = (tot >= 0 ? "+" : "−") + Math.abs(tot).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + m;
