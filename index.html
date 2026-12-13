@@ -578,7 +578,7 @@ const VIG = {
   robot: [
     {n:"BOT COMPRAVENTA", d:"Oro, plata, platino, paladio, petróleo, bitcoin, ethereum y 15 pares de divisas", wf:"vigilante-oro.yml", p:"VIGILANTE BOT COMPRAVENTA", partes:2},
     {n:"BOT COMMODITIES", d:"H1-H2-H4-H8 · oro, plata, platino, paladio, petróleo, bitcoin, ethereum", wf:"commodities.yml", p:"VIGILANTE BOT COMMODITIES", partes:1},
-    {n:"BOT MAYORÍA + MACD", d:"M30-H1-H2-H4-H8 · entra con 3 de 5 a favor y el MACD de la última que cambió; sale cuando ese MACD se da la vuelta · mismos mercados que el BOT COMPRAVENTA", wf:"bot-macd.yml", p:"VIGILANTE BOT MAYORÍA + MACD", partes:2},
+    {n:"BOT MAYORÍA + MACD", d:"M30-H1-H2-H4-H8 · entra con las 5 a favor y el MACD de la última que cambió; sale cuando el MACD de esa misma temporalidad se da la vuelta · mismos mercados que el BOT COMPRAVENTA", wf:"bot-macd.yml", p:"VIGILANTE BOT MAYORÍA + MACD", partes:2},
   ],
   radar: [
     {n:"RADAR CAMBIO TENDENCIAS", d:"Tendencias de los pares de divisas", wf:"vigilante.yml", p:"VIGILANTE RADAR CAMBIO TENDENCIAS", partes:1},
@@ -1157,9 +1157,10 @@ function pintaRadar(tVela, xDedo){
 }
 // ---------- BOT MAYORÍA + MACD (13/12/2026): operaciones ficticias que habría hecho el robot ----------
 // Mira M30-H1-H2-H4-H8. «Última temporalidad cambiada» = la que cambió de signo más recientemente (si empatan, la más corta).
-// Su MACD = línea MACD (12, 26, 9) de esa temporalidad en su última vela YA CERRADA (no repinta).
-//  · LARGO: entra si TODAS están ALCISTAS y ese MACD es positivo; sale cuando ese MACD es negativo.
-//  · CORTO: entra si TODAS están BAJISTAS y ese MACD es negativo; sale cuando ese MACD es positivo.
+// Su MACD = histograma MACD (12, 26, 9) = MACD − señal, las barras verdes/rojas, en su última vela YA CERRADA (no repinta).
+// 13/12/2026: la temporalidad se FIJA al entrar (la que cambió la última en ese momento) y la salida mira SOLO esa.
+//  · LARGO: entra si TODAS están ALCISTAS y ese MACD es positivo; sale cuando el MACD de ESA temporalidad se pone negativo.
+//  · CORTO: entra si TODAS están BAJISTAS y ese MACD es negativo; sale cuando el MACD de ESA temporalidad se pone positivo.
 // Se evalúa al cierre de cada vela de M30, al precio de cierre de esa vela, sea cual sea la temporalidad del gráfico.
 const ROBOT_VER = true;   // poner true para volver a dibujar las operaciones del robot
 const ROBOT_NOM = "BOT MAYORÍA + MACD", ROBOT_TFS = ["M30", "H1", "H2", "H4", "H8"];
@@ -1171,7 +1172,7 @@ function simulaRobot(datos){
   const porTF = ks.map(k => {
     const cr = []; let a = -Infinity;
     for (const v of (tfd[k] || [])){ if (v[0] <= a) continue; a = v[0]; cr.push(v); }
-    return {dur: +k * 60, t: cr.map(v => v[0]), c: cr.map(v => v[4]), m: calculaMACD(cr.map(v => v[4])).macd, i: -1};
+    return {dur: +k * 60, t: cr.map(v => v[0]), c: cr.map(v => v[4]), m: calculaMACD(cr.map(v => v[4])).h, i: -1};
   });
   if (porTF.some(p => !p.t.length)) return null;
   const base = porTF[0], tope = datos.actualizado || Infinity, mitad = ROBOT_TFS.length / 2;
@@ -1182,14 +1183,20 @@ function simulaRobot(datos){
     const es = listas.map(l => estadoEn(l, t));
     if (es.some(r => !r)) continue;
     let u = 0; es.forEach((r, k) => { if (r.d > es[u].d) u = k; });
-    const p = porTF[u], m = p.i >= 0 ? p.m[p.i] : null;
+    const mDe = k => { const p = porTF[k]; return p.i >= 0 ? p.m[p.i] : null; };
+    const precio = base.c[j];
+    // Salida: solo mira el MACD de la temporalidad fijada al entrar
+    if (pos){
+      const ms = mDe(pos.k);
+      if (ms != null && ((pos.dir === "L" && ms < 0) || (pos.dir === "C" && ms > 0))){ ops.push({...pos, tSal: t, pSal: precio, tfSal: ROBOT_TFS[pos.k]}); pos = null; }
+    }
+    const m = mDe(u);
     if (m == null) continue;
-    const nL = es.filter(r => r.e > 0).length, nC = es.filter(r => r.e < 0).length, precio = base.c[j];
-    if (pos && ((pos.dir === "L" && m < 0) || (pos.dir === "C" && m > 0))){ ops.push({...pos, tSal: t, pSal: precio, tfSal: ROBOT_TFS[u]}); pos = null; }
+    const nL = es.filter(r => r.e > 0).length, nC = es.filter(r => r.e < 0).length;
     if (!pos){
       // 13/12/2026: entra solo con TODAS las temporalidades del mismo color (antes bastaba más de la mitad)
-      if (nL === ROBOT_TFS.length && m > 0) pos = {dir: "L", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nL};
-      else if (nC === ROBOT_TFS.length && m < 0) pos = {dir: "C", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nC};
+      if (nL === ROBOT_TFS.length && m > 0) pos = {dir: "L", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], k: u, n: nL};
+      else if (nC === ROBOT_TFS.length && m < 0) pos = {dir: "C", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], k: u, n: nC};
     }
   }
   return {ops, abierta: pos, ultimo: base.c[base.c.length - 1]};
@@ -4195,7 +4202,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-5";
+const APP_VERSION = "2026.12.13-6";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
