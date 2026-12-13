@@ -149,8 +149,8 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gOrig{font:700 12px Archivo,sans-serif;margin:2px 0 4px;padding:3px 8px;border-radius:8px;align-self:flex-start;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
 #gOrig.ig{background:#3A2A12;color:var(--oro);border-color:var(--oro)}
 #graf h3 small{display:block;color:var(--oro);font-size:14px}
-#gTfs{display:flex;gap:4px;margin:8px 0}
-#gTfs button{flex:1;min-width:0;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 13px "JetBrains Mono",monospace;cursor:pointer}
+#gTfs{display:flex;gap:3px;margin:8px 0}
+#gTfs button{flex:1;min-width:0;padding:9px 0;letter-spacing:-.5px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 13px "JetBrains Mono",monospace;cursor:pointer}
 #gTfs button.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
 #gMedEtq{position:absolute;left:62px;z-index:4;display:none;pointer-events:none;font-size:10px;line-height:1.2;opacity:.85;white-space:nowrap;background:transparent}
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -916,7 +916,7 @@ function horaCambio(l){
   const m = (l || "").replace(/̲/g, "").match(/\b(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})\b/);
   return m ? `${m[1].padStart(2,"0")}/${m[2].padStart(2,"0")} ${m[3].padStart(2,"0")}:${m[4]}` : "";
 }
-const TF_NOM = {"5":"M5","15":"M15","30":"M30","60":"H1","120":"H2","240":"H4","480":"H8"};
+const TF_NOM = {"5":"M5","15":"M15","30":"M30","60":"H1","120":"H2","240":"H4","480":"H8","1440":"D1","10080":"W1"};   // 13/12/2026: + diario y semanal en todos los gráficos
 const nombreTF = tf => TF_NOM[tf] || (tf === "D" ? "D1" : tf === "W" ? "W1" : "M" + tf);
 let LW = null;
 function cargaLW(){
@@ -1444,6 +1444,16 @@ function dibInicia(chart){
   });
 }
 
+function agrupaVelas(h1, mins){
+  const out = [], lunes = 4 * 86400;   // el 1/1/1970 fue jueves: las semanas empiezan en lunes
+  for (const v of h1){
+    const t0 = mins === 10080 ? v[0] - ((v[0] - lunes) % 604800 + 604800) % 604800 : v[0] - v[0] % 86400;
+    const u = out[out.length - 1];
+    if (u && u[0] === t0){ u[2] = Math.max(u[2], v[2]); u[3] = Math.min(u[3], v[3]); u[4] = v[4]; }
+    else if (!u || t0 > u[0]) out.push([t0, v[1], v[2], v[3], v[4]]);
+  }
+  return out;
+}
 let grafSeq = 0;   // cada apertura del gráfico tiene su número: si llega tarde una carga vieja, se descarta
 function limpiaCaja(){ document.querySelectorAll("#gCaja .tv-lightweight-charts").forEach(e => e.remove()); }
 async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
@@ -1482,7 +1492,9 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (G && G.chart) G.chart.remove();
   limpiaCaja();   // nunca dos gráficos montados a la vez
   if (!TF_NOM[tf]) tf = "240";
-  const crudas = (datos.tf || {})[tf] || [];
+  let crudas = (datos.tf || {})[tf] || [];
+  // D1/W1: si las velas guardadas aún no las traen, se sacan aquí agrupando las de H1 (día UTC; semana de lunes a lunes)
+  if (!crudas.length && (tf === "1440" || tf === "10080")) crudas = agrupaVelas((datos.tf || {})["60"] || [], +tf);
   const velas = [], orig = new Map(); let ant = -Infinity;
   for (const v of crudas){ const t = aMadrid(v[0]); if (t <= ant) continue; ant = t; orig.set(t, v[0]); velas.push({time:t, open:v[1], high:v[2], low:v[3], close:v[4]}); }
   if (!velas.length){ $("gNota").textContent = "No hay velas de " + nombreTF(tf) + " para este mercado."; return; }
@@ -4180,7 +4192,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-2";
+const APP_VERSION = "2026.12.13-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
