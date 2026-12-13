@@ -1196,7 +1196,9 @@ function marcasTendencia(velas){
   if (!G) return;
   const sim = simulaRobot(G.datos);
   G.tramos = []; G.txtFict = {}; G.tramoAbierto = null;
-  if (!sim){ lineaUltTramo(null); return; }
+  // Línea roja/verde: último momento en que TODAS las temporalidades del radar se pusieron del mismo signo (no depende del robot)
+  lineaUltTramo(tramoTodas(velas));
+  if (!sim) return;
   // Ganancia ficticia con el lote del gráfico
   const lv = +String(($("gLote") || {}).value || "").replace(",", "."), lote = lv > 0 ? lv : loteDef();
   // cuenta: true = operación cerrada (va a G.tramos); "abierta" = la que sigue abierta (G.tramoAbierto)
@@ -1221,14 +1223,12 @@ function marcasTendencia(velas){
       (L ? "LARGO " : "CORTO ") + fmtP(o.pEnt));
     return tv;
   };
-  let ult = null;
   sim.ops.forEach(o => {
     const te = entrada(o), ts = enVela(o.tSal);
     if (ts == null) return;
     const g = gan(o.dir, o.pEnt, o.pSal, ts, true);
     pon({time: ts, position: o.dir === "L" ? "aboveBar" : "belowBar", color: g.startsWith("+") ? "#2FBF71" : "#E5484D", shape: "circle", size: 0.6, id: "fict" + o.tSal},
       "SALE " + g + " (fict.)");
-    if (te != null) ult = {s: o.dir === "L" ? 1 : -1, t0: te, p: o.pEnt, t1: ts};
   });
   // Operación todavía abierta: cómo va ahora mismo
   if (sim.abierta){
@@ -1236,13 +1236,32 @@ function marcasTendencia(velas){
     if (te != null){
       const g = gan(sim.abierta.dir, sim.abierta.pEnt, sim.ultimo, ts, "abierta");
       pon({time: ts, position: sim.abierta.dir === "L" ? "aboveBar" : "belowBar", color: "#F6C453", shape: "square", size: 0.6, id: "abierta"}, "ABIERTA " + g + " (fict.)");
-      ult = {s: sim.abierta.dir === "L" ? 1 : -1, t0: te, p: sim.abierta.pEnt, t1: null};
     }
   }
-  lineaUltTramo(ult);
   if (!mk.length) return;
   const ya = G.serie.markers ? G.serie.markers() : [];
   G.serie.setMarkers([...ya, ...mk].sort((a, b) => a.time - b.time));
+}
+// Busca el último momento en que TODAS las temporalidades del radar del gráfico pasaron a ser + (ALCISTA) o - (BAJISTA)
+function tramoTodas(velas){
+  if (!G || !G.datos || !G.datos.radar || !G.tfs || !G.tfs.length || !velas.length) return null;
+  const listas = G.tfs.map(tf => G.datos.radar[String(TF_MIN[tf])]);
+  if (listas.some(l => !l || !l.length)) return null;
+  const tope = G.datos.actualizado || Infinity;
+  const horas = [...new Set(listas.flatMap(l => l.map(x => x[0])))].filter(t => t <= tope).sort((a, b) => a - b);
+  let prev = 0, res = null;
+  for (const t of horas){
+    const es = listas.map(l => estadoEn(l, t));
+    const s = es.every(r => r && r.e > 0) ? 1 : es.every(r => r && r.e < 0) ? -1 : 0;
+    if (s && s !== prev) res = {s, t};
+    prev = s;
+  }
+  if (!res) return null;
+  // vela del gráfico en la que cae ese momento
+  const oa = velas.map(v => G.orig.get(v.time));
+  let a = 0, b = oa.length - 1, r = -1;
+  while (a <= b){ const m = (a + b) >> 1; if (oa[m] <= res.t - 1){ r = m; a = m + 1; } else b = m - 1; }
+  return r < 0 ? null : {s: res.s, t0: velas[r].time};
 }
 // Línea vertical del último momento en que pasó a ALCISTA (verde) o BAJISTA (roja) con todas las temporalidades del radar
 function lineaUltTramo(ult){
@@ -4152,7 +4171,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.12-4";
+const APP_VERSION = "2026.12.13-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
