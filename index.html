@@ -999,7 +999,8 @@ function esperaVelasNuevas(sim, actualizado, seq, redibuja){
   esperaVelasT = setTimeout(prueba, 3000);
 }
 // 23/11/2026: los radares ya no se ejecutan solos, así que el gráfico pide él mismo velas nuevas a GitHub
-// (velas.yml) si las guardadas tienen más de 3 min, y con el gráfico abierto y a la vista repite cada 5 min.
+// (velas.yml) si las guardadas tienen más de 5 min, y con el gráfico abierto y a la vista repite cada 10 min.
+// 13/12/2026: antes 3 y 5 min; así se gastan menos minutos de GitHub (Lorenzo)
 let velasPedidas = 0, refrescoT = null, rangoPrevio = null;
 async function pideVelas(){
   if (Date.now() - velasPedidas < 150000) return true;   // ya pedidas hace nada: solo hay que esperarlas
@@ -1014,11 +1015,11 @@ function refrescaVelas(sim, actualizado, seq, redibuja){
   if (/^B_/.test(sim) && !favoritos().some(x => x.sim === sim)) return;   // valores buscados que no son favoritos: velas.yml no los descarga
   const vivo = () => seq === grafSeq && $("graf").classList.contains("on");
   const espera = ms => { refrescoT = setTimeout(() => { if (vivo()) refrescaVelas(sim, actualizado, seq, redibuja); }, ms); };
-  if (Date.now() / 1000 - (actualizado || 0) < 180) return espera(5 * 60000);
+  if (Date.now() / 1000 - (actualizado || 0) < 300) return espera(10 * 60000);
   if (document.visibilityState !== "visible") return espera(30000);
   pideVelas().then(ok => {
     if (!vivo()) return;
-    if (!ok) return espera(5 * 60000);
+    if (!ok) return espera(10 * 60000);
     const n = $("gNota"); if (n && !/Actualizando velas/.test(n.textContent)) n.textContent += " 🔄 Actualizando velas…";
     let intentos = 0;
     const prueba = async () => {
@@ -1034,10 +1035,10 @@ function refrescaVelas(sim, actualizado, seq, redibuja){
         }
       }catch(e){}
       if (++intentos < 16) refrescoT = setTimeout(prueba, 15000);
-      else espera(5 * 60000);
+      else espera(10 * 60000);
     };
     refrescoT = setTimeout(prueba, 45000);
-  }).catch(() => vivo() && espera(5 * 60000));
+  }).catch(() => vivo() && espera(10 * 60000));
 }
 // --- Historial largo de cTrader (rama «historial» de forex-alertas, se actualiza una vez al día) ---
 // Se carga en segundo plano al abrir un gráfico y se une por delante de las velas recientes.
