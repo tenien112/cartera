@@ -1158,10 +1158,10 @@ function pintaRadar(tVela, xDedo){
 // ---------- BOT MAYORÍA + MACD (13/12/2026): operaciones ficticias que habría hecho el robot ----------
 // Mira M30-H1-H2-H4-H8. «Última temporalidad cambiada» = la que cambió de signo más recientemente (si empatan, la más corta).
 // Su MACD = línea MACD (12, 26, 9) de esa temporalidad en su última vela YA CERRADA (no repinta).
-//  · LARGO: entra si más de la mitad están ALCISTAS y ese MACD es positivo; sale cuando ese MACD es negativo.
-//  · CORTO: entra si más de la mitad están BAJISTAS y ese MACD es negativo; sale cuando ese MACD es positivo.
+//  · LARGO: entra si TODAS están ALCISTAS y ese MACD es positivo; sale cuando ese MACD es negativo.
+//  · CORTO: entra si TODAS están BAJISTAS y ese MACD es negativo; sale cuando ese MACD es positivo.
 // Se evalúa al cierre de cada vela de M30, al precio de cierre de esa vela, sea cual sea la temporalidad del gráfico.
-const ROBOT_VER = false;   // poner true para volver a dibujar las operaciones del robot
+const ROBOT_VER = true;   // poner true para volver a dibujar las operaciones del robot
 const ROBOT_NOM = "BOT MAYORÍA + MACD", ROBOT_TFS = ["M30", "H1", "H2", "H4", "H8"];
 function simulaRobot(datos){
   const radar = datos.radar || {}, tfd = datos.tf || {};
@@ -1187,8 +1187,9 @@ function simulaRobot(datos){
     const nL = es.filter(r => r.e > 0).length, nC = es.filter(r => r.e < 0).length, precio = base.c[j];
     if (pos && ((pos.dir === "L" && m < 0) || (pos.dir === "C" && m > 0))){ ops.push({...pos, tSal: t, pSal: precio, tfSal: ROBOT_TFS[u]}); pos = null; }
     if (!pos){
-      if (nL > mitad && m > 0) pos = {dir: "L", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nL};
-      else if (nC > mitad && m < 0) pos = {dir: "C", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nC};
+      // 13/12/2026: entra solo con TODAS las temporalidades del mismo color (antes bastaba más de la mitad)
+      if (nL === ROBOT_TFS.length && m > 0) pos = {dir: "L", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nL};
+      else if (nC === ROBOT_TFS.length && m < 0) pos = {dir: "C", tEnt: t, pEnt: precio, tfEnt: ROBOT_TFS[u], n: nC};
     }
   }
   return {ops, abierta: pos, ultimo: base.c[base.c.length - 1]};
@@ -4194,7 +4195,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-4";
+const APP_VERSION = "2026.12.13-5";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
