@@ -408,6 +408,8 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div class="lista">
     <button class="opc com" id="bComunes">COMUNES RADAR Y BOT<small>RADAR CAMBIO TENDENCIAS + BOT COMPRAVENTA</small></button>
     <button class="opc com" id="bComunes2">COMUNES M5-H4<small>RADAR M5-M30-H1-H2-H4 + BOT COMPRAVENTA</small></button>
+    <button class="opc com" id="bComunes3">COMUNES H2-W1<small>RADAR H2-H4-H8-D1-W1 + BOT COMPRAVENTA</small></button>
+    <button class="opc com" id="bComunes4">COMUNES H1-W1<small>RADAR H1-H2-H4-H8-D1-W1 + BOT COMPRAVENTA</small></button>
     <button class="opc todo" id="bTodo">🌐 SUPERCOMÚN<small>Lo que coincide en TODOS los radares y TODOS los robots a la vez</small></button>
   </div>
 </section>
@@ -589,6 +591,8 @@ const VIG = {
     {n:"RADAR M5-M30-H1-H2-H4", d:"5 y 30 min, 1 h, 2 h y 4 h · el de COMUNES M5-H4", wf:"radar-m5h4.yml", p:"VIGILANTE RADAR M5-M30-H1-H2-H4", partes:1},
     {n:"RADAR M5-M30-H1-H2-H4-H8", d:"5 y 30 min, 1 h, 2 h, 4 h y 8 h · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-m5h8.yml", p:"VIGILANTE RADAR M5-M30-H1-H2-H4-H8", partes:1},
     {n:"RADAR M30-H1-H2-H4-H8", d:"30 min, 1 h, 2 h, 4 h y 8 h · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-m30h8.yml", p:"VIGILANTE RADAR M30-H1-H2-H4-H8", partes:1},
+    {n:"RADAR H2-H4-H8-D1-W1", d:"2 h, 4 h, 8 h, diario y semanal · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-h2w1.yml", p:"VIGILANTE RADAR H2-H4-H8-D1-W1", partes:1},
+    {n:"RADAR H1-H2-H4-H8-D1-W1", d:"1 h, 2 h, 4 h, 8 h, diario y semanal · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-h1w1.yml", p:"VIGILANTE RADAR H1-H2-H4-H8-D1-W1", partes:1},
     {n:"RADAR M30-H1-H2-H4", d:"30 min, 1 h, 2 h y 4 h · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-m30h4.yml", p:"VIGILANTE RADAR M30-H1-H2-H4", partes:1},
     {n:"RADAR M5-M30-H1-H2", d:"5 y 30 min, 1 h y 2 h · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-m5h2.yml", p:"VIGILANTE RADAR M5-M30-H1-H2", partes:1},
     {n:"RADAR M5-M15-M30-H1", d:"5, 15 y 30 min y 1 h · mismos mercados que el RADAR CAMBIO TENDENCIAS", wf:"radar-m5h1.yml", p:"VIGILANTE RADAR M5-M15-M30-H1", partes:1},
@@ -804,10 +808,11 @@ function tfsDeBot(d){
 // Temporalidades que trae la línea del radar (M15+ M30- H1+ …), en su orden
 function tfsDeLinea(t){
   const vistas = [];
-  for (const m of (t || "").replace(/\u0332/g, "").matchAll(/\b([MH]\d+)[+\-.]/g)) if (TF_MIN[m[1]] && !vistas.includes(m[1])) vistas.push(m[1]);
+  for (const m of (t || "").replace(/\u0332/g, "").matchAll(/\b([MHDW]\d+)[+\-.]/g)) if (TF_MIN[m[1]] && !vistas.includes(m[1])) vistas.push(m[1]);
   return vistas;
 }
-const TF_MIN = {M5:5, M15:15, M30:30, H1:60, H2:120, H4:240, H8:480};
+const TF_MIN = {M5:5, M15:15, M30:30, H1:60, H2:120, H4:240, H8:480, D1:1440, W1:10080};   // 13/12/2026: + D1 y W1 (radares largos)
+const TF_DEF = ["M5", "M15", "M30", "H1", "H2", "H4", "H8"];   // las de siempre cuando el gráfico no trae temporalidades
 // Pulsar un mercado: elegir entre TradingView, XTB en el navegador, la app de XTB o cTrader
 const XTB_ESP = {"XAUUSD":"GOLD","XAGUSD":"SILVER","USOIL":"OIL.WTI","BTCUSD":"BITCOIN","XPTUSD":"PLATINUM","XPDUSD":"PALLADIUM","ETHUSD":"ETHEREUM"};
 const simboloXTB = tv => { const b = tv.split(":").pop(); return XTB_ESP[b] || b; };
@@ -1518,7 +1523,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (!$("graf").classList.contains("on") || miSeq !== grafSeq) return;
   // Si la línea no traía hora de cambio, se saca del propio radar del mercado (07/12/2026)
   if (!cambio && datos.radar){
-    const tl = (tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar[String(TF_MIN[k])]);
+    const tl = (tfs && tfs.length) ? tfs : TF_DEF.filter(k => datos.radar[String(TF_MIN[k])]);
     try{ if (tl.length) cambio = cambioBuscado(datos, tl); }catch(e){}
     if (cambio) $("gCamb").textContent = "📍 " + cambio;
   }
@@ -1581,7 +1586,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   lMacd.createPriceLine({price: 0, color: "#8A9A8F", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: ""});
   // MACD MEDIO (12/12/2026): media del MACD (12, 26, 9) de las temporalidades del radar o robot con que se abrió el gráfico
   // (p. ej. M30-H1-H2 o M30-H1-H2-H4-H8). Para cada vela se usa la última vela YA CERRADA de cada temporalidad (no repinta)
-  const tfsMed = ((tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar && datos.radar[String(TF_MIN[k])])).filter(k => TF_MIN[k]);
+  const tfsMed = ((tfs && tfs.length) ? tfs : TF_DEF.filter(k => datos.radar && datos.radar[String(TF_MIN[k])])).filter(k => TF_MIN[k]);
   const TFM = (tfsMed.length ? tfsMed : ["M30", "H1", "H2", "H4", "H8"]).map(k => String(TF_MIN[k]));
   const nomMed = TFM.map(k => TF_NOM[k]).join("-");
   const porTF = TFM.map(k => {
@@ -1732,7 +1737,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   caja._zv = [["touchstart", zs], ["touchmove", zm], ["touchend", ze], ["touchcancel", ze]];
   caja._zv.forEach(([e, fn]) => caja.addEventListener(e, fn, {capture: true, passive: false}));
   G = {chart, serie, ultimo, iCambio: null, orig, dur: (+tf) * 60, tf, datos, cambio, titulo, tfsPedidas: tfs,
-       tfs: (tfs && tfs.length) ? tfs : Object.keys(TF_MIN).filter(k => datos.radar && datos.radar[String(TF_MIN[k])])};
+       tfs: (tfs && tfs.length) ? tfs : TF_DEF.filter(k => datos.radar && datos.radar[String(TF_MIN[k])])};
   marcasTendencia(velas);
   G.posSep = posSep; posSep(); requestAnimationFrame(posSep);   // separador velas / MACD
   pintaPL();
@@ -1888,7 +1893,7 @@ function abreGrafElegido(){
   simTV = e.tv;
   const fv = favDeTV(e.tv);
   if (fv) fuenteGraf = "yahoo";
-  const sim = fv ? fv.sim : simboloCT(e.tv), tf0 = TF_NOM[e.tf] ? e.tf : "240", tit = (fv ? fv.par : simboloXTB(e.tv)) + " · " + nombreTF(tf0);
+  const sim = fv ? fv.sim : simboloCT(e.tv), tfE = e.tf === "D" ? "1440" : e.tf === "W" ? "10080" : e.tf, tf0 = TF_NOM[tfE] ? tfE : "240", tit = (fv ? fv.par : simboloXTB(e.tv)) + " · " + nombreTF(tf0);
   // Desde un bot: selector con el propio bot (su hora de entrada y sus temporalidades) y todos los radares (03/12/2026)
   const sel = e.bot ? {i: -1, bot: {n: e.bot, tfs: e.tfs}, cambia: async (k, t) => {
     if (k < 0){ abreGraf(sim, t, e.cambio, tit, e.tfs, {...sel, i: -1}); return; }
@@ -2078,7 +2083,8 @@ function ultimoEstado(ms, v){
 }
 async function comunes(vr){
   V_RADAR = vr || VIG.radar[0];
-  $("comTit").textContent = V_RADAR === VIG.radar[0] ? "🤝 COMUNES RADAR Y BOT" : "🤝 COMUNES M5-H4 Y BOT";
+  $("comTit").textContent = V_RADAR === VIG.radar[0] ? "🤝 COMUNES RADAR Y BOT" : V_RADAR === RADAR_M5H4 ? "🤝 COMUNES M5-H4 Y BOT"
+    : "🤝 COMUNES " + V_RADAR.n.replace(/^RADAR /, "").replace(/^(\w+)-.*-(\w+)$/, "$1-$2") + " Y BOT";
   $("comSub").textContent = `Bajistas en el ${V_RADAR.n} que el BOT COMPRAVENTA tiene en CORTO, y alcistas que tiene en LARGO.`;
   parar(); actual = "comunes";
   $("comRes").innerHTML = ""; $("comRepetir").hidden = true;
@@ -2129,6 +2135,9 @@ function estado2(txt, tipo){
 }
 $("bComunes").onclick = () => comunes(VIG.radar[0]);
 $("bComunes2").onclick = () => comunes(RADAR_M5H4);
+// 13/12/2026: radares largos (hasta el semanal) con el BOT COMPRAVENTA
+$("bComunes3").onclick = () => comunes(VIG.radar.find(v => v.wf === "radar-h2w1.yml"));
+$("bComunes4").onclick = () => comunes(VIG.radar.find(v => v.wf === "radar-h1w1.yml"));
 $("comRepetir").onclick = () => comunes(V_RADAR);
 
 
@@ -3194,7 +3203,7 @@ const AYUDA = {
   "#bLlave": "Ajustes: guardar, cambiar o borrar la llave de GitHub. Con ella la app ejecuta los vigilantes al momento y enseña los gráficos.",
   '#pInicio [data-ir="pRobot"]': "Abre la lista de ROBOTS (BOT COMPRAVENTA, BOT COMMODITIES, BOT MAYORÍA + MACD y BOT MATERIAS PRIMAS + MACD). Pulsas uno, se ejecuta en GitHub y ves qué tiene abierto en cada mercado: LARGO, CORTO o nada.",
   '#pInicio [data-ir="pRadar"]': "Abre la lista de RADARES de tendencia. Pulsas uno, se ejecuta y ves el signo (+ o -) de cada temporalidad en cada mercado y si está ALCISTA o BAJISTA.",
-  '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4 y SUPERCOMÚN).",
+  '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4, COMUNES H2-W1, COMUNES H1-W1 y SUPERCOMÚN).",
   "#bBuscar": "BUSCAR VALOR: escribe cualquier par, acción, índice, materia prima o cripto, eliges el tuyo entre los que coinciden y te abre su gráfico en la app, con la línea amarilla del último cambio, el MACD y el radar al tocar una vela.",
   "#bIr": "Busca el valor en GitHub (tarda 1-2 minutos) y abre su gráfico.",
   "#bAvisos": "AVISOS NTFY: todo lo que te llega a ntfy (abrir, cerrar, estados de radares y robots) en una sola pantalla, con los mensajes 1/2 y 2/2 unidos. Lo más reciente arriba.",
