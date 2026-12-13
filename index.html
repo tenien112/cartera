@@ -576,6 +576,7 @@ const VIG = {
   robot: [
     {n:"BOT COMPRAVENTA", d:"Oro, plata, platino, paladio, petróleo, bitcoin, ethereum y 15 pares de divisas", wf:"vigilante-oro.yml", p:"VIGILANTE BOT COMPRAVENTA", partes:2},
     {n:"BOT COMMODITIES", d:"H1-H2-H4-H8 · oro, plata, platino, paladio, petróleo, bitcoin, ethereum", wf:"commodities.yml", p:"VIGILANTE BOT COMMODITIES", partes:1},
+    {n:"BOT MAYORÍA + MACD", d:"M30-H1-H2-H4-H8 · entra con 3 de 5 a favor y el MACD de la última que cambió; sale cuando ese MACD se da la vuelta · mismos mercados que el BOT COMPRAVENTA", wf:"bot-macd.yml", p:"VIGILANTE BOT MAYORÍA + MACD", partes:2},
   ],
   radar: [
     {n:"RADAR CAMBIO TENDENCIAS", d:"Tendencias de los pares de divisas", wf:"vigilante.yml", p:"VIGILANTE RADAR CAMBIO TENDENCIAS", partes:1},
@@ -793,6 +794,7 @@ function botDe(d){
 function tfsDeBot(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
   if (/BOT COMMODITIES/i.test(tit)) return ["H1", "H2", "H4", "H8"];
+  if (/BOT MAYOR/i.test(tit)) return ROBOT_TFS;
   if (/BOT COMPRAVENTA/i.test(tit)) return /\b[A-Z]{3}\/[A-Z]{3}\b/.test(d.textContent) ? ["M30", "H1", "H2", "H4"] : ["H1", "H2", "H4", "H8"];
   return [];
 }
