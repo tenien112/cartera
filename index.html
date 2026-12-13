@@ -189,6 +189,15 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gVerPos{position:absolute;right:4px;bottom:202px;z-index:7;font:700 13px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer;display:none}
 #gVerPos.on{background:#C9A2FF;color:#0E1A14;border-color:#C9A2FF}
 #gAuto.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
+/* 13/12/2026: líneas dibujadas a mano (horizontal, vertical y de punto a punto) */
+#gDib{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:hidden}
+#gDibB{position:absolute;right:4px;bottom:236px;z-index:8;font:700 14px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
+#gDibB.on{background:#38BDF8;color:#0E1A14;border-color:#38BDF8}
+#gDibM{position:absolute;right:48px;bottom:236px;z-index:8;display:none;gap:4px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:3px}
+#gDibM.on{display:flex}
+#gDibM button{font:700 12px "JetBrains Mono",monospace;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap}
+#gDibM button.on{background:#38BDF8;color:#0E1A14;border-color:#38BDF8}
+#gCaja.dibujando{cursor:crosshair}
 #gPL{position:absolute;left:4px;top:4px;z-index:7;display:none;flex-direction:column;gap:3px;max-width:70%}
 #gPL .pl{display:flex;align-items:center;gap:6px;background:var(--velo);border:1px solid var(--line);border-left:3px solid var(--verde);border-radius:7px;padding:2px 3px 2px 6px;font:700 11px "JetBrains Mono",monospace;opacity:.9}
 #gPL .pl.c{border-left-color:var(--rojo)}
@@ -529,7 +538,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><svg id="gDib"></svg><button id="gDibB" title="Dibujar líneas: horizontal, vertical o de un punto a otro">✏️</button><div id="gDibM"><button data-m="h" title="Línea horizontal: toca un punto">― Horiz.</button><button data-m="v" title="Línea vertical: toca un punto">│ Vert.</button><button data-m="t" title="Línea inclinada: toca un punto y luego otro">╱ Punto a punto</button><button data-m="x" title="Borrar una línea: tócala">🗑 Borrar</button><button data-m="todo" title="Borrar todas las líneas de este mercado">✖ Todas</button></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1244,6 +1253,115 @@ function calculaMACD(cierres, r = 12, l = 26, s = 9){
   const h = macd.map((x, i) => x != null && sen[i] != null ? x - sen[i] : null);
   return {macd, sen, h};
 }
+// ---------- LÍNEAS DIBUJADAS A MANO (13/12/2026) ----------
+// Horizontal (un toque), vertical (un toque) y de punto a punto (dos toques). Se guardan por mercado
+// en hora + precio, así salen en todas las temporalidades.
+const DIB = {modo: null, p1: null, cursor: null, raf: 0, html: ""};
+const DIB_AYUDA = {h: "Toca el gráfico donde quieras la línea horizontal", v: "Toca el gráfico donde quieras la línea vertical",
+  t: "Toca el primer punto y luego el segundo", x: "Toca la línea que quieras borrar"};
+function dibTodas(){ const t = store("bolsa_dibujos"); return t && typeof t === "object" ? t : {}; }
+function dibLista(){ return dibTodas()[simGraf] || []; }
+function dibGuarda(arr){ const t = dibTodas(); if (arr.length) t[simGraf] = arr; else delete t[simGraf]; store("bolsa_dibujos", t); }
+// posición de vela (con decimales) -> hora, y al revés. Entre dos velas se reparte el hueco (fines de semana incluidos)
+function dibHora(lg){
+  const v = G.velas, n = v.length, i = Math.max(0, Math.min(n - 1, Math.floor(lg)));
+  const paso = i + 1 < n ? v[i + 1].time - v[i].time : G.dur;
+  return v[i].time + (lg - i) * paso;
+}
+function dibPos(t){
+  const v = G.velas, n = v.length;
+  if (t <= v[0].time) return (t - v[0].time) / G.dur;
+  if (t >= v[n - 1].time) return n - 1 + (t - v[n - 1].time) / G.dur;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1){ const m = (lo + hi) >> 1; if (v[m].time <= t) lo = m; else hi = m; }
+  return lo + (t - v[lo].time) / (v[hi].time - v[lo].time);
+}
+function dibPunto(pt){
+  const lg = G.chart.timeScale().coordinateToLogical(pt.x), p = G.serie.coordinateToPrice(pt.y);
+  return lg == null || p == null ? null : {t: dibHora(lg), p};
+}
+function dibModo(m){
+  DIB.modo = m; DIB.p1 = null;
+  $("gDibB").classList.toggle("on", !!m);
+  $("gDibM").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("gCaja").classList.toggle("dibujando", !!m);
+  if (m) toast(DIB_AYUDA[m], 2500);
+}
+function dibClick(pt){
+  const q = dibPunto(pt); if (!q) return;
+  const arr = dibLista();
+  if (DIB.modo === "h"){ arr.push({k: "h", p: q.p}); dibGuarda(arr); toast("Línea horizontal a " + fmtP(q.p), 1800); }
+  else if (DIB.modo === "v"){ arr.push({k: "v", t: q.t}); dibGuarda(arr); toast("Línea vertical puesta", 1800); }
+  else if (DIB.modo === "t"){
+    if (!DIB.p1){ DIB.p1 = q; toast("Ahora toca el segundo punto", 2000); return; }
+    arr.push({k: "t", a: DIB.p1, b: q}); dibGuarda(arr); DIB.p1 = null; toast("Línea de punto a punto puesta", 1800);
+  }
+  else if (DIB.modo === "x"){
+    let mej = -1, dm = 14;
+    arr.forEach((d, i) => { const g = dibGeo(d); if (!g) return; const dd = dibDist(pt, g); if (dd < dm){ dm = dd; mej = i; } });
+    if (mej < 0){ toast("No hay ninguna línea ahí: toca encima de una", 2000); return; }
+    arr.splice(mej, 1); dibGuarda(arr); toast("Línea borrada", 1500);
+  }
+}
+// coordenadas en pantalla de un dibujo: [x1, y1, x2, y2]
+function dibGeo(d){
+  const ts = G.chart.timeScale(), s = G.serie, W = $("gCaja").clientWidth - G.chart.priceScale("right").width(), H = G.altoVelas();
+  if (d.k === "h"){ const y = s.priceToCoordinate(d.p); return y == null ? null : [0, y, W, y]; }
+  if (d.k === "v"){ const x = ts.logicalToCoordinate(dibPos(d.t)); return x == null ? null : [x, 0, x, H]; }
+  const x1 = ts.logicalToCoordinate(dibPos(d.a.t)), y1 = s.priceToCoordinate(d.a.p), x2 = ts.logicalToCoordinate(dibPos(d.b.t)), y2 = s.priceToCoordinate(d.b.p);
+  return [x1, y1, x2, y2].some(z => z == null) ? null : [x1, y1, x2, y2];
+}
+function dibDist(pt, [x1, y1, x2, y2]){
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  const u = l2 ? Math.max(0, Math.min(1, ((pt.x - x1) * dx + (pt.y - y1) * dy) / l2)) : 0;
+  return Math.hypot(pt.x - (x1 + u * dx), pt.y - (y1 + u * dy));
+}
+const DIB_COL = {h: "#F6C453", v: "#38BDF8", t: "#FFFFFF"};
+function dibPinta(){
+  const svg = $("gDib"), caja = $("gCaja");
+  const W = Math.max(0, caja.clientWidth - G.chart.priceScale("right").width()), H = Math.max(0, G.altoVelas());
+  let h = "";
+  const lin = (g, c, ex = "") => `<line x1="${g[0].toFixed(1)}" y1="${g[1].toFixed(1)}" x2="${g[2].toFixed(1)}" y2="${g[3].toFixed(1)}" stroke="${c}" stroke-width="1.6"${ex}/>`;
+  dibLista().forEach(d => {
+    const g = dibGeo(d); if (!g) return;
+    h += lin(g, DIB_COL[d.k]);
+    if (d.k === "h") h += `<text x="${(W - 4).toFixed(1)}" y="${(g[1] - 4).toFixed(1)}" text-anchor="end" fill="${DIB_COL.h}" font-size="11" font-family="JetBrains Mono,monospace">${fmtP(d.p)}</text>`;
+    if (d.k === "t") h += `<circle cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" r="3" fill="${DIB_COL.t}"/><circle cx="${g[2].toFixed(1)}" cy="${g[3].toFixed(1)}" r="3" fill="${DIB_COL.t}"/>`;
+  });
+  // primer punto puesto: se ve el punto y la línea siguiendo al cursor
+  if (DIB.modo === "t" && DIB.p1){
+    const a = [G.chart.timeScale().logicalToCoordinate(dibPos(DIB.p1.t)), G.serie.priceToCoordinate(DIB.p1.p)];
+    if (a[0] != null && a[1] != null){
+      h += `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4" fill="${DIB_COL.t}"/>`;
+      if (DIB.cursor) h += lin([a[0], a[1], DIB.cursor.x, DIB.cursor.y], DIB_COL.t, ' stroke-dasharray="5 4" opacity=".7"');
+    }
+  }
+  const clave = W + "x" + H + h;
+  if (clave !== DIB.html){ DIB.html = clave; svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = h; }
+}
+function dibInicia(chart){
+  DIB.p1 = null; DIB.html = "";
+  cancelAnimationFrame(DIB.raf);
+  const paso = () => {
+    if (!G || G.chart !== chart || !$("graf").classList.contains("on")){ DIB.raf = 0; if (!$("graf").classList.contains("on")) dibModo(null); return; }
+    try{ dibPinta(); }catch(e){}
+    DIB.raf = requestAnimationFrame(paso);
+  };
+  DIB.raf = requestAnimationFrame(paso);
+}
+{
+  $("gDibB").onclick = () => { const on = !$("gDibM").classList.contains("on"); $("gDibM").classList.toggle("on", on); if (!on) dibModo(null); else toast("Elige: horizontal, vertical o de punto a punto", 2200); };
+  $("gDibM").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const m = b.dataset.m;
+    if (m === "todo"){
+      if (!dibLista().length){ toast("No hay líneas que borrar", 1800); return; }
+      if (confirm("¿Borrar todas las líneas dibujadas en este mercado?")){ dibGuarda([]); toast("Líneas borradas", 1500); }
+      return;
+    }
+    dibModo(DIB.modo === m ? null : m);
+  });
+}
+
 let grafSeq = 0;   // cada apertura del gráfico tiene su número: si llega tarde una carga vieja, se descarta
 function limpiaCaja(){ document.querySelectorAll("#gCaja .tv-lightweight-charts").forEach(e => e.remove()); }
 async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
@@ -1489,6 +1607,12 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   // Al tocar o arrastrar el dedo sobre una vela: cómo estaba el radar en ese momento
   chart.subscribeCrosshairMove(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
   chart.subscribeClick(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
+  // Líneas dibujadas a mano (13/12/2026)
+  G.velas = velas;
+  G.altoVelas = () => { const H = $("gCaja").clientHeight - chart.timeScale().height(); return $("gMacd").classList.contains("on") ? H * (1 - fM - 0.025) : H; };
+  chart.subscribeClick(p => { if (DIB.modo && p && p.point && G && G.chart === chart) dibClick(p.point); });
+  chart.subscribeCrosshairMove(p => { DIB.cursor = p && p.point ? p.point : null; });
+  dibInicia(chart);
   const tC = cambioASeg(cambio), dur = (+tf) * 60, n = velas.length;
   let nota = `Guardadas ${hace(datos.actualizado)}.`;
   if (tC != null){
