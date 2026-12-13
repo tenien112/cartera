@@ -579,6 +579,7 @@ const VIG = {
     {n:"BOT COMPRAVENTA", d:"Oro, plata, platino, paladio, petróleo, bitcoin, ethereum y 15 pares de divisas", wf:"vigilante-oro.yml", p:"VIGILANTE BOT COMPRAVENTA", partes:2},
     {n:"BOT COMMODITIES", d:"H1-H2-H4-H8 · oro, plata, platino, paladio, petróleo, bitcoin, ethereum", wf:"commodities.yml", p:"VIGILANTE BOT COMMODITIES", partes:1},
     {n:"BOT MAYORÍA + MACD", d:"M30-H1-H2-H4-H8 · entra con las 5 a favor y el MACD de la última que cambió; sale cuando el MACD de esa misma temporalidad se da la vuelta · mismos mercados que el BOT COMPRAVENTA", wf:"bot-macd.yml", p:"VIGILANTE BOT MAYORÍA + MACD", partes:2},
+    {n:"BOT MATERIAS PRIMAS + MACD", d:"La misma estrategia que el BOT MAYORÍA + MACD, solo en oro, plata, platino, paladio, petróleo, bitcoin y ethereum · se ejecuta solo cada 4 horas y avisa cuando hay que abrir o cerrar", wf:"bot-materias.yml", p:"VIGILANTE BOT MATERIAS PRIMAS + MACD", partes:2},
   ],
   radar: [
     {n:"RADAR CAMBIO TENDENCIAS", d:"Tendencias de los pares de divisas", wf:"vigilante.yml", p:"VIGILANTE RADAR CAMBIO TENDENCIAS", partes:1},
@@ -791,12 +792,12 @@ function intervaloTV(l){
 // BOT COMMODITIES: H1-H2-H4-H8 · BOT COMPRAVENTA: M30-H1-H2-H4 en divisas, H1-H2-H4-H8 en materias primas y criptos
 function botDe(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
-  return /BOT COMMODITIES/i.test(tit) ? "BOT COMMODITIES" : /BOT COMPRAVENTA/i.test(tit) ? "BOT COMPRAVENTA" : /BOT MAYOR/i.test(tit) ? ROBOT_NOM : "";
+  return /BOT COMMODITIES/i.test(tit) ? "BOT COMMODITIES" : /BOT COMPRAVENTA/i.test(tit) ? "BOT COMPRAVENTA" : /BOT MAYOR|BOT MATERIAS/i.test(tit) ? ROBOT_NOM : "";
 }
 function tfsDeBot(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
   if (/BOT COMMODITIES/i.test(tit)) return ["H1", "H2", "H4", "H8"];
-  if (/BOT MAYOR/i.test(tit)) return ROBOT_TFS;
+  if (/BOT MAYOR|BOT MATERIAS/i.test(tit)) return ROBOT_TFS;
   if (/BOT COMPRAVENTA/i.test(tit)) return /\b[A-Z]{3}\/[A-Z]{3}\b/.test(d.textContent) ? ["M30", "H1", "H2", "H4"] : ["H1", "H2", "H4", "H8"];
   return [];
 }
@@ -3191,7 +3192,7 @@ $("nRefresca").onclick = async () => {
 // ---------- Viñetas de ayuda: al dejar el ratón un momento sobre un botón sale qué hace ----------
 const AYUDA = {
   "#bLlave": "Ajustes: guardar, cambiar o borrar la llave de GitHub. Con ella la app ejecuta los vigilantes al momento y enseña los gráficos.",
-  '#pInicio [data-ir="pRobot"]': "Abre la lista de ROBOTS (BOT COMPRAVENTA, BOT COMMODITIES y BOT MAYORÍA + MACD). Pulsas uno, se ejecuta en GitHub y ves qué tiene abierto en cada mercado: LARGO, CORTO o nada.",
+  '#pInicio [data-ir="pRobot"]': "Abre la lista de ROBOTS (BOT COMPRAVENTA, BOT COMMODITIES, BOT MAYORÍA + MACD y BOT MATERIAS PRIMAS + MACD). Pulsas uno, se ejecuta en GitHub y ves qué tiene abierto en cada mercado: LARGO, CORTO o nada.",
   '#pInicio [data-ir="pRadar"]': "Abre la lista de RADARES de tendencia. Pulsas uno, se ejecuta y ves el signo (+ o -) de cada temporalidad en cada mercado y si está ALCISTA o BAJISTA.",
   '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4 y SUPERCOMÚN).",
   "#bBuscar": "BUSCAR VALOR: escribe cualquier par, acción, índice, materia prima o cripto, eliges el tuyo entre los que coinciden y te abre su gráfico en la app, con la línea amarilla del último cambio, el MACD y el radar al tocar una vela.",
