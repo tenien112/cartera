@@ -788,7 +788,7 @@ function intervaloTV(l){
 // BOT COMMODITIES: H1-H2-H4-H8 · BOT COMPRAVENTA: M30-H1-H2-H4 en divisas, H1-H2-H4-H8 en materias primas y criptos
 function botDe(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
-  return /BOT COMMODITIES/i.test(tit) ? "BOT COMMODITIES" : /BOT COMPRAVENTA/i.test(tit) ? "BOT COMPRAVENTA" : "";
+  return /BOT COMMODITIES/i.test(tit) ? "BOT COMMODITIES" : /BOT COMPRAVENTA/i.test(tit) ? "BOT COMPRAVENTA" : /BOT MAYOR/i.test(tit) ? ROBOT_NOM : "";
 }
 function tfsDeBot(d){
   const caja = d.closest(".msg"), tit = caja && caja.querySelector(".t") ? caja.querySelector(".t").textContent : "";
@@ -3096,7 +3096,7 @@ $("nRefresca").onclick = async () => {
 // ---------- Viñetas de ayuda: al dejar el ratón un momento sobre un botón sale qué hace ----------
 const AYUDA = {
   "#bLlave": "Ajustes: guardar, cambiar o borrar la llave de GitHub. Con ella la app ejecuta los vigilantes al momento y enseña los gráficos.",
-  '#pInicio [data-ir="pRobot"]': "Abre la lista de ROBOTS (BOT COMPRAVENTA y BOT COMMODITIES). Pulsas uno, se ejecuta en GitHub y ves qué tiene abierto en cada mercado: LARGO, CORTO o nada.",
+  '#pInicio [data-ir="pRobot"]': "Abre la lista de ROBOTS (BOT COMPRAVENTA, BOT COMMODITIES y BOT MAYORÍA + MACD). Pulsas uno, se ejecuta en GitHub y ves qué tiene abierto en cada mercado: LARGO, CORTO o nada.",
   '#pInicio [data-ir="pRadar"]': "Abre la lista de RADARES de tendencia. Pulsas uno, se ejecuta y ves el signo (+ o -) de cada temporalidad en cada mercado y si está ALCISTA o BAJISTA.",
   '#pInicio [data-ir="pComMenu"]': "Abre el menú de COMUNES: los mercados en los que coinciden radares y robots (COMUNES RADAR Y BOT, COMUNES M5-H4 y SUPERCOMÚN).",
   "#bBuscar": "BUSCAR VALOR: escribe cualquier par, acción, índice, materia prima o cripto, eliges el tuyo entre los que coinciden y te abre su gráfico en la app, con la línea amarilla del último cambio, el MACD y el radar al tocar una vela.",
