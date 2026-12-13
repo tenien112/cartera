@@ -1157,7 +1157,8 @@ function pintaRadar(tVela, xDedo){
 }
 // ---------- BOT MAYORÍA + MACD (13/12/2026): operaciones ficticias que habría hecho el robot ----------
 // Mira M30-H1-H2-H4-H8. «Última temporalidad cambiada» = la que cambió de signo más recientemente (si empatan, la más corta).
-// Su MACD = histograma MACD (12, 26, 9) = MACD − señal, las barras verdes/rojas, en su última vela YA CERRADA (no repinta).
+// Su MACD = línea MACD (12, 26, 9) (la azul, por encima o por debajo del cero) en su última vela YA CERRADA (no repinta).
+// 13/12/2026: elegida por estudio de 60 días (SOLO FIJA: +82 % frente a +68 % la antigua y +41 % con las barras).
 // 13/12/2026: la temporalidad se FIJA al entrar (la que cambió la última en ese momento) y la salida mira SOLO esa.
 //  · LARGO: entra si TODAS están ALCISTAS y ese MACD es positivo; sale cuando el MACD de ESA temporalidad se pone negativo.
 //  · CORTO: entra si TODAS están BAJISTAS y ese MACD es negativo; sale cuando el MACD de ESA temporalidad se pone positivo.
@@ -1172,7 +1173,7 @@ function simulaRobot(datos){
   const porTF = ks.map(k => {
     const cr = []; let a = -Infinity;
     for (const v of (tfd[k] || [])){ if (v[0] <= a) continue; a = v[0]; cr.push(v); }
-    return {dur: +k * 60, t: cr.map(v => v[0]), c: cr.map(v => v[4]), m: calculaMACD(cr.map(v => v[4])).h, i: -1};
+    return {dur: +k * 60, t: cr.map(v => v[0]), c: cr.map(v => v[4]), m: calculaMACD(cr.map(v => v[4])).macd, i: -1};
   });
   if (porTF.some(p => !p.t.length)) return null;
   const base = porTF[0], tope = datos.actualizado || Infinity, mitad = ROBOT_TFS.length / 2;
@@ -4202,7 +4203,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.13-6";
+const APP_VERSION = "2026.12.13-7";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
