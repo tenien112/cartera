@@ -141,6 +141,13 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gPosL b{font-size:11px;padding:1px 6px;border-radius:5px}#gPosL b.l{background:var(--verde);color:#0E1A14}#gPosL b.c{background:var(--rojo);color:#fff}
 #graf h3{flex:1;margin:0;font-size:18px;line-height:1.25}
 #graf.solo #gOp,#graf.solo #gIG,#graf.solo #gNota{display:none!important}
+/* 18/12/2026: DESPEJAR PANTALLA (🧹): solo velas, temporalidades y MACD */
+#gLimpio.on{background:#38BDF8;border-color:#38BDF8}
+#graf.limpio #gTit,#graf.limpio #gPosB,#graf.limpio #gHisB,#graf.limpio #gTema,#graf.limpio #gSolo{display:none!important}
+#graf.limpio .cab{justify-content:flex-end}
+#graf.limpio #gOrig,#graf.limpio #gPosL,#graf.limpio #gOp,#graf.limpio #gTk,#graf.limpio #gIG,#graf.limpio #gNota,#graf.limpio #gBus,
+#graf.limpio #gPL,#graf.limpio #gTot,#graf.limpio #gUlt,#graf.limpio #gBot,#graf.limpio #gLinea,#graf.limpio #gDib,#graf.limpio #gDibB,#graf.limpio #gDibM,
+#graf.limpio #gVol,#graf.limpio #gVolB,#graf.limpio #gAuto,#graf.limpio #gMacd,#graf.limpio #gVerPos,#graf.limpio #gFict,#graf.limpio #gZp,#graf.limpio #gZm{display:none!important}
 #gSolo.on{background:var(--oro);color:#0E1A14}
 #ctxM{position:fixed;z-index:60;display:flex;align-items:center;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--oro);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 12px Archivo,sans-serif;color:var(--txt)}
 #ctxM button{min-width:32px;height:34px;padding:0 8px;white-space:nowrap;border:0;border-radius:7px;font:900 13px Archivo,sans-serif;cursor:pointer;color:#fff}
@@ -566,7 +573,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
 </div>
 <div id="graf">
   <div id="gBus"><div class="fila"><input id="gBusQ" type="search" placeholder="Busca: oro, EUR/USD, bitcoin, Apple, IBEX…" autocomplete="off" enterkeyhint="search"><button class="btn sec" id="gBusX">✕</button></div><div class="res" id="gBusR"></div></div>
-  <div class="cab"><h3 id="gTit"></h3><button class="ico" id="gPosB" aria-label="Posiciones abiertas">📌</button><button class="ico" id="gHisB" aria-label="Posiciones cerradas">📜</button><button class="ico" id="gTema" title="Modo día / noche" aria-label="Modo día o noche">☀️</button><button class="ico" id="gSolo" aria-label="Solo el gráfico" title="Ocultar o enseñar la parte de abajo">⬇</button><button class="ico" id="gCerrar" aria-label="Cerrar">✕</button></div>
+  <div class="cab"><h3 id="gTit"></h3><button class="ico" id="gPosB" aria-label="Posiciones abiertas">📌</button><button class="ico" id="gHisB" aria-label="Posiciones cerradas">📜</button><button class="ico" id="gTema" title="Modo día / noche" aria-label="Modo día o noche">☀️</button><button class="ico" id="gSolo" aria-label="Solo el gráfico" title="Ocultar o enseñar la parte de abajo">⬇</button><button class="ico" id="gLimpio" aria-label="Despejar pantalla" title="Despejar pantalla: solo velas, temporalidades y MACD">🧹</button><button class="ico" id="gCerrar" aria-label="Cerrar">✕</button></div>
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
@@ -1616,6 +1623,36 @@ document.addEventListener("click", e => {
 }, true);
 $("gVolB").onclick = () => { store("bolsa_vol", store("bolsa_vol") !== true); pintaVol(); };
 
+// ---------- 18/12/2026: DESPEJAR PANTALLA ----------
+// Quita del gráfico todo menos las velas, las temporalidades y el MACD. Lo que está en el HTML se oculta con la clase
+// «limpio»; las líneas de precio y las marcas de la serie de velas se esconden aquí sin borrarlas (vuelven al quitarlo).
+const esLimpio = () => store("bolsa_limpio") === true;
+function envuelveLimpio(serie){
+  const crea = serie.createPriceLine.bind(serie), quita = serie.removePriceLine.bind(serie), pone = serie.setMarkers.bind(serie), lee = serie.markers.bind(serie);
+  serie._pls = new Set(); serie._mk = [];
+  serie.createPriceLine = o => {
+    const l = crea(o), ap = l.applyOptions.bind(l);
+    l._vis = null;
+    l.applyOptions = x => { if (l._vis){ x = {...x}; for (const k of ["lineVisible", "axisLabelVisible", "title"]) if (k in x){ l._vis[k] = x[k]; delete x[k]; } } return ap(x); };
+    l._oculta = () => { if (l._vis) return; const o2 = l.options(); l._vis = {lineVisible: o2.lineVisible, axisLabelVisible: o2.axisLabelVisible, title: o2.title}; ap({lineVisible: false, axisLabelVisible: false, title: ""}); };
+    l._muestra = () => { if (!l._vis) return; const v = l._vis; l._vis = null; ap(v); };
+    serie._pls.add(l);
+    if (esLimpio()) l._oculta();
+    return l;
+  };
+  serie.removePriceLine = l => { serie._pls.delete(l); return quita(l); };
+  serie.setMarkers = m => { serie._mk = m || []; return pone(esLimpio() ? [] : serie._mk); };
+  serie.markers = () => serie._mk || lee();
+  serie._limpio = on => { serie._pls.forEach(l => on ? l._oculta() : l._muestra()); pone(on ? [] : serie._mk); };
+}
+function aplicaLimpio(){
+  const on = esLimpio();
+  $("graf").classList.toggle("limpio", on); $("gLimpio").classList.toggle("on", on);
+  try{ if (G && G.serie && G.serie._limpio) G.serie._limpio(on); }catch(e){}
+}
+$("gLimpio").onclick = () => { store("bolsa_limpio", !esLimpio()); aplicaLimpio(); toast(esLimpio() ? "Pantalla despejada: solo velas, temporalidades y MACD" : "Vuelve todo al gráfico", 2000); };
+aplicaLimpio();
+
 function agrupaVelas(h1, mins){
   const out = [], lunes = 4 * 86400;   // el 1/1/1970 fue jueves: las semanas empiezan en lunes
   for (const v of h1){
@@ -1709,6 +1746,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const serie = chart.addCandlestickSeries({upColor:"#2FBF71", downColor:"#E5484D", borderVisible:false, wickUpColor:"#2FBF71", wickDownColor:"#E5484D",
     priceFormat: {type:"custom", minMove: Math.pow(10, -dec), formatter: p => corte != null && p < corte ? "" : p.toFixed(dec)}});
   serie.setData(velas);
+  envuelveLimpio(serie);
   const notaPos = dibujaPosiciones(sim, serie, velas, L);
   // PRECIO DE GIRO: a qué precio tiene que cerrar la vela en curso para que esta temporalidad pase a BAJISTA o ALCISTA
   // (lo calcula velas.py en forex-alertas con los mismos 4 indicadores del radar)
@@ -3443,6 +3481,7 @@ const AYUDA = {
   "#abreCT": "Copia el nombre del mercado y abre cTrader: pégalo en su buscador.",
   "#hojaCerrar": "Cierra esta ventana sin abrir nada.",
   "#gCerrar": "Cierra el gráfico y vuelve a la lista, dejando marcado con una estrella este mercado.",
+  "#gLimpio": "Despejar pantalla: deja solo las velas, las temporalidades y el MACD. Vuelve a tocarlo para que aparezca todo otra vez.",
   "#gVolB": "VOL: muestra u oculta el panel de volatilidad y fuerza de tendencia de cada temporalidad. MOV = movimiento actual frente a lo normal (×1,2 o más = se mueve más de lo habitual). ATR% = tamaño medio de vela. ADX = fuerza de la tendencia (25 o más = fuerte; flecha = hacia dónde). ER = limpieza de la tendencia (0,4 o más = va recta). 🟢 se mueve con tendencia · 🔴 parado. El color del botón es el veredicto aunque el panel esté oculto: VERDE se puede entrar, ROJO no entrar (mercado parado), NARANJA dudoso, mejor esperar.",
   "#gAuto": "AUTO: las velas se ajustan solas al alto de la pantalla. Quítalo para estirar o encoger el eje de precios a mano.",
   "#gZp": "Estira las velas en altura (más zoom vertical). También: pellizca con los dedos uno encima del otro.",
@@ -4457,7 +4496,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.18-4";
+const APP_VERSION = "2026.12.18-5";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
