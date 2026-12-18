@@ -206,6 +206,9 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gVol .ver{display:block;margin-top:3px;padding:3px 6px;border-radius:6px;font:800 12px Archivo,sans-serif;text-align:center}
 #gVol .ver.ok{background:#2FBF71;color:#0E1A14}#gVol .ver.no{background:#E5484D;color:#fff}#gVol .ver.esp{background:#F5A623;color:#0E1A14}
 #gVol td.rd{color:var(--oro)}
+.lin.tv{position:relative;padding-right:54px}
+.volL{position:absolute;right:6px;top:6px;font:800 11px "JetBrains Mono",monospace;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer;line-height:1.2}
+.volL.cargando{opacity:.45}.volL.ok{background:#2FBF71;color:#0E1A14;border-color:#2FBF71}.volL.esp{background:#F5C518;color:#0E1A14;border-color:#F5C518}.volL.no{background:#E5484D;color:#fff;border-color:#E5484D}
 #gVol{position:absolute;left:4px;bottom:34px;z-index:7;display:none;background:var(--velo);border:1px solid var(--line);border-radius:8px;padding:3px 5px;font:700 10px "JetBrains Mono",monospace;line-height:1.35;pointer-events:none}
 #gVol.on{display:block}
 #gVol table{border-collapse:collapse}#gVol td,#gVol th{padding:0 4px;text-align:right;white-space:nowrap}
@@ -1516,42 +1519,94 @@ function calcVol(v){
   const er = ruido ? Math.abs(c[n-1] - c[n-1-k]) / ruido : 0;
   return {mov: med ? a / med : 1, atrPct: 100 * a / c[n-1], adx: adx == null ? 0 : adx, sube: diP >= diN, er};
 }
-function pintaVol(){
-  const caja = $("gVol"), bot = $("gVolB"), on = store("bolsa_vol") === true;
-  bot.classList.toggle("on", on); caja.classList.toggle("on", on); bot.classList.remove("ok", "no", "esp");
-  if (!G || !G.datos) return;
-  const T = G.datos.tf || {}, filas = [];
-  // El veredicto se decide con las temporalidades del radar desde el que se abrió el gráfico (marcadas con •)
-  const delRadar = new Set((G.tfs && G.tfs.length ? G.tfs : TF_DEF).map(n => String(TF_MIN[n])));
-  let v_ = 0, r_ = 0, n_ = 0, suben = 0, bajan = 0;
+// Estado de cada temporalidad y veredicto (el mismo para el panel del gráfico y los botones VOL de las listas)
+function volFilas(datos){
+  const T = (datos && datos.tf) || {}, out = [];
   for (const k of Object.keys(TF_NOM)){
     let v = T[k] || [];
     if (!v.length && (k === "1440" || k === "10080")) v = agrupaVelas(T["60"] || [], +k);
     const r = calcVol(v.slice(-260)); if (!r) continue;
-    const cM = r.mov >= 1.2 ? "v" : r.mov >= 0.8 ? "a" : "r";
-    const cA = r.adx >= 25 ? "v" : r.adx >= 20 ? "a" : "r";
-    const cE = r.er >= 0.4 ? "v" : r.er >= 0.2 ? "a" : "r";
-    let sem = "🟡", st = "a";
-    if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)){ sem = "🟢"; st = "v"; }
-    else if (r.mov < 0.8 && r.adx < 20){ sem = "🔴"; st = "r"; }
-    const rd = delRadar.has(k);
-    if (rd){ n_++; if (st === "v"){ v_++; r.sube ? suben++ : bajan++; } if (st === "r") r_++; }
-    const dec = r.atrPct < 0.1 ? 3 : 2;
-    filas.push(`<tr class="${k === G.tf ? "act" : ""}"><td class="${rd ? "rd" : ""}">${rd ? "•" : "&nbsp;"}${TF_NOM[k]}</td><td class="${cM}">×${r.mov.toFixed(2).replace(".", ",")}</td><td>${r.atrPct.toFixed(dec).replace(".", ",")}%</td><td class="${cA}">${Math.round(r.adx)}<span class="${r.sube ? "v" : "r"}">${r.sube ? "↑" : "↓"}</span></td><td class="${cE}">${r.er.toFixed(2).replace(".", ",")}</td><td>${sem}</td></tr>`);
+    let st = "a";
+    if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)) st = "v";
+    else if (r.mov < 0.8 && r.adx < 20) st = "r";
+    out.push({k, r, st});
   }
-  if (!n_){ caja.innerHTML = "Sin velas para calcular la volatilidad"; return; }
-  // REGLA: ⛔ si la mitad o más de las temporalidades del radar están paradas (🔴)
-  //        ✅ si la mitad o más se mueven con tendencia (🟢) y ninguna está parada
-  //        ⚠️ en cualquier otro caso
+  return out;
+}
+// REGLA: ⛔ si la mitad o más de las temporalidades del radar están paradas (🔴)
+//        ✅ si la mitad o más se mueven con tendencia (🟢) y ninguna está parada · ⚠️ en cualquier otro caso
+function volVeredicto(filas, tfs){
+  const del = new Set((tfs && tfs.length ? tfs : TF_DEF).map(n => String(TF_MIN[n])));
+  let v_ = 0, r_ = 0, n_ = 0, suben = 0, bajan = 0;
+  for (const f of filas) if (del.has(f.k)){ n_++; if (f.st === "v"){ v_++; f.r.sube ? suben++ : bajan++; } if (f.st === "r") r_++; }
+  if (!n_) return null;
   let cls, txt;
   if (r_ >= n_ / 2){ cls = "no"; txt = "⛔ NO ENTRAR: MERCADO PARADO"; }
   else if (v_ >= n_ / 2 && r_ === 0){ cls = "ok"; txt = "✅ SE PUEDE ENTRAR: HAY MOVIMIENTO" + (suben > bajan ? " ↑" : bajan > suben ? " ↓" : ""); }
   else { cls = "esp"; txt = "⚠️ DUDOSO: MEJOR ESPERAR"; }
-  bot.classList.add(cls);
-  bot.title = txt.replace(/^\S+ /, "");
-  caja.innerHTML = `<table><tr><th>TF</th><th>MOV</th><th>ATR%</th><th>ADX</th><th>ER</th><th></th></tr>${filas.join("")}</table>`
-    + `<div class="res">Temporalidades del radar (•): 🟢 ${v_} · 🟡 ${n_ - v_ - r_} · 🔴 ${r_}</div><span class="ver ${cls}">${txt}</span>`;
+  return {cls, txt, v_, r_, n_, del};
 }
+function pintaVol(){
+  const caja = $("gVol"), bot = $("gVolB"), on = store("bolsa_vol") === true;
+  bot.classList.toggle("on", on); caja.classList.toggle("on", on); bot.classList.remove("ok", "no", "esp");
+  if (!G || !G.datos) return;
+  const filas = volFilas(G.datos), ver = volVeredicto(filas, G.tfs);
+  if (!ver){ caja.innerHTML = "Sin velas para calcular la volatilidad"; return; }
+  const col = x => x === "v" ? "🟢" : x === "r" ? "🔴" : "🟡";
+  const html = filas.map(({k, r, st}) => {
+    const cM = r.mov >= 1.2 ? "v" : r.mov >= 0.8 ? "a" : "r", cA = r.adx >= 25 ? "v" : r.adx >= 20 ? "a" : "r", cE = r.er >= 0.4 ? "v" : r.er >= 0.2 ? "a" : "r";
+    const rd = ver.del.has(k), dec = r.atrPct < 0.1 ? 3 : 2;
+    return `<tr class="${k === G.tf ? "act" : ""}"><td class="${rd ? "rd" : ""}">${rd ? "•" : "&nbsp;"}${TF_NOM[k]}</td><td class="${cM}">×${r.mov.toFixed(2).replace(".", ",")}</td><td>${r.atrPct.toFixed(dec).replace(".", ",")}%</td><td class="${cA}">${Math.round(r.adx)}<span class="${r.sube ? "v" : "r"}">${r.sube ? "↑" : "↓"}</span></td><td class="${cE}">${r.er.toFixed(2).replace(".", ",")}</td><td>${col(st)}</td></tr>`;
+  }).join("");
+  bot.classList.add(ver.cls); bot.title = ver.txt.replace(/^\S+ /, "");
+  caja.innerHTML = `<table><tr><th>TF</th><th>MOV</th><th>ATR%</th><th>ADX</th><th>ER</th><th></th></tr>${html}</table>`
+    + `<div class="res">Temporalidades del radar (•): 🟢 ${ver.v_} · 🟡 ${ver.n_ - ver.v_ - ver.r_} · 🔴 ${ver.r_}</div><span class="ver ${ver.cls}">${ver.txt}</span>`;
+}
+// 18/12/2026: botón VOL de color (verde / amarillo / rojo) junto a cada mercado de las listas de radares, robots y comunes
+const volCache = {};
+let volCola = [], volActivos = 0;
+async function volDeLinea(el){
+  const tv = el.dataset.tv, fv = favDeTV(tv), sim = fv ? fv.sim : simboloCT(tv);
+  const tfs = tfsDeLinea(el.textContent).length ? tfsDeLinea(el.textContent) : tfsDeBot(el);
+  let c = volCache[sim];
+  if (!c || Date.now() - c.t > 5 * 60000){
+    let datos;
+    try { datos = await leeVelasDe(sim, fv ? "velas" : "velas_ct", (fv ? "" : "ct:") + sim); }
+    catch(e){ if (e.message !== "sinvelas" || fv) throw e; datos = await leeVelasDe(sim, "velas", sim); }
+    c = volCache[sim] = {t: Date.now(), filas: volFilas(datos)};
+  }
+  return volVeredicto(c.filas, tfs);
+}
+function volSigue(){
+  while (volActivos < 3 && volCola.length){
+    const [el, b] = volCola.shift();
+    if (!el.isConnected) continue;
+    volActivos++;
+    volDeLinea(el).then(ver => {
+      b.classList.remove("cargando");
+      if (!ver){ b.classList.add("nada"); b.dataset.txt = "Sin velas para calcular"; return; }
+      b.classList.add(ver.cls);
+      b.dataset.txt = `${ver.txt}  (🟢 ${ver.v_} · 🟡 ${ver.n_ - ver.v_ - ver.r_} · 🔴 ${ver.r_})`;
+    }).catch(() => { b.classList.remove("cargando"); b.classList.add("nada"); b.dataset.txt = "No se ha podido calcular"; })
+      .finally(() => { volActivos--; volSigue(); });
+  }
+}
+function ponBotonesVol(){
+  if (!store("bolsa_llave")) return;
+  document.querySelectorAll(".lin.tv").forEach(el => {
+    if (el.querySelector(":scope > .volL")) return;
+    const b = document.createElement("span");
+    b.className = "volL cargando"; b.textContent = "VOL"; b.dataset.txt = "Calculando…";
+    el.appendChild(b); volCola.push([el, b]);
+  });
+  volSigue();
+}
+new MutationObserver(() => { clearTimeout(ponBotonesVol.t); ponBotonesVol.t = setTimeout(ponBotonesVol, 150); }).observe(document.body, {childList: true, subtree: true});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".volL"); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  toast(b.dataset.txt || "", 4500);
+}, true);
 $("gVolB").onclick = () => { store("bolsa_vol", store("bolsa_vol") !== true); pintaVol(); };
 
 function agrupaVelas(h1, mins){
@@ -4395,7 +4450,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.18-2";
+const APP_VERSION = "2026.12.18-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
