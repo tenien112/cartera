@@ -201,7 +201,11 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gAuto.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
 /* 18/12/2026: panel de VOLATILIDAD y FUERZA DE TENDENCIA por temporalidad (botón VOL) */
 #gVolB{position:absolute;right:4px;bottom:270px;z-index:8;font:700 11px "JetBrains Mono",monospace;width:40px;padding:5px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
-#gVolB.on{background:#F97316;color:#0E1A14;border-color:#F97316}
+#gVolB.on{outline:2px solid #fff;outline-offset:-2px}
+#gVolB.ok{background:#2FBF71;color:#0E1A14;border-color:#2FBF71}#gVolB.no{background:#E5484D;color:#fff;border-color:#E5484D}#gVolB.esp{background:#F5A623;color:#0E1A14;border-color:#F5A623}
+#gVol .ver{display:block;margin-top:3px;padding:3px 6px;border-radius:6px;font:800 12px Archivo,sans-serif;text-align:center}
+#gVol .ver.ok{background:#2FBF71;color:#0E1A14}#gVol .ver.no{background:#E5484D;color:#fff}#gVol .ver.esp{background:#F5A623;color:#0E1A14}
+#gVol td.rd{color:var(--oro)}
 #gVol{position:absolute;left:4px;bottom:34px;z-index:7;display:none;background:var(--velo);border:1px solid var(--line);border-radius:8px;padding:3px 5px;font:700 10px "JetBrains Mono",monospace;line-height:1.35;pointer-events:none}
 #gVol.on{display:block}
 #gVol table{border-collapse:collapse}#gVol td,#gVol th{padding:0 4px;text-align:right;white-space:nowrap}
@@ -1513,30 +1517,40 @@ function calcVol(v){
   return {mov: med ? a / med : 1, atrPct: 100 * a / c[n-1], adx: adx == null ? 0 : adx, sube: diP >= diN, er};
 }
 function pintaVol(){
-  const caja = $("gVol"), on = store("bolsa_vol") === true;
-  $("gVolB").classList.toggle("on", on); caja.classList.toggle("on", on);
-  if (!on || !G || !G.datos) return;
-  const T = G.datos.tf || {}, filas = []; let mueve = 0, parado = 0, total = 0, suben = 0, bajan = 0;
+  const caja = $("gVol"), bot = $("gVolB"), on = store("bolsa_vol") === true;
+  bot.classList.toggle("on", on); caja.classList.toggle("on", on); bot.classList.remove("ok", "no", "esp");
+  if (!G || !G.datos) return;
+  const T = G.datos.tf || {}, filas = [];
+  // El veredicto se decide con las temporalidades del radar desde el que se abrió el gráfico (marcadas con •)
+  const delRadar = new Set((G.tfs && G.tfs.length ? G.tfs : TF_DEF).map(n => String(TF_MIN[n])));
+  let v_ = 0, r_ = 0, n_ = 0, suben = 0, bajan = 0;
   for (const k of Object.keys(TF_NOM)){
     let v = T[k] || [];
     if (!v.length && (k === "1440" || k === "10080")) v = agrupaVelas(T["60"] || [], +k);
     const r = calcVol(v.slice(-260)); if (!r) continue;
-    total++;
     const cM = r.mov >= 1.2 ? "v" : r.mov >= 0.8 ? "a" : "r";
     const cA = r.adx >= 25 ? "v" : r.adx >= 20 ? "a" : "r";
     const cE = r.er >= 0.4 ? "v" : r.er >= 0.2 ? "a" : "r";
-    let sem = "🟡";
-    if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)){ sem = "🟢"; mueve++; r.sube ? suben++ : bajan++; }
-    else if (r.mov < 0.8 && r.adx < 20){ sem = "🔴"; parado++; }
+    let sem = "🟡", st = "a";
+    if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)){ sem = "🟢"; st = "v"; }
+    else if (r.mov < 0.8 && r.adx < 20){ sem = "🔴"; st = "r"; }
+    const rd = delRadar.has(k);
+    if (rd){ n_++; if (st === "v"){ v_++; r.sube ? suben++ : bajan++; } if (st === "r") r_++; }
     const dec = r.atrPct < 0.1 ? 3 : 2;
-    filas.push(`<tr class="${k === G.tf ? "act" : ""}"><td>${TF_NOM[k]}</td><td class="${cM}">×${r.mov.toFixed(2).replace(".", ",")}</td><td>${r.atrPct.toFixed(dec).replace(".", ",")}%</td><td class="${cA}">${Math.round(r.adx)}<span class="${r.sube ? "v" : "r"}">${r.sube ? "↑" : "↓"}</span></td><td class="${cE}">${r.er.toFixed(2).replace(".", ",")}</td><td>${sem}</td></tr>`);
+    filas.push(`<tr class="${k === G.tf ? "act" : ""}"><td class="${rd ? "rd" : ""}">${rd ? "•" : "&nbsp;"}${TF_NOM[k]}</td><td class="${cM}">×${r.mov.toFixed(2).replace(".", ",")}</td><td>${r.atrPct.toFixed(dec).replace(".", ",")}%</td><td class="${cA}">${Math.round(r.adx)}<span class="${r.sube ? "v" : "r"}">${r.sube ? "↑" : "↓"}</span></td><td class="${cE}">${r.er.toFixed(2).replace(".", ",")}</td><td>${sem}</td></tr>`);
   }
-  if (!total){ caja.innerHTML = "Sin velas para calcular la volatilidad"; return; }
-  const dir = mueve ? (suben > bajan ? " · empuje ALCISTA ↑" : bajan > suben ? " · empuje BAJISTA ↓" : " · empuje mixto") : "";
-  const veredicto = mueve >= total / 2 ? '<b class="v">HAY MOVIMIENTO: buen momento para los robots</b>'
-    : parado >= total / 2 ? '<b class="r">MERCADO PARADO: los robots sufren</b>' : '<b class="a">MOVIMIENTO A MEDIAS</b>';
+  if (!n_){ caja.innerHTML = "Sin velas para calcular la volatilidad"; return; }
+  // REGLA: ⛔ si la mitad o más de las temporalidades del radar están paradas (🔴)
+  //        ✅ si la mitad o más se mueven con tendencia (🟢) y ninguna está parada
+  //        ⚠️ en cualquier otro caso
+  let cls, txt;
+  if (r_ >= n_ / 2){ cls = "no"; txt = "⛔ NO ENTRAR: MERCADO PARADO"; }
+  else if (v_ >= n_ / 2 && r_ === 0){ cls = "ok"; txt = "✅ SE PUEDE ENTRAR: HAY MOVIMIENTO" + (suben > bajan ? " ↑" : bajan > suben ? " ↓" : ""); }
+  else { cls = "esp"; txt = "⚠️ DUDOSO: MEJOR ESPERAR"; }
+  bot.classList.add(cls);
+  bot.title = txt.replace(/^\S+ /, "");
   caja.innerHTML = `<table><tr><th>TF</th><th>MOV</th><th>ATR%</th><th>ADX</th><th>ER</th><th></th></tr>${filas.join("")}</table>`
-    + `<div class="res">🟢 ${mueve} · 🟡 ${total - mueve - parado} · 🔴 ${parado}${dir}<br>${veredicto}</div>`;
+    + `<div class="res">Temporalidades del radar (•): 🟢 ${v_} · 🟡 ${n_ - v_ - r_} · 🔴 ${r_}</div><span class="ver ${cls}">${txt}</span>`;
 }
 $("gVolB").onclick = () => { store("bolsa_vol", store("bolsa_vol") !== true); pintaVol(); };
 
@@ -3367,7 +3381,7 @@ const AYUDA = {
   "#abreCT": "Copia el nombre del mercado y abre cTrader: pégalo en su buscador.",
   "#hojaCerrar": "Cierra esta ventana sin abrir nada.",
   "#gCerrar": "Cierra el gráfico y vuelve a la lista, dejando marcado con una estrella este mercado.",
-  "#gVolB": "VOL: muestra u oculta el panel de volatilidad y fuerza de tendencia de cada temporalidad. MOV = movimiento actual frente a lo normal (×1,2 o más = se mueve más de lo habitual). ATR% = tamaño medio de vela. ADX = fuerza de la tendencia (25 o más = fuerte; flecha = hacia dónde). ER = limpieza de la tendencia (0,4 o más = va recta). 🟢 se mueve con tendencia · 🔴 parado.",
+  "#gVolB": "VOL: muestra u oculta el panel de volatilidad y fuerza de tendencia de cada temporalidad. MOV = movimiento actual frente a lo normal (×1,2 o más = se mueve más de lo habitual). ATR% = tamaño medio de vela. ADX = fuerza de la tendencia (25 o más = fuerte; flecha = hacia dónde). ER = limpieza de la tendencia (0,4 o más = va recta). 🟢 se mueve con tendencia · 🔴 parado. El color del botón es el veredicto aunque el panel esté oculto: VERDE se puede entrar, ROJO no entrar (mercado parado), NARANJA dudoso, mejor esperar.",
   "#gAuto": "AUTO: las velas se ajustan solas al alto de la pantalla. Quítalo para estirar o encoger el eje de precios a mano.",
   "#gZp": "Estira las velas en altura (más zoom vertical). También: pellizca con los dedos uno encima del otro.",
   "#gZm": "Encoge las velas en altura (menos zoom vertical). AUTO lo devuelve a su alto normal.",
@@ -4381,7 +4395,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.18-1";
+const APP_VERSION = "2026.12.18-2";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
