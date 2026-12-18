@@ -206,6 +206,8 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gVol .ver{display:block;margin-top:3px;padding:3px 6px;border-radius:6px;font:800 12px Archivo,sans-serif;text-align:center}
 #gVol .ver.ok{background:#2FBF71;color:#0E1A14}#gVol .ver.no{background:#E5484D;color:#fff}#gVol .ver.esp{background:#F5A623;color:#0E1A14}
 #gVol td.rd{color:var(--oro)}
+#gRadar i.vd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.4)}
+#gRadar i.vd.ok{background:#2FBF71}#gRadar i.vd.esp{background:#F5C518}#gRadar i.vd.no{background:#E5484D}
 .lin.tv{position:relative;padding-right:54px}
 .volL{position:absolute;right:6px;top:6px;font:800 11px "JetBrains Mono",monospace;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer;line-height:1.2}
 .volL.cargando{opacity:.45}.volL.ok{background:#2FBF71;color:#0E1A14;border-color:#2FBF71}.volL.esp{background:#F5C518;color:#0E1A14;border-color:#F5C518}.volL.no{background:#E5484D;color:#fff;border-color:#E5484D}
@@ -1180,7 +1182,10 @@ function pintaRadar(tVela, xDedo){
   } else txt = es.map(o => o.e == null ? `<span class="z">${o.tf}?</span>` : `<span class="${o.e > 0 ? "p" : o.e < 0 ? "n" : "z"}">${o.tf}${sg(o.e)}</span>`).join(" ");
   const todos = es.length && es.every(o => o.e === es[0].e) ? es[0].e : 0;
   const g = todos > 0 ? ' <b class="a">ALCISTA</b>' : todos < 0 ? ' <b class="b">BAJISTA</b>' : "";
-  caja.innerHTML = `<small>Vela ${cuando}</small>${txt}${g}`;
+  // 18/12/2026: punto de color con el veredicto VOL en ese momento (verde entrar · amarillo esperar · rojo no entrar)
+  let vd = "";
+  try{ const ver = volVeredicto(volFilas(G.datos, ahora), G.tfs); if (ver) vd = `<i class="vd ${ver.cls}"></i>`; }catch(e){}
+  caja.innerHTML = `<small>Vela ${cuando}</small>${vd}${txt}${g}`;
   caja.style.display = "block";
   // El recuadro se coloca junto a la vela tocada
   if (xDedo != null){
@@ -1520,11 +1525,13 @@ function calcVol(v){
   return {mov: med ? a / med : 1, atrPct: 100 * a / c[n-1], adx: adx == null ? 0 : adx, sube: diP >= diN, er};
 }
 // Estado de cada temporalidad y veredicto (el mismo para el panel del gráfico y los botones VOL de las listas)
-function volFilas(datos){
+function volFilas(datos, hasta){
   const T = (datos && datos.tf) || {}, out = [];
   for (const k of Object.keys(TF_NOM)){
     let v = T[k] || [];
     if (!v.length && (k === "1440" || k === "10080")) v = agrupaVelas(T["60"] || [], +k);
+    // Con «hasta» (UTC): solo las velas ya cerradas en ese momento (para el recuadro al tocar una vela)
+    if (hasta != null){ let lo = 0, hi = v.length; const lim = hasta - (+k) * 60; while (lo < hi){ const m = (lo + hi) >> 1; if (v[m][0] <= lim) lo = m + 1; else hi = m; } v = v.slice(Math.max(0, lo - 260), lo); }
     const r = calcVol(v.slice(-260)); if (!r) continue;
     let st = "a";
     if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)) st = "v";
@@ -4450,7 +4457,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.18-3";
+const APP_VERSION = "2026.12.18-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
