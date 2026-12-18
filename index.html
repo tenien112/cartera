@@ -199,6 +199,16 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gVerPos{position:absolute;right:4px;bottom:202px;z-index:7;font:700 13px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer;display:none}
 #gVerPos.on{background:#C9A2FF;color:#0E1A14;border-color:#C9A2FF}
 #gAuto.on{background:var(--oro);color:#0E1A14;border-color:var(--oro)}
+/* 18/12/2026: panel de VOLATILIDAD y FUERZA DE TENDENCIA por temporalidad (botón VOL) */
+#gVolB{position:absolute;right:4px;bottom:270px;z-index:8;font:700 11px "JetBrains Mono",monospace;width:40px;padding:5px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
+#gVolB.on{background:#F97316;color:#0E1A14;border-color:#F97316}
+#gVol{position:absolute;left:4px;bottom:34px;z-index:7;display:none;background:var(--velo);border:1px solid var(--line);border-radius:8px;padding:3px 5px;font:700 10px "JetBrains Mono",monospace;line-height:1.35;pointer-events:none}
+#gVol.on{display:block}
+#gVol table{border-collapse:collapse}#gVol td,#gVol th{padding:0 4px;text-align:right;white-space:nowrap}
+#gVol th{color:var(--mut);font-weight:400;font-size:9px}#gVol td:first-child,#gVol th:first-child{text-align:left}
+#gVol tr.act td{background:rgba(249,115,22,.22)}
+#gVol .v{color:#2FBF71}#gVol .a{color:#F5A623}#gVol .r{color:#E5484D}
+#gVol .res{font-size:10px;margin-top:2px;color:var(--mut);font-weight:400}#gVol .res b{color:inherit}
 /* 13/12/2026: líneas dibujadas a mano (horizontal, vertical y de punto a punto) */
 #gDib{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:hidden}
 #gDibB{position:absolute;right:4px;bottom:236px;z-index:8;font:700 14px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
@@ -551,7 +561,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt" title="Línea continua: último momento en que TODAS las temporalidades se pusieron en rojo (bajista) o verde (alcista)"></div><div id="gBot" title="Línea de puntos: última entrada del BOT MAYORÍA + MACD (roja en CORTO, verde en LARGO)"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><svg id="gDib"></svg><button id="gDibB" title="Dibujar líneas: horizontal, vertical o de un punto a otro">✏️</button><div id="gDibM"><button data-m="h" title="Línea horizontal: toca un punto">― Horiz.</button><button data-m="v" title="Línea vertical: toca un punto">│ Vert.</button><button data-m="t" title="Línea inclinada: toca un punto y luego otro">╱ Punto a punto</button><button data-m="x" title="Borrar una línea: tócala">🗑 Borrar</button><button data-m="todo" title="Borrar todas las líneas de este mercado">✖ Todas</button></div><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt" title="Línea continua: último momento en que TODAS las temporalidades se pusieron en rojo (bajista) o verde (alcista)"></div><div id="gBot" title="Línea de puntos: última entrada del BOT MAYORÍA + MACD (roja en CORTO, verde en LARGO)"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><svg id="gDib"></svg><button id="gDibB" title="Dibujar líneas: horizontal, vertical o de un punto a otro">✏️</button><div id="gDibM"><button data-m="h" title="Línea horizontal: toca un punto">― Horiz.</button><button data-m="v" title="Línea vertical: toca un punto">│ Vert.</button><button data-m="t" title="Línea inclinada: toca un punto y luego otro">╱ Punto a punto</button><button data-m="x" title="Borrar una línea: tócala">🗑 Borrar</button><button data-m="todo" title="Borrar todas las líneas de este mercado">✖ Todas</button></div><div id="gVol"></div><button id="gVolB" title="Panel de volatilidad y fuerza de tendencia por temporalidad">VOL</button><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1473,6 +1483,63 @@ function dibInicia(chart){
   });
 }
 
+// ---------- 18/12/2026: VOLATILIDAD y FUERZA DE TENDENCIA por temporalidad ----------
+// MOV = ATR(14) actual ÷ ATR medio de las últimas 100 velas (×1,0 = lo normal en ese mercado y temporalidad)
+// ATR% = tamaño medio de vela en % del precio · ADX(14) = fuerza de la tendencia (flecha: hacia dónde empuja, +DI/−DI)
+// ER = eficiencia de Kaufman (20 velas): 1 = va en línea recta, 0 = sube y baja sin avanzar
+function calcVol(v){
+  const n = v.length; if (n < 30) return null;
+  const P = 14, tr = [], dmP = [], dmN = [];
+  for (let i = 1; i < n; i++){
+    const h = v[i][2], l = v[i][3], cp = v[i-1][4], up = h - v[i-1][2], dn = v[i-1][3] - l;
+    tr.push(Math.max(h - l, Math.abs(h - cp), Math.abs(l - cp)));
+    dmP.push(up > dn && up > 0 ? up : 0); dmN.push(dn > up && dn > 0 ? dn : 0);
+  }
+  // Wilder
+  let atr = 0, sp = 0, sn = 0; const atrs = [], dxs = []; let adx = null, diP = 0, diN = 0;
+  for (let i = 0; i < tr.length; i++){
+    if (i < P){ atr += tr[i]; sp += dmP[i]; sn += dmN[i]; if (i === P - 1){ atrs.push(atr / P); } continue; }
+    atr = atr - atr / P + tr[i]; sp = sp - sp / P + dmP[i]; sn = sn - sn / P + dmN[i];
+    atrs.push(atr / P);
+    diP = atr ? 100 * sp / atr : 0; diN = atr ? 100 * sn / atr : 0;
+    const dx = diP + diN ? 100 * Math.abs(diP - diN) / (diP + diN) : 0; dxs.push(dx);
+    if (dxs.length === P) adx = dxs.reduce((a, b) => a + b, 0) / P;
+    else if (dxs.length > P) adx = (adx * (P - 1) + dx) / P;
+  }
+  const a = atrs[atrs.length - 1], ult = atrs.slice(-100), med = ult.reduce((x, y) => x + y, 0) / ult.length;
+  const c = v.map(x => x[4]), k = Math.min(20, n - 1);
+  let ruido = 0; for (let i = n - k; i < n; i++) ruido += Math.abs(c[i] - c[i-1]);
+  const er = ruido ? Math.abs(c[n-1] - c[n-1-k]) / ruido : 0;
+  return {mov: med ? a / med : 1, atrPct: 100 * a / c[n-1], adx: adx == null ? 0 : adx, sube: diP >= diN, er};
+}
+function pintaVol(){
+  const caja = $("gVol"), on = store("bolsa_vol") === true;
+  $("gVolB").classList.toggle("on", on); caja.classList.toggle("on", on);
+  if (!on || !G || !G.datos) return;
+  const T = G.datos.tf || {}, filas = []; let mueve = 0, parado = 0, total = 0, suben = 0, bajan = 0;
+  for (const k of Object.keys(TF_NOM)){
+    let v = T[k] || [];
+    if (!v.length && (k === "1440" || k === "10080")) v = agrupaVelas(T["60"] || [], +k);
+    const r = calcVol(v.slice(-260)); if (!r) continue;
+    total++;
+    const cM = r.mov >= 1.2 ? "v" : r.mov >= 0.8 ? "a" : "r";
+    const cA = r.adx >= 25 ? "v" : r.adx >= 20 ? "a" : "r";
+    const cE = r.er >= 0.4 ? "v" : r.er >= 0.2 ? "a" : "r";
+    let sem = "🟡";
+    if (r.mov >= 1 && (r.adx >= 25 || r.er >= 0.4)){ sem = "🟢"; mueve++; r.sube ? suben++ : bajan++; }
+    else if (r.mov < 0.8 && r.adx < 20){ sem = "🔴"; parado++; }
+    const dec = r.atrPct < 0.1 ? 3 : 2;
+    filas.push(`<tr class="${k === G.tf ? "act" : ""}"><td>${TF_NOM[k]}</td><td class="${cM}">×${r.mov.toFixed(2).replace(".", ",")}</td><td>${r.atrPct.toFixed(dec).replace(".", ",")}%</td><td class="${cA}">${Math.round(r.adx)}<span class="${r.sube ? "v" : "r"}">${r.sube ? "↑" : "↓"}</span></td><td class="${cE}">${r.er.toFixed(2).replace(".", ",")}</td><td>${sem}</td></tr>`);
+  }
+  if (!total){ caja.innerHTML = "Sin velas para calcular la volatilidad"; return; }
+  const dir = mueve ? (suben > bajan ? " · empuje ALCISTA ↑" : bajan > suben ? " · empuje BAJISTA ↓" : " · empuje mixto") : "";
+  const veredicto = mueve >= total / 2 ? '<b class="v">HAY MOVIMIENTO: buen momento para los robots</b>'
+    : parado >= total / 2 ? '<b class="r">MERCADO PARADO: los robots sufren</b>' : '<b class="a">MOVIMIENTO A MEDIAS</b>';
+  caja.innerHTML = `<table><tr><th>TF</th><th>MOV</th><th>ATR%</th><th>ADX</th><th>ER</th><th></th></tr>${filas.join("")}</table>`
+    + `<div class="res">🟢 ${mueve} · 🟡 ${total - mueve - parado} · 🔴 ${parado}${dir}<br>${veredicto}</div>`;
+}
+$("gVolB").onclick = () => { store("bolsa_vol", store("bolsa_vol") !== true); pintaVol(); };
+
 function agrupaVelas(h1, mins){
   const out = [], lunes = 4 * 86400;   // el 1/1/1970 fue jueves: las semanas empiezan en lunes
   for (const v of h1){
@@ -1751,6 +1818,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   G = {chart, serie, ultimo, iCambio: null, orig, dur: (+tf) * 60, tf, datos, cambio, titulo, tfsPedidas: tfs,
        tfs: (tfs && tfs.length) ? tfs : TF_DEF.filter(k => datos.radar && datos.radar[String(TF_MIN[k])])};
   marcasTendencia(velas);
+  try{ pintaVol(); }catch(e){}
   G.posSep = posSep; posSep(); requestAnimationFrame(posSep);   // separador velas / MACD
   pintaPL();
   // Al tocar o arrastrar el dedo sobre una vela: cómo estaba el radar en ese momento
@@ -3299,6 +3367,7 @@ const AYUDA = {
   "#abreCT": "Copia el nombre del mercado y abre cTrader: pégalo en su buscador.",
   "#hojaCerrar": "Cierra esta ventana sin abrir nada.",
   "#gCerrar": "Cierra el gráfico y vuelve a la lista, dejando marcado con una estrella este mercado.",
+  "#gVolB": "VOL: muestra u oculta el panel de volatilidad y fuerza de tendencia de cada temporalidad. MOV = movimiento actual frente a lo normal (×1,2 o más = se mueve más de lo habitual). ATR% = tamaño medio de vela. ADX = fuerza de la tendencia (25 o más = fuerte; flecha = hacia dónde). ER = limpieza de la tendencia (0,4 o más = va recta). 🟢 se mueve con tendencia · 🔴 parado.",
   "#gAuto": "AUTO: las velas se ajustan solas al alto de la pantalla. Quítalo para estirar o encoger el eje de precios a mano.",
   "#gZp": "Estira las velas en altura (más zoom vertical). También: pellizca con los dedos uno encima del otro.",
   "#gZm": "Encoge las velas en altura (menos zoom vertical). AUTO lo devuelve a su alto normal.",
@@ -4312,7 +4381,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.14-2";
+const APP_VERSION = "2026.12.18-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
