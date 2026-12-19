@@ -1775,7 +1775,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const m = calculaMACD(velas.map(v => v.close));
   const sM = {priceScaleId: "macd", priceFormat: {type: "price", precision: dec + 1, minMove: Math.pow(10, -(dec + 1))}, lastValueVisible: false, priceLineVisible: false};
   const hist = chart.addHistogramSeries(sM);
-  const lMacd = chart.addLineSeries({...sM, color: "#4DA3FF", lineWidth: 2, title: "MACD"});
+  const lMacd = chart.addLineSeries({...sM, color: "#4DA3FF", lineWidth: 2, title: "MACD " + TF_NOM[tf]});   // 19/12/2026: es el MACD de la temporalidad elegida y ahora lo dice
   const lSen = chart.addLineSeries({...sM, color: "#FF9F1C", lineWidth: 2, title: "Señal"});
   // 13/12/2026: línea del cero del MACD (el robot sale cuando la línea azul de SU temporalidad cruza el cero)
   lMacd.createPriceLine({price: 0, color: "#8A9A8F", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: ""});
@@ -1868,7 +1868,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "1"}));
     [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "m"}));
     franjas();
-    $("gMacd").textContent = {"2": "MACD ×2", "1": "MACD", "m": "MEDIO", "0": "MACD"}[modoM];
+    $("gMacd").textContent = {"2": "MACD ×2", "1": "MACD " + TF_NOM[tf], "m": "MEDIO", "0": "MACD"}[modoM];
     serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: on ? fM + 0.05 : 0.05}});
     $("gMacd").classList.toggle("on", on);
     posSep();
@@ -1884,7 +1884,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   ponMACD();
   $("gMacd").onclick = () => {
     modoM = {"2": "1", "1": "m", "m": "0", "0": "2"}[modoM]; store("bolsa_macd_modo", modoM); store("bolsa_macd", modoM !== "0"); ponMACD();
-    toast({"2": "Los dos MACD: normal y medio (" + nomMed + ")", "1": "Solo el MACD normal", "m": "Solo el MACD medio (" + nomMed + ")", "0": "MACD ocultos"}[modoM], 2200);
+    toast({"2": "Los dos MACD: el de " + TF_NOM[tf] + " y el medio (" + nomMed + ")", "1": "Solo el MACD de " + TF_NOM[tf], "m": "Solo el MACD medio (" + nomMed + ")", "0": "MACD ocultos"}[modoM], 2200);
   };
   // Botón AUTO (como en TradingView): ajusta el alto de las velas a lo que se ve. Se guarda la elección
   const pintaAuto = () => $("gAuto").classList.toggle("on", !!chart.priceScale("right").options().autoScale);
@@ -3497,7 +3497,7 @@ const AYUDA = {
   "#gHisB": "Historial: tus posiciones cerradas, con lo ganado o perdido. Pulsa una y se abre su gráfico.",
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
-  "#gMacd": "Cada toque cambia: los dos MACD (normal y medio de las temporalidades del radar) → solo el normal → solo el medio → ninguno.",
+  "#gMacd": "Cada toque cambia: los dos MACD (el de la temporalidad elegida arriba y el medio de las temporalidades del radar) → solo el de la temporalidad → solo el medio → ninguno.",
   "#gVerPos": "Quita o vuelve a poner en el gráfico tus posiciones abiertas (recuadros con CERRAR, líneas y marcas de entrada). Siguen abiertas; solo se ocultan.",
   "#gFict": "Muestra u oculta los textos de las operaciones ficticias del BOT MAYORÍA + MACD: entrada (LARGO o CORTO y su precio), salida (lo que se habría ganado o perdido) y la que sigue abierta. El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
