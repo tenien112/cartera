@@ -1931,7 +1931,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const ze = e => { if (pz && e.touches.length < 2){ pz = null; e.stopPropagation(); } };
   caja._zv = [["touchstart", zs], ["touchmove", zm], ["touchend", ze], ["touchcancel", ze]];
   caja._zv.forEach(([e, fn]) => caja.addEventListener(e, fn, {capture: true, passive: false}));
-  G = {chart, serie, ultimo, iCambio: null, orig, dur: (+tf) * 60, tf, datos, cambio, titulo, tfsPedidas: tfs,
+  G = {chart, serie, ultimo, iCambio: null, orig, dur: (+tf) * 60, tf, datos, cambio, titulo, tfsPedidas: tfs, selRadar,
        tfs: (tfs && tfs.length) ? tfs : TF_DEF.filter(k => datos.radar && datos.radar[String(TF_MIN[k])])};
   marcasTendencia(velas);
   try{ pintaVol(); }catch(e){}
@@ -2460,7 +2460,7 @@ $("pfGuarda").onclick = async () => {
   cierraPosF(); cierraCapa();
   toast("Posición guardada: " + merDe(sim)[1] + (posDir === "L" ? " LARGO" : " CORTO"), 3000);
   if (pantalla === "pPos") pintaPosiciones();
-  if (G && simGraf === sim) abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas);
+  if (G && simGraf === sim) abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas, G.selRadar);   // con su selector de radar (19/12/2026)
 };
 $("abrePos").onclick = () => {
   if (!elegido) return;
@@ -2709,7 +2709,7 @@ function rapida(dir, b){
   const l = posiciones(); l.push(p); l.sort((a, c) => c.hora - a.hora); guardaPos(l);
   if (navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
   toast((dir === "L" ? tL() : tC()) + " apuntado: lote " + String(lote).replace(".", ",") + " a " + fmtP(G.ultimo) + ". Lo tienes en MIS POSICIONES FICTICIAS.", 4000);
-  abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas);
+  abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas, G.selRadar);   // con su selector de radar (19/12/2026)
 }
 $("gLargo").onclick = function(){ rapida("L", this); };
 // Tamaño de 1 lote en XTB (unidades del activo), para estimar la ganancia o pérdida en dinero
@@ -2771,7 +2771,7 @@ function pintaPL(){
     const p = posiciones().find(x => x.id === b.closest(".pl").dataset.id); if (!p) return;
     if (!b.dataset.seguro){ b.dataset.seguro = 1; b.textContent = "¿SEGURO?"; setTimeout(() => { if (b.isConnected){ delete b.dataset.seguro; b.textContent = "CERRAR"; } }, 4000); return; }
     cierraPos(p, G.ultimo);
-    abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas);
+    abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas, G.selRadar);   // con su selector de radar (19/12/2026)
   });
 }
 // Cada minuto, con el gráfico abierto, vuelve a leer el último precio guardado y actualiza el recuadro
@@ -2792,7 +2792,7 @@ $("gCorto").onclick = function(){ rapida("C", this); };
 function verPos(){ return store("bolsa_ver_pos") !== false; }
 $("gVerPos").onclick = () => {
   store("bolsa_ver_pos", !verPos());
-  if (G && simGraf) abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas);
+  if (G && simGraf) abreGraf(simGraf, G.tf, G.cambio, G.titulo, G.tfsPedidas, G.selRadar);   // con su selector de radar (19/12/2026)
   toast(verPos() ? "📌 Posiciones a la vista" : "📌 Posiciones ocultas en el gráfico", 2000);
 };
 
@@ -2998,6 +2998,8 @@ const B_RADARES = [
   {n: "M5-M30-H1-H2-H4-H8", tfs: ["M5", "M30", "H1", "H2", "H4", "H8"]},
   {n: "M5-M30-H1-H2-H4-H8-D1-W1", tfs: ["M5", "M30", "H1", "H2", "H4", "H8", "D1", "W1"]},
   {n: "M30-H1-H2-H4-H8-D1-W1", tfs: ["M30", "H1", "H2", "H4", "H8", "D1", "W1"]},
+  {n: "M5-M30-H1-H2-H4-H8-D1", tfs: ["M5", "M30", "H1", "H2", "H4", "H8", "D1"]},
+  {n: "M30-H1-H2-H4-H8-D1", tfs: ["M30", "H1", "H2", "H4", "H8", "D1"]},
 ];
 const bRadarIdx = () => { const i = store("bolsa_radar_buscar"); return (i != null && B_RADARES[i]) ? +i : 1; };
 const B_CHIPS = ["ORO", "EUR/USD", "IBEX 35", "SANTANDER", "INDITEX", "APPLE", "NVIDIA", "S&P 500", "NASDAQ", "DAX", "BITCOIN", "PETRÓLEO"];
