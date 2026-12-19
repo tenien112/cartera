@@ -170,11 +170,11 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gMedEtq{position:absolute;left:62px;z-index:4;display:none;pointer-events:none;font-size:10px;line-height:1.2;opacity:.85;white-space:nowrap;background:transparent}
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 /* Separador entre velas y MACD: se arrastra arriba o abajo (03/12/2026) */
-#gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
-#gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed #9FB8C8}
+#gSep{position:absolute;left:0;height:30px;margin-top:-15px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
+#gSep::after{content:"";position:absolute;left:0;right:0;top:14px;height:0;border-top:1px dashed #9FB8C8}
 #gSep.on::after{border-top:2px solid #F6C453}   /* 19/12/2026: siempre visible, fina y discontinua; dorada mientras se arrastra */
-.gSepM{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}   /* separa un MACD de otro; se arrastra */
-.gSepM::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed #9FB8C8}
+.gSepM{position:absolute;left:0;height:30px;margin-top:-15px;z-index:6;cursor:ns-resize;touch-action:none;display:none}   /* separa un MACD de otro; se arrastra */
+.gSepM::after{content:"";position:absolute;left:0;right:0;top:14px;height:0;border-top:1px dashed #9FB8C8}
 .gSepM.on::after{border-top:2px solid #F6C453}
 #gUlt{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #2FBF71;pointer-events:none;z-index:4;display:none}
 #gUlt.n{border-left-color:#E5484D}
@@ -1886,7 +1886,9 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const sp = $("gSep"), caja = $("gCaja");
     ajustaZona();
     const me = $("gMedEtq");
-    caja.querySelectorAll(".gSepM").forEach(d => d.style.display = "none");
+    // 19/12/2026: solo se ocultan las que sobran (ocultar la que se está arrastrando cortaba el arrastre)
+    const nSep = $("gMacd").classList.contains("on") && G && G.chart === chart ? trozos().length - 1 : 0;
+    caja.querySelectorAll(".gSepM").forEach((d, j) => { if (j >= nSep) d.style.display = "none"; });
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
     // 19/12/2026: línea fina discontinua entre cada MACD y el siguiente
@@ -1898,13 +1900,15 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
       d.onpointerdown = ev => {
         ev.preventDefault(); ev.stopPropagation();
         const r = caja.getBoundingClientRect(), Hh = r.height - chart.timeScale().height(), A = tz[i - 1], B = tz[i], s2 = peso(A.k) + peso(B.k);
-        d.classList.add("on"); try{ d.setPointerCapture(ev.pointerId); }catch(e){}
-        d.onpointermove = e => {
+        d.classList.add("on");
+        const mv = e => {
+          e.preventDefault(); e.stopPropagation();
           const f = Math.min(B.b - 0.04, Math.max(A.a + 0.04, (e.clientY - r.top) / Hh - 0.006));
           pesos[A.k] = s2 * (f - A.a) / (B.b - A.a); pesos[B.k] = s2 - pesos[A.k];
           franjas(); posSep();
         };
-        d.onpointerup = d.onpointercancel = () => { d.classList.remove("on"); d.onpointermove = d.onpointerup = d.onpointercancel = null; store("bolsa_macd_pesos", pesos); };
+        const fin = () => { d.classList.remove("on"); window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", fin, true); window.removeEventListener("pointercancel", fin, true); store("bolsa_macd_pesos", pesos); };
+        window.addEventListener("pointermove", mv, {capture: true, passive: false}); window.addEventListener("pointerup", fin, true); window.addEventListener("pointercancel", fin, true);
       };
     }
     me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
@@ -4558,7 +4562,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.19-2";
+const APP_VERSION = "2026.12.19-3";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
