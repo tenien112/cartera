@@ -363,12 +363,14 @@ button.ico.girando::after{right:50%;margin-right:-9px}
 
 /* 19/12/2026: cabecera compacta: botones en una fila y debajo nombre, hora, precio, giro y radar en UNA sola línea horizontal (se desliza si no cabe) */
 #graf .cab{flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
-#graf h3#gTit{order:2;flex:1 1 100%;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;font-size:15px;scrollbar-width:none}
-#graf h3#gTit::-webkit-scrollbar{display:none}
+#graf h3#gTit{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;white-space:nowrap;min-width:0;font-size:15px}
 #graf h3#gTit>*{flex:none}
+#graf h3#gTit>#gFila{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#graf h3#gFila::-webkit-scrollbar,#gFila::-webkit-scrollbar{display:none}
+#gFila>*{flex:none}
 #graf h3#gTit small{display:inline;font-size:12px}
 #graf h3#gTit #gBusB{margin-left:0;font-size:.85em}
-#graf h3#gTit #gRadSel{display:inline-block;margin-top:0;font-size:11px;padding:1px 4px;max-width:none}
+#graf h3#gTit #gRadSel{display:block;margin-top:0;font-size:11px;padding:1px 4px;width:max-content;max-width:100%;box-sizing:border-box}
 #gOrig{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px;padding:2px 8px}
 </style>
 </head>
@@ -1713,7 +1715,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (!store("bolsa_llave")) { toast("Para ver el gráfico pon tu llave de GitHub en ⚙️", 4000); return; }
   fijaModoGraf($("graf").classList.contains("on"));
   $("graf").classList.add("on");
-  $("gTit").innerHTML = `<span id="gNom" title="Pulsa para buscar otro instrumento">${esc(titulo.replace(/ · [MHDW]\d*$/, "") + " · " + nombreTF(TF_NOM[tf] ? tf : "240"))}</span><button id="gBusB" title="Buscar otro instrumento y cargarlo en este gráfico" aria-label="Buscar otro instrumento">🔍</button>${fuenteGraf === "ctrader" ? ' <span style="font-size:.6em;background:#2F6FED;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle">cTrader</span>' : ""}<small id="gCamb">${cambio ? "📍 " + esc(cambio) : posiciones().some(p => p.sim === sim) ? "📌 Con tu posición dibujada" : "Sin hora de cambio en esta línea"}</small>`
+  $("gTit").innerHTML = `<span id="gFila"><span id="gNom" title="Pulsa para buscar otro instrumento">${esc(titulo.replace(/ · [MHDW]\d*$/, "") + " · " + nombreTF(TF_NOM[tf] ? tf : "240"))}</span><button id="gBusB" title="Buscar otro instrumento y cargarlo en este gráfico" aria-label="Buscar otro instrumento">🔍</button>${fuenteGraf === "ctrader" ? ' <span style="font-size:.6em;background:#2F6FED;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle">cTrader</span>' : ""}<small id="gCamb">${cambio ? "📍 " + esc(cambio) : posiciones().some(p => p.sim === sim) ? "📌 Con tu posición dibujada" : "Sin hora de cambio en esta línea"}</small></span>`
     + (selRadar ? `<select id="gRadSel" title="Radar con el que se calcula la línea amarilla">${selRadar.bot ? `<option value="-1"${selRadar.i < 0 ? " selected" : ""}>${esc(selRadar.bot.n)} (${selRadar.bot.tfs.join("-")})</option>` : ""}${B_RADARES.map((r, i) => `<option value="${i}"${i === selRadar.i ? " selected" : ""}>Radar ${esc(r.n)}</option>`).join("")}</select>` : "");
   if (selRadar) $("gRadSel").onchange = e => { if (+e.target.value >= 0) store("bolsa_radar_buscar", +e.target.value); selRadar.cambia(+e.target.value, tf); };
   $("gTfs").innerHTML = Object.keys(TF_NOM).map(k => `<button data-tf="${k}" class="${k === tf ? "on" : ""}">${TF_NOM[k]}</button>`).join("");
@@ -4572,7 +4574,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.19-4";
+const APP_VERSION = "2026.12.19-5";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
