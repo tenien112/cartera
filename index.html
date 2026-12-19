@@ -171,8 +171,9 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 /* Separador entre velas y MACD: se arrastra arriba o abajo (03/12/2026) */
 #gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
-#gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:transparent;transition:background .15s}
-#gSep.on::after{background:#F6C453}   /* invisible: solo se ve mientras se arrastra */
+#gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed rgba(200,215,205,.45)}
+#gSep.on::after{border-top:2px solid #F6C453}   /* 19/12/2026: siempre visible, fina y discontinua; dorada mientras se arrastra */
+.gSepM{position:absolute;left:0;height:0;border-top:1px dashed rgba(200,215,205,.45);pointer-events:none;z-index:6;display:none}   /* separa un MACD de otro */
 #gUlt{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #2FBF71;pointer-events:none;z-index:4;display:none}
 #gUlt.n{border-left-color:#E5484D}
 #gBot{position:absolute;top:0;bottom:0;width:0;border-left:2px dotted #2FBF71;pointer-events:none;z-index:4;display:none}
@@ -1876,8 +1877,16 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const sp = $("gSep"), caja = $("gCaja");
     ajustaZona();
     const me = $("gMedEtq");
+    caja.querySelectorAll(".gSepM").forEach(d => d.style.display = "none");
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
+    // 19/12/2026: línea fina discontinua entre cada MACD y el siguiente
+    const nV = ["n", "u", "m"].filter(x => modoM.includes(x)).length, hF = (fM - 0.02) / Math.max(1, nV), anchoS = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
+    for (let i = 1; i < nV; i++){
+      let d = caja.querySelectorAll(".gSepM")[i - 1];
+      if (!d){ d = document.createElement("div"); d.className = "gSepM"; caja.appendChild(d); }
+      d.style.top = Math.round(H * (1 - fM + i * hF + 0.005)) + "px"; d.style.width = anchoS; d.style.display = "block";
+    }
     me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
     me.style.display = modoM.includes("m") ? "block" : "none";
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
@@ -4529,7 +4538,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.18-5";
+const APP_VERSION = "2026.12.19-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
