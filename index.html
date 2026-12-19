@@ -2144,7 +2144,8 @@ function abreGrafElegido(){
   if (fv) fuenteGraf = "yahoo";
   const sim = fv ? fv.sim : simboloCT(e.tv), tfE = e.tf === "D" ? "1440" : e.tf === "W" ? "10080" : e.tf, tf0 = TF_NOM[tfE] ? tfE : "240", tit = (fv ? fv.par : simboloXTB(e.tv)) + " · " + nombreTF(tf0);
   // Desde un bot: selector con el propio bot (su hora de entrada y sus temporalidades) y todos los radares (03/12/2026)
-  const sel = e.bot ? {i: -1, bot: {n: e.bot, tfs: e.tfs}, cambia: async (k, t) => {
+  // 19/12/2026: también desde un radar (antes no salía el selector): la primera opción es el propio aviso
+  const sel = (e.bot || e.tfs.length) ? {i: -1, bot: {n: e.bot || "Aviso del radar", tfs: e.tfs}, cambia: async (k, t) => {
     if (k < 0){ abreGraf(sim, t, e.cambio, tit, e.tfs, {...sel, i: -1}); return; }
     let c = ""; try{ c = cambioBuscado(await leeVelas(sim), B_RADARES[k].tfs); }catch(x){}
     abreGraf(sim, t, c, tit, B_RADARES[k].tfs, {...sel, i: k});
