@@ -360,6 +360,16 @@ button.girando{position:relative;pointer-events:none;opacity:.85}
 button.girando::after{content:"";position:absolute;right:6px;top:50%;width:14px;height:14px;margin-top:-9px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
 button.ico.girando::after{right:50%;margin-right:-9px}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+/* 19/12/2026: cabecera compacta: botones en una fila y debajo nombre, hora, precio, giro y radar en UNA sola línea horizontal (se desliza si no cabe) */
+#graf .cab{flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+#graf h3#gTit{order:2;flex:1 1 100%;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;font-size:15px;scrollbar-width:none}
+#graf h3#gTit::-webkit-scrollbar{display:none}
+#graf h3#gTit>*{flex:none}
+#graf h3#gTit small{display:inline;font-size:12px}
+#graf h3#gTit #gBusB{margin-left:0;font-size:.85em}
+#graf h3#gTit #gRadSel{display:inline-block;margin-top:0;font-size:11px;padding:1px 4px;max-width:none}
+#gOrig{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -4562,7 +4572,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.19-3";
+const APP_VERSION = "2026.12.19-4";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
