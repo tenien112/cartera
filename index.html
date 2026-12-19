@@ -1273,12 +1273,12 @@ function marcasTendencia(velas){
     apunta(cuenta, {t, v: r.pct, m: "%"});
     return (r.pct >= 0 ? "+" : "−") + Math.abs(r.pct).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " %";
   };
-  const verFict = !grafIG && store("bolsa_fict") !== false;   // en los gráficos de IG, nada ficticio
-  $("gFict").classList.toggle("on", verFict); $("gFict").style.display = grafIG ? "none" : "";
+  const verFict = store("bolsa_fict") !== false;   // 19/12/2026: el botón € también en los gráficos de IG
+  $("gFict").classList.toggle("on", verFict); $("gFict").style.display = "";
   // vela del gráfico en la que cae una hora (UTC) del robot
   const oa = velas.map(v => G.orig.get(v.time));
   const enVela = t => { let a = 0, b = oa.length - 1, r = -1; while (a <= b){ const m = (a + b) >> 1; if (oa[m] <= t - 1){ r = m; a = m + 1; } else b = m - 1; } return r < 0 ? null : velas[r].time; };
-  const mk = [], pon = (m, txt) => { mk.push({...m, text: verFict ? txt : ""}); if (!grafIG) G.txtFict[m.id] = txt; };
+  const mk = [], pon = (m, txt) => { mk.push({...m, text: verFict ? txt : ""}); G.txtFict[m.id] = txt; };
   const entrada = o => {
     const tv = enVela(o.tEnt); if (tv == null) return null;
     const L = o.dir === "L";
@@ -1359,7 +1359,7 @@ $("gFict").onclick = () => {
 // Total ficticio de los tramos ALCISTA/BAJISTA que terminan dentro de lo que se ve en pantalla
 function pintaTotal(){
   const caja = $("gTot");
-  if (!ROBOT_VER || grafIG || !G || !G.tramos || (!G.tramos.length && !G.tramoAbierto)){ caja.style.display = "none"; return; }
+  if (!ROBOT_VER || !G || !G.tramos || (!G.tramos.length && !G.tramoAbierto)){ caja.style.display = "none"; return; }
   const r = G.chart.timeScale().getVisibleRange();
   if (!r){ caja.style.display = "none"; return; }
   const l = G.tramos.filter(x => x.t >= r.from && x.t <= r.to);
