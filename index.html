@@ -171,9 +171,11 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gCaja{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 /* Separador entre velas y MACD: se arrastra arriba o abajo (03/12/2026) */
 #gSep{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}
-#gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed rgba(200,215,205,.45)}
+#gSep::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed #9FB8C8}
 #gSep.on::after{border-top:2px solid #F6C453}   /* 19/12/2026: siempre visible, fina y discontinua; dorada mientras se arrastra */
-.gSepM{position:absolute;left:0;height:0;border-top:1px dashed rgba(200,215,205,.45);pointer-events:none;z-index:6;display:none}   /* separa un MACD de otro */
+.gSepM{position:absolute;left:0;height:14px;margin-top:-7px;z-index:6;cursor:ns-resize;touch-action:none;display:none}   /* separa un MACD de otro; se arrastra */
+.gSepM::after{content:"";position:absolute;left:0;right:0;top:6px;height:0;border-top:1px dashed #9FB8C8}
+.gSepM.on::after{border-top:2px solid #F6C453}
 #gUlt{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #2FBF71;pointer-events:none;z-index:4;display:none}
 #gUlt.n{border-left-color:#E5484D}
 #gBot{position:absolute;top:0;bottom:0;width:0;border-left:2px dotted #2FBF71;pointer-events:none;z-index:4;display:none}
@@ -1854,10 +1856,17 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (!MODOS.includes(modoM)) modoM = modoM.replace("u", "");
   if (!MODOS.includes(modoM)) modoM = "nm";
   const nomModo = {n: "MACD " + TF_NOM[tf], u: "MACD " + nomU + " (última que cambió)", m: "MACD medio (" + nomMed + ")"};
+  // 19/12/2026: cada MACD tiene su propio alto (peso), que se cambia arrastrando la línea que lo separa del siguiente; se guarda
+  let pesos = store("bolsa_macd_pesos"); if (!pesos || typeof pesos !== "object") pesos = {};
+  const peso = k => (pesos[k] > 0.05 ? pesos[k] : 1);
+  const trozos = () => {
+    const vis = [["macd", "n"], ["macdu", "u"], ["macdm", "m"]].filter(x => modoM.includes(x[1])), tot = vis.reduce((a, x) => a + peso(x[1]), 0) || 1;
+    let acc = 0;
+    return vis.map(([id, k]) => { const a = 1 - fM + acc / tot * (fM - 0.02); acc += peso(k); return {id, k, a, b: 1 - fM + acc / tot * (fM - 0.02)}; });
+  };
   const franjas = () => {
-    const vis = [["macd", "n"], ["macdu", "u"], ["macdm", "m"]].filter(x => modoM.includes(x[1])), h = (fM - 0.02) / Math.max(1, vis.length);
     ["macd", "macdu", "macdm"].forEach(id => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}}));
-    vis.forEach(([id], i) => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM + i * h + (i ? 0.01 : 0), bottom: Math.max(0.02, fM - (i + 1) * h)}}));
+    trozos().forEach((t, i) => chart.priceScale(t.id).applyOptions({scaleMargins: {top: t.a + (i ? 0.012 : 0), bottom: Math.max(0.02, 1 - t.b + 0.004)}}));
   };
   // 12/12/2026: lo que cae por debajo del separador (franja del MACD) no se pinta como precio: ni números del eje
   // ni líneas de giro. Y si no se ve la última vela, se quita la etiqueta del último precio (enseñaba el de la vela visible)
@@ -1881,11 +1890,22 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
     // 19/12/2026: línea fina discontinua entre cada MACD y el siguiente
-    const nV = ["n", "u", "m"].filter(x => modoM.includes(x)).length, hF = (fM - 0.02) / Math.max(1, nV), anchoS = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
-    for (let i = 1; i < nV; i++){
+    const tz = trozos(), anchoS = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
+    for (let i = 1; i < tz.length; i++){
       let d = caja.querySelectorAll(".gSepM")[i - 1];
-      if (!d){ d = document.createElement("div"); d.className = "gSepM"; caja.appendChild(d); }
-      d.style.top = Math.round(H * (1 - fM + i * hF + 0.005)) + "px"; d.style.width = anchoS; d.style.display = "block";
+      if (!d){ d = document.createElement("div"); d.className = "gSepM"; d.title = "Arrastra arriba o abajo para repartir el alto entre los MACD"; caja.appendChild(d); }
+      d.style.top = Math.round(H * (tz[i].a + 0.006)) + "px"; d.style.width = anchoS; d.style.display = "block";
+      d.onpointerdown = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const r = caja.getBoundingClientRect(), Hh = r.height - chart.timeScale().height(), A = tz[i - 1], B = tz[i], s2 = peso(A.k) + peso(B.k);
+        d.classList.add("on"); try{ d.setPointerCapture(ev.pointerId); }catch(e){}
+        d.onpointermove = e => {
+          const f = Math.min(B.b - 0.04, Math.max(A.a + 0.04, (e.clientY - r.top) / Hh - 0.006));
+          pesos[A.k] = s2 * (f - A.a) / (B.b - A.a); pesos[B.k] = s2 - pesos[A.k];
+          franjas(); posSep();
+        };
+        d.onpointerup = d.onpointercancel = () => { d.classList.remove("on"); d.onpointermove = d.onpointerup = d.onpointercancel = null; store("bolsa_macd_pesos", pesos); };
+      };
     }
     me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
     me.style.display = modoM.includes("m") ? "block" : "none";
@@ -4538,7 +4558,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.19-1";
+const APP_VERSION = "2026.12.19-2";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
