@@ -1800,6 +1800,27 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const n5 = porTF.length;
     med.macd.push(ok ? sm / n5 : null); med.sen.push(ok ? ss / n5 : null); med.h.push(ok ? sh / n5 : null);
   }
+  // 19/12/2026: tercer MACD = el de la ÚLTIMA temporalidad del radar que ha cambiado de signo (si empatan, la más corta),
+  // igual que la «última temporalidad cambiada» del BOT MAYORÍA + MACD. Cada vela usa la última vela YA CERRADA de esa temporalidad
+  const topeU = datos.actualizado || Infinity;
+  let kU = -1, dU = -Infinity;
+  TFM.forEach((k, j) => { const r = estadoEn((datos.radar || {})[k], topeU); if (r && r.d > dU){ dU = r.d; kU = j; } });
+  const nomU = kU >= 0 ? TF_NOM[TFM[kU]] : "";
+  const mU = {macd: [], sen: [], h: []};
+  if (kU >= 0){
+    const p = porTF[kU]; let iu = -1;
+    for (const v of velas){
+      const fin = orig.get(v.time) + (+tf) * 60;
+      while (iu + 1 < p.t.length && p.t[iu + 1] + p.k <= fin) iu++;
+      const ok = iu >= 0 && p.m.macd[iu] != null && p.m.sen[iu] != null;
+      mU.macd.push(ok ? p.m.macd[iu] : null); mU.sen.push(ok ? p.m.sen[iu] : null); mU.h.push(ok ? p.m.h[iu] : null);
+    }
+  }
+  const sMU = {...sM, priceScaleId: "macdu"};
+  const histU = chart.addHistogramSeries(sMU);
+  const lMacdU = chart.addLineSeries({...sMU, color: "#2DD4BF", lineWidth: 2, title: nomU ? "MACD " + nomU + " (última)" : ""});
+  const lSenU = chart.addLineSeries({...sMU, color: "#F472B6", lineWidth: 1, title: ""});
+  lMacdU.createPriceLine({price: 0, color: "#8A9A8F", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: ""});
   const sMM = {...sM, priceScaleId: "macdm"};
   const histM = chart.addHistogramSeries(sMM);
   const lMacdM = chart.addLineSeries({...sMM, color: "#B57BFF", lineWidth: 2, title: ""});
@@ -1818,18 +1839,24 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     color: x >= 0 ? (k && med.h[k-1] != null && x < med.h[k-1] ? "#1F7A4A" : "#2FBF71") : (k && med.h[k-1] != null && x > med.h[k-1] ? "#8E2E31" : "#E5484D")})));
   lMacdM.setData(pts(med.macd, (x, k, t) => ({time: t, value: x})));
   lSenM.setData(pts(med.sen, (x, k, t) => ({time: t, value: x})));
+  histU.setData(pts(mU.h, (x, k) => ({time: velas[k].time, value: x,
+    color: x >= 0 ? (k && mU.h[k-1] != null && x < mU.h[k-1] ? "#1F7A4A" : "#2FBF71") : (k && mU.h[k-1] != null && x > mU.h[k-1] ? "#8E2E31" : "#E5484D")})));
+  lMacdU.setData(pts(mU.macd, (x, k, t) => ({time: t, value: x})));
+  lSenU.setData(pts(mU.sen, (x, k, t) => ({time: t, value: x})));
+  chart.priceScale("macdu").applyOptions({borderColor: "#2A4234"});
   chart.priceScale("macdm").applyOptions({borderColor: "#2A4234"});
-  // Modo del botón MACD: "2" los dos, "1" solo el normal, "m" solo el medio, "0" ninguno (se guarda)
-  let modoM = store("bolsa_macd_modo"); if (!["2", "1", "m", "0"].includes(modoM)) modoM = store("bolsa_macd") === false ? "0" : "2";
+  // Modo del botón MACD (19/12/2026): letras de los que se ven: "n" el de la temporalidad del gráfico, "u" el de la última
+  // temporalidad del radar que cambió, "m" el medio. "" = ninguno. Se guarda; el modo antiguo ("2", "1", "m", "0") se traduce
+  const MODOS = ["num", "nm", "nu", "um", "n", "u", "m", ""].filter(x => kU >= 0 || !x.includes("u"));
+  let modoM = store("bolsa_macd_modo3");
+  if (typeof modoM !== "string"){ const v = store("bolsa_macd_modo"); modoM = {"2": "num", "1": "n", "m": "m", "0": ""}[v] ?? (store("bolsa_macd") === false ? "" : "num"); }
+  if (!MODOS.includes(modoM)) modoM = modoM.replace("u", "");
+  if (!MODOS.includes(modoM)) modoM = "nm";
+  const nomModo = {n: "MACD " + TF_NOM[tf], u: "MACD " + nomU + " (última que cambió)", m: "MACD medio (" + nomMed + ")"};
   const franjas = () => {
-    const a = modoM === "2" || modoM === "1", b = modoM === "2" || modoM === "m";
-    if (a && b){
-      chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: fM / 2 + 0.01}});
-      chart.priceScale("macdm").applyOptions({scaleMargins: {top: 1 - fM / 2 + 0.01, bottom: 0.02}});
-    } else {
-      chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
-      chart.priceScale("macdm").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}});
-    }
+    const vis = [["macd", "n"], ["macdu", "u"], ["macdm", "m"]].filter(x => modoM.includes(x[1])), h = (fM - 0.02) / Math.max(1, vis.length);
+    ["macd", "macdu", "macdm"].forEach(id => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}}));
+    vis.forEach(([id], i) => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM + i * h + (i ? 0.01 : 0), bottom: Math.max(0.02, fM - (i + 1) * h)}}));
   };
   // 12/12/2026: lo que cae por debajo del separador (franja del MACD) no se pinta como precio: ni números del eje
   // ni líneas de giro. Y si no se ve la última vela, se quita la etiqueta del último precio (enseñaba el de la vela visible)
@@ -1852,7 +1879,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
     me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
-    me.style.display = (modoM === "2" || modoM === "m") ? "block" : "none";
+    me.style.display = modoM.includes("m") ? "block" : "none";
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
     sp.style.width = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
     sp.style.display = "block";
@@ -1864,11 +1891,12 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     posSep();
   };
   const ponMACD = () => {
-    const on = modoM !== "0";
-    [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "1"}));
-    [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM === "2" || modoM === "m"}));
+    const on = modoM !== "";
+    [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM.includes("n")}));
+    [histU, lMacdU, lSenU].forEach(x => x.applyOptions({visible: modoM.includes("u")}));
+    [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM.includes("m")}));
     franjas();
-    $("gMacd").textContent = {"2": "MACD ×2", "1": "MACD " + TF_NOM[tf], "m": "MEDIO", "0": "MACD"}[modoM];
+    $("gMacd").textContent = modoM.length > 1 ? "MACD ×" + modoM.length : {n: "MACD " + TF_NOM[tf], u: "MACD " + nomU, m: "MEDIO", "": "MACD"}[modoM];
     serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: on ? fM + 0.05 : 0.05}});
     $("gMacd").classList.toggle("on", on);
     posSep();
@@ -1883,8 +1911,8 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   if (!window.gSepRO){ window.gSepRO = new ResizeObserver(() => { try{ G && G.posSep && G.posSep(); }catch(e){} }); window.gSepRO.observe($("gCaja")); }
   ponMACD();
   $("gMacd").onclick = () => {
-    modoM = {"2": "1", "1": "m", "m": "0", "0": "2"}[modoM]; store("bolsa_macd_modo", modoM); store("bolsa_macd", modoM !== "0"); ponMACD();
-    toast({"2": "Los dos MACD: el de " + TF_NOM[tf] + " y el medio (" + nomMed + ")", "1": "Solo el MACD de " + TF_NOM[tf], "m": "Solo el MACD medio (" + nomMed + ")", "0": "MACD ocultos"}[modoM], 2200);
+    modoM = MODOS[(MODOS.indexOf(modoM) + 1) % MODOS.length]; store("bolsa_macd_modo3", modoM); store("bolsa_macd", modoM !== ""); ponMACD();
+    toast(modoM ? [...modoM].map(c => nomModo[c]).join(" · ") : "MACD ocultos", 2600);
   };
   // Botón AUTO (como en TradingView): ajusta el alto de las velas a lo que se ve. Se guarda la elección
   const pintaAuto = () => $("gAuto").classList.toggle("on", !!chart.priceScale("right").options().autoScale);
@@ -3497,7 +3525,7 @@ const AYUDA = {
   "#gHisB": "Historial: tus posiciones cerradas, con lo ganado o perdido. Pulsa una y se abre su gráfico.",
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
-  "#gMacd": "Cada toque cambia: los dos MACD (el de la temporalidad elegida arriba y el medio de las temporalidades del radar) → solo el de la temporalidad → solo el medio → ninguno.",
+  "#gMacd": "Tres MACD: el de la temporalidad elegida arriba, el de la última temporalidad del radar que cambió y el medio de las temporalidades del radar. Cada toque pasa por todas las combinaciones: los tres → de dos en dos → de uno en uno → ninguno.",
   "#gVerPos": "Quita o vuelve a poner en el gráfico tus posiciones abiertas (recuadros con CERRAR, líneas y marcas de entrada). Siguen abiertas; solo se ocultan.",
   "#gFict": "Muestra u oculta los textos de las operaciones ficticias del BOT MAYORÍA + MACD: entrada (LARGO o CORTO y su precio), salida (lo que se habría ganado o perdido) y la que sigue abierta. El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
