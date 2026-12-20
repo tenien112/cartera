@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T13:29:32+01:00",
+ "actualizado": "2026-12-20T19:32:01+01:00",
  "nota": "",
  "ganar": [
   {
@@ -19,8 +19,8 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2026-12-20",
    "tipo": "prob",
-   "pp": 97.2,
-   "psoe": 0.3,
+   "pp": 97.5,
+   "psoe": 0.2,
    "vox": 0.1,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
   },
@@ -278,8 +278,8 @@
    "fecha": "2026-12-20",
    "gan_pp": 99.2,
    "gan_psoe": 0.8,
-   "gob_pp": 98.1,
-   "gob_psoe": 0.6
+   "gob_pp": 98.2,
+   "gob_psoe": 0.5
   }
  ]
 }
