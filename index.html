@@ -569,7 +569,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <p class="sub" id="llaveEstado"></p>
 </section>
 
-<footer>BOLSA-LORENZITO · by Lorenzo<br>© <span id="year">2026</span> Lorenzo Moreno Villalba. Todos los derechos reservados.</footer>
+<footer>BOLSA-LORENZITO · by Lorenzo<br>© <span id="year">2026</span> Lorenzo Moreno Villalba. Todos los derechos reservados.<br><span id="verPie"></span></footer>
 <div id="hoja">
   <div class="caj">
     <h3 id="hojaTit"></h3>
@@ -4617,7 +4617,9 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.22-1";
+const APP_VERSION = "2026.12.22-2";
+// Pie: versión y fecha de la última actualización (la fecha sale de APP_VERSION, no hay que tocarla aparte)
+{ const f = APP_VERSION.split("-")[0].split("."); $("verPie").textContent = `Versión ${APP_VERSION} · Actualizada el ${f[2]}/${f[1]}/${f[0]}`; }
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
