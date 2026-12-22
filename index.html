@@ -1046,25 +1046,26 @@ function esperaVelasNuevas(sim, actualizado, seq, redibuja){
 // 23/11/2026: los radares ya no se ejecutan solos, así que el gráfico pide él mismo velas nuevas a GitHub
 // (velas.yml) si las guardadas tienen más de 5 min, y con el gráfico abierto y a la vista repite cada 10 min.
 // 13/12/2026: antes 3 y 5 min; así se gastan menos minutos de GitHub (Lorenzo)
-let velasPedidas = 0, refrescoT = null, rangoPrevio = null;
+// 22/12/2026: ahora 10 y 15 min, y nunca dos descargas en menos de 10 min (aunque se recargue la app)
+let velasPedidas = +store("bolsa_velas_pedidas") || 0, refrescoT = null, rangoPrevio = null;
 async function pideVelas(){
-  if (Date.now() - velasPedidas < 150000) return true;   // ya pedidas hace nada: solo hay que esperarlas
+  if (Date.now() - velasPedidas < 600000) return true;   // ya pedidas hace nada: solo hay que esperarlas
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/velas.yml/dispatches`, {
     method:"POST", headers:{Authorization:"Bearer " + store("bolsa_llave"), Accept:"application/vnd.github+json", "Content-Type":"application/json"},
     body: JSON.stringify({ref:"main"})});
   if (!r.ok) return false;
-  velasPedidas = Date.now(); return true;
+  velasPedidas = Date.now(); store("bolsa_velas_pedidas", velasPedidas); return true;
 }
 function refrescaVelas(sim, actualizado, seq, redibuja){
   clearTimeout(refrescoT);
   if (/^B_/.test(sim) && !favoritos().some(x => x.sim === sim)) return;   // valores buscados que no son favoritos: velas.yml no los descarga
   const vivo = () => seq === grafSeq && $("graf").classList.contains("on");
   const espera = ms => { refrescoT = setTimeout(() => { if (vivo()) refrescaVelas(sim, actualizado, seq, redibuja); }, ms); };
-  if (Date.now() / 1000 - (actualizado || 0) < 300) return espera(10 * 60000);
+  if (Date.now() / 1000 - (actualizado || 0) < 600) return espera(15 * 60000);
   if (document.visibilityState !== "visible") return espera(30000);
   pideVelas().then(ok => {
     if (!vivo()) return;
-    if (!ok) return espera(10 * 60000);
+    if (!ok) return espera(15 * 60000);
     const n = $("gNota"); if (n && !/Actualizando velas/.test(n.textContent)) n.textContent += " 🔄 Actualizando velas…";
     let intentos = 0;
     const prueba = async () => {
@@ -1079,11 +1080,20 @@ function refrescaVelas(sim, actualizado, seq, redibuja){
           toast("Velas actualizadas", 1500); redibuja(); return;
         }
       }catch(e){}
+      if (intentos % 4 === 0){
+        const f = await falloArranque("velas.yml", Math.floor(velasPedidas / 1000));
+        if (!vivo()) return;
+        if (f){
+          velasPedidas = 0; store("bolsa_velas_pedidas", 0);
+          const n = $("gNota"); if (n) n.textContent = n.textContent.replace(/ ?🔄 Actualizando velas…/, "") + " ⚠️ Velas sin actualizar: " + (f.arranque ? "GitHub no arranca (revisa pago o minutos)." : "ha fallado la descarga.");
+          return espera(15 * 60000);
+        }
+      }
       if (++intentos < 16) refrescoT = setTimeout(prueba, 15000);
-      else espera(10 * 60000);
+      else espera(15 * 60000);
     };
     refrescoT = setTimeout(prueba, 45000);
-  }).catch(() => vivo() && espera(10 * 60000));
+  }).catch(() => vivo() && espera(15 * 60000));
 }
 // --- Historial largo de cTrader (rama «historial» de forex-alertas, se actualiza una vez al día) ---
 // Se carga en segundo plano al abrir un gráfico y se une por delante de las velas recientes.
@@ -2297,16 +2307,31 @@ async function pintaGuardado(v){
   }
 }
 
-// ¿GitHub no ha podido arrancar el vigilante? (sin minutos gratis o fallo al arrancar)
-const MSG_MIN = "GitHub no ha podido arrancarlo: sin minutos de GitHub Actions (o fallo al arrancar). Prueba más tarde.";
+// ¿Ha fallado en GitHub? Devuelve null si va bien, o {arranque, msg} con el motivo.
+// 22/12/2026: sin minutos o con un pago fallido GitHub no da "startup_failure" sino "failure" con un trabajo sin pasos.
+const MSG_MIN = 'GitHub no lo ha arrancado: pago fallido o minutos del mes agotados. No es cola, no hace falta esperar. <a href="https://github.com/settings/billing" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Ver facturación de GitHub</a>';
+const MSG_FALLO = "Ha arrancado en GitHub, pero ha fallado a medias. Prueba otra vez; si se repite, díselo a Claude.";
+const ghEstado = {};   // último estado visto de cada workflow (queued, in_progress…)
 async function falloArranque(wf, t0){
   try{
-    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/runs?per_page=5&t=${Date.now()}`, {headers:{Authorization:"Bearer " + store("bolsa_llave"), Accept:"application/vnd.github+json"}, cache:"no-store"});
-    if (!r.ok) return false;
-    const j = await r.json();
-    return (j.workflow_runs || []).some(x => Date.parse(x.created_at)/1000 >= t0 - 30 && x.conclusion === "startup_failure");
-  }catch(e){ return false; }
+    const op = {headers:{Authorization:"Bearer " + store("bolsa_llave"), Accept:"application/vnd.github+json"}, cache:"no-store"};
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/runs?per_page=5&t=${Date.now()}`, op);
+    if (!r.ok) return null;
+    const x = ((await r.json()).workflow_runs || []).find(x => Date.parse(x.created_at)/1000 >= t0 - 30);   // la más reciente
+    ghEstado[wf] = x ? x.status : "";
+    if (!x) return null;
+    if (x.conclusion === "startup_failure") return {arranque: true, msg: MSG_MIN};
+    if (x.conclusion !== "failure" && x.conclusion !== "timed_out") return null;
+    let arranque = false;
+    try{
+      const j = await (await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${x.id}/jobs?t=${Date.now()}`, op)).json();
+      arranque = !!(j.jobs && j.jobs.length) && j.jobs.every(t => !(t.steps || []).length);
+    }catch(e){}
+    if (arranque){ velasPedidas = 0; store("bolsa_velas_pedidas", 0); }   // tampoco habrán salido las velas: que se puedan volver a pedir
+    return {arranque, msg: arranque ? MSG_MIN : MSG_FALLO};
+  }catch(e){ return null; }
 }
+const avisoLento = (s, ...wfs) => s <= 150 ? "" : wfs.some(w => ghEstado[w] === "queued") ? " · GitHub va con cola, sigo esperando" : " · Está tardando más de lo normal, sigo esperando";
 
 async function disparar(wf){
   await Promise.race([sincFavs(), new Promise(r => setTimeout(r, 8000))]);   // los radares leen tus favoritos: que estén al día
@@ -2334,7 +2359,7 @@ async function lanzar(v){
   const inicio = Date.now();
   reloj = setInterval(() => {
     const s = Math.round((Date.now() - inicio)/1000);
-    const extra = s > 150 ? " · GitHub va con cola, sigo esperando" : "";
+    const extra = avisoLento(s, v.wf);
     estado(`Ejecutando en GitHub… ${s} s (suele tardar 1-2 min)${extra}`);
   }, 1000);
   let nRev = 0;
@@ -2353,7 +2378,11 @@ async function lanzar(v){
         }
       }
     }catch(e){}
-    if (++nRev % 3 === 0 && await falloArranque(v.wf, t0)){ parar(); estado(MSG_MIN, "mal"); $("resRepetir").hidden = false; return; }
+    if (++nRev % 3 === 0){
+      const f = await falloArranque(v.wf, t0);
+      if (actual !== v) return;
+      if (f){ parar(); estado(f.msg, "mal"); $("resRepetir").hidden = false; return; }
+    }
     if (Date.now() - inicio > 6*60*1000){ parar(); estado("No ha llegado respuesta en 6 minutos. Prueba otra vez.", "mal"); $("resRepetir").hidden = false; }
   };
   sondeo = setInterval(revisar, 5000);
@@ -2422,7 +2451,7 @@ async function comunes(vr){
   if (!store("bolsa_llave")){ estado2("Esto es con lo último guardado. Para comprobarlo al momento, pon tu llave en ⚙️", "mal"); return; }
   const t0 = Math.floor(Date.now()/1000) - 5;
   estado2("Ejecutando el radar y el bot…");
-  try{ await Promise.all([disparar(V_RADAR.wf), disparar(V_BOT.wf)]); }
+  try{ await Promise.all([disparar(V_RADAR.wf), disparar(V_BOT.wf)]); pideVelas().catch(() => {}); }
   catch(e){
     estado2(e.message === "llave" ? "GitHub no acepta la llave guardada. Ponla otra vez en ⚙️" : "No se pudo ejecutar: " + e.message, "mal");
     $("comRepetir").hidden = false; return;
@@ -2430,7 +2459,7 @@ async function comunes(vr){
   const inicio = Date.now();
   reloj = setInterval(() => {
     const s = Math.round((Date.now() - inicio)/1000);
-    estado2(`Ejecutando el radar y el bot en GitHub… ${s} s (suele tardar 1-2 min)${s > 150 ? " · GitHub va con cola, sigo esperando" : ""}`);
+    estado2(`Ejecutando el radar y el bot en GitHub… ${s} s (suele tardar 1-2 min)${avisoLento(s, V_RADAR.wf, V_BOT.wf)}`);
   }, 1000);
   let nRev2 = 0;
   sondeo = setInterval(async () => {
@@ -2448,7 +2477,11 @@ async function comunes(vr){
         return;
       }
     }catch(e){}
-    if (++nRev2 % 3 === 0 && (await falloArranque(V_RADAR.wf, t0) || await falloArranque(V_BOT.wf, t0))){ parar(); estado2(MSG_MIN, "mal"); $("comRepetir").hidden = false; return; }
+    if (++nRev2 % 3 === 0){
+      const f = await falloArranque(V_RADAR.wf, t0) || await falloArranque(V_BOT.wf, t0);
+      if (actual !== "comunes") return;
+      if (f){ parar(); estado2(f.msg, "mal"); $("comRepetir").hidden = false; return; }
+    }
     if (Date.now() - inicio > 6*60*1000){ parar(); estado2("No ha llegado respuesta en 6 minutos. Prueba otra vez.", "mal"); $("comRepetir").hidden = false; }
   }, 5000);
 }
@@ -3026,8 +3059,9 @@ async function comunesTodo(){
   estado3(`Ejecutando los ${lista.length} vigilantes a la vez…`);
   const lanzados = (await Promise.all(lista.map(v => disparar(v.wf).then(() => v).catch(() => null)))).filter(Boolean);
   if (!lanzados.length){ estado3("No se ha podido ejecutar ninguno: revisa la llave en ⚙️", "mal"); $("todoRepetir").hidden = false; return; }
+  pideVelas().catch(() => {});
   const inicio = Date.now();
-  let llegados = 0;
+  let llegados = 0, nRev3 = 0;
   reloj = setInterval(() => {
     const s = Math.round((Date.now() - inicio)/1000);
     estado3(`Ejecutando en GitHub… ${llegados} de ${lanzados.length} recibidos · ${s} s (suele tardar 1-2 min)`);
@@ -3049,6 +3083,11 @@ async function comunesTodo(){
         if (navigator.vibrate) navigator.vibrate(80); return;
       }
     }catch(e){}
+    if (!llegados && ++nRev3 % 3 === 0){
+      const f = await falloArranque(lanzados[0].wf, t0);
+      if (actual !== "todo") return;
+      if (f && f.arranque){ parar(); estado3(f.msg, "mal"); $("todoRepetir").hidden = false; return; }
+    }
     if (Date.now() - inicio > 5*60*1000){ parar(); estado3(`Han contestado ${llegados} de ${lanzados.length} en 5 minutos. Lo que falta va con lo último guardado.`, "mal"); $("todoRepetir").hidden = false; }
   }, 5000);
 }
@@ -3370,6 +3409,7 @@ async function descargar(ticker, nombre, libre){
   try{ await dispara("buscar.yml", {q: ticker ? "=" + ticker : libre, id}); }catch(e){ if (genD === bGen) bEstado(errLlave(e), "mal"); return; }
   if (genD !== bGen) return;
   const inicio = Date.now(), gen = bGen;
+  let nRevB = 0;
   clearInterval(bSondeo); clearInterval(bReloj);
   bReloj = setInterval(() => bEstado(`Descargando velas de ${quien}… ${Math.round((Date.now() - inicio) / 1000)} s (unos 40 s)`), 1000);
   bSondeo = setInterval(async () => {
@@ -3395,6 +3435,9 @@ async function descargar(ticker, nombre, libre){
         bIGpend = null; grafPend = "ig";
       }
       abreBuscado(b, true);
+    } else if (++nRevB % 5 === 0 && (r = await falloArranque("buscar.yml", inicio / 1000 - 5))){
+      if (gen !== bGen) return;
+      bParar(); bEstado(r.msg.replace(/<[^>]+>.*$/, ""), "mal");
     } else if (Date.now() - inicio > 5 * 60 * 1000){ bParar(); bEstado("No ha llegado respuesta en 5 minutos. Prueba otra vez.", "mal"); }
   }, 3000);
 }
@@ -4574,7 +4617,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.19-5";
+const APP_VERSION = "2026.12.22-1";
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
 (function avisoVisita(){
   try{
