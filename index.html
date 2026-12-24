@@ -147,7 +147,7 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #graf.limpio .cab{justify-content:flex-end}
 #graf.limpio #gOrig,#graf.limpio #gPosL,#graf.limpio #gOp,#graf.limpio #gTk,#graf.limpio #gIG,#graf.limpio #gNota,#graf.limpio #gBus,
 #graf.limpio #gPL,#graf.limpio #gTot,#graf.limpio #gUlt,#graf.limpio #gBot,#graf.limpio #gLinea,#graf.limpio #gDib,#graf.limpio #gDibB,#graf.limpio #gDibM,
-#graf.limpio #gVol,#graf.limpio #gVolB,#graf.limpio #gAuto,#graf.limpio #gMacd,#graf.limpio #gVerPos,#graf.limpio #gFict,#graf.limpio #gZp,#graf.limpio #gZm{display:none!important}
+#graf.limpio #gVol,#graf.limpio #gVolB,#graf.limpio #gAuto,#graf.limpio #gMacd,#graf.limpio #gEsto,#graf.limpio #gVerPos,#graf.limpio #gFict,#graf.limpio #gZp,#graf.limpio #gZm{display:none!important}
 #gSolo.on{background:var(--oro);color:#0E1A14}
 #ctxM{position:fixed;z-index:60;display:flex;align-items:center;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--oro);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45);font:700 12px Archivo,sans-serif;color:var(--txt)}
 #ctxM button{min-width:32px;height:34px;padding:0 8px;white-space:nowrap;border:0;border-radius:7px;font:900 13px Archivo,sans-serif;cursor:pointer;color:#fff}
@@ -202,6 +202,10 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gAuto{position:absolute;right:4px;bottom:32px;z-index:7;font:700 12px "JetBrains Mono",monospace;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
 #gMacd{position:absolute;right:4px;bottom:66px;z-index:7;font:700 12px "JetBrains Mono",monospace;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
 #gMacd.on{background:#4DA3FF;color:#0E1A14;border-color:#4DA3FF}
+/* 24/12/2026: ESTOCÁSTICO y ESTOCÁSTICO RSI MULTICAPA */
+#gEsto{position:absolute;right:4px;bottom:304px;z-index:8;font:700 11px "JetBrains Mono",monospace;width:40px;padding:5px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
+#gEsto.on{background:#FFD23F;color:#0E1A14;border-color:#FFD23F}
+.gEstEtq{position:absolute;background:var(--velo);border-radius:4px;padding:0 3px;left:6px;z-index:4;display:none;pointer-events:none;font:700 9px "JetBrains Mono",monospace;line-height:1.2;opacity:.9;white-space:nowrap;color:var(--mut)}
 #gZm,#gZp{position:absolute;right:4px;z-index:7;font:700 14px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
 #gZp{bottom:134px}#gZm{bottom:100px}
 #gFict{position:absolute;right:4px;bottom:168px;z-index:7;font:700 13px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
@@ -592,7 +596,7 @@ button.ico.girando::after{right:50%;margin-right:-9px}
   <div id="gOrig"></div>
   <div id="gPosL"></div>
   <div id="gTfs"></div>
-  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt" title="Línea continua: último momento en que TODAS las temporalidades se pusieron en rojo (bajista) o verde (alcista)"></div><div id="gBot" title="Línea de puntos: última entrada del BOT MAYORÍA + MACD (roja en CORTO, verde en LARGO)"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><svg id="gDib"></svg><button id="gDibB" title="Dibujar líneas: horizontal, vertical o de un punto a otro">✏️</button><div id="gDibM"><button data-m="h" title="Línea horizontal: toca un punto">― Horiz.</button><button data-m="v" title="Línea vertical: toca un punto">│ Vert.</button><button data-m="t" title="Línea inclinada: toca un punto y luego otro">╱ Punto a punto</button><button data-m="x" title="Borrar una línea: tócala">🗑 Borrar</button><button data-m="todo" title="Borrar todas las líneas de este mercado">✖ Todas</button></div><div id="gVol"></div><button id="gVolB" title="Panel de volatilidad y fuerza de tendencia por temporalidad">VOL</button><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
+  <div id="gCaja"><div id="gPL"></div><div id="gMedEtq"></div><div id="gEtqE" class="gEstEtq"></div><div id="gEtqR" class="gEstEtq"></div><div id="gSep" title="Arrastra arriba o abajo para cambiar el alto del MACD"></div><div id="gTot"></div><div id="gUlt" title="Línea continua: último momento en que TODAS las temporalidades se pusieron en rojo (bajista) o verde (alcista)"></div><div id="gBot" title="Línea de puntos: última entrada del BOT MAYORÍA + MACD (roja en CORTO, verde en LARGO)"></div><div id="gLinea"><span id="gEtq"></span><div id="gSig"></div></div><div id="gRadar"></div><svg id="gDib"></svg><button id="gDibB" title="Dibujar líneas: horizontal, vertical o de un punto a otro">✏️</button><div id="gDibM"><button data-m="h" title="Línea horizontal: toca un punto">― Horiz.</button><button data-m="v" title="Línea vertical: toca un punto">│ Vert.</button><button data-m="t" title="Línea inclinada: toca un punto y luego otro">╱ Punto a punto</button><button data-m="x" title="Borrar una línea: tócala">🗑 Borrar</button><button data-m="todo" title="Borrar todas las líneas de este mercado">✖ Todas</button></div><div id="gVol"></div><button id="gVolB" title="Panel de volatilidad y fuerza de tendencia por temporalidad">VOL</button><button id="gAuto" title="Ajustar las velas automáticamente">AUTO</button><button id="gMacd" title="Los dos MACD, uno u otro, o ninguno">MACD</button><button id="gEsto" title="Estocástico multicapa y estocástico RSI multicapa: los dos, uno u otro, o ninguno">EST</button><button id="gVerPos" title="Mostrar u ocultar las posiciones abiertas en el gráfico">📌</button><button id="gFict" title="Mostrar u ocultar lo ganado/perdido (ficticio) en cada tramo">€</button><button id="gZp" title="Estirar las velas en altura">↕+</button><button id="gZm" title="Encoger las velas en altura">↕−</button></div>
   <div id="gOp"><button class="l" id="gLargo">▲ LARGO</button><label><span id="gLoteT">LOTE</span><input id="gLote" type="number" step="0.01" min="0.01" inputmode="decimal"></label><button class="c" id="gCorto">▼ CORTO</button></div>
   <div id="gTk"></div>
   <div id="gIG"></div>
@@ -1420,6 +1424,48 @@ function calculaMACD(cierres, r = 12, l = 26, s = 9){
   const h = macd.map((x, i) => x != null && sen[i] != null ? x - sen[i] : null);
   return {macd, sen, h};
 }
+// ---------- ESTOCÁSTICOS MULTICAPA (24/12/2026) ----------
+// 4 capas; cada una dobla los periodos de la anterior. Mismas cuentas que los indicadores de cTrader de Lorenzo:
+//  · ESTOCÁSTICO: %K 14, suavizado 3, %D 5 → 28/6/10 → 56/12/20 → 112/24/40 (estocatico-multiple)
+//  · ESTOCÁSTICO RSI: RSI 14 (Wilder), estocástico 14, %K 3, %D 3 → 28/28/6/6 → 56/56/12/12 → 112/112/24/24 (CLAUDE-STOC-RSI-MULTIPLE-CAPAS)
+const EST_CAPAS = [1, 2, 4, 8], EST_COL = ["#FFD23F", "#4DA3FF", "#2FBF71", "#E5484D"];
+function mediaSimple(v, n){
+  const r = new Array(v.length).fill(null); let suma = 0, cnt = 0;
+  for (let i = 0; i < v.length; i++){
+    if (v[i] == null){ suma = 0; cnt = 0; continue; }
+    suma += v[i]; cnt++;
+    if (cnt > n){ suma -= v[i - n]; cnt = n; }
+    if (cnt === n) r[i] = suma / n;
+  }
+  return r;
+}
+// Posición (0-100) de c dentro del mínimo de lo y el máximo de hi de las últimas n velas
+function posEnRango(hi, lo, c, n){
+  return c.map((x, i) => {
+    if (i < n - 1 || x == null || lo[i - n + 1] == null) return null;
+    let a = Infinity, b = -Infinity;
+    for (let j = i - n + 1; j <= i; j++){ if (lo[j] < a) a = lo[j]; if (hi[j] > b) b = hi[j]; }
+    return b === a ? 0 : (x - a) / (b - a) * 100;
+  });
+}
+function rsiWilder(c, n){
+  const r = new Array(c.length).fill(null); let g = 0, p = 0;
+  for (let i = 1; i < c.length; i++){
+    const d = c[i] - c[i - 1], u = d > 0 ? d : 0, w = d < 0 ? -d : 0;
+    if (i <= n){ g += u / n; p += w / n; if (i < n) continue; }
+    else { g = (g * (n - 1) + u) / n; p = (p * (n - 1) + w) / n; }
+    r[i] = p === 0 ? 100 : 100 - 100 / (1 + g / p);
+  }
+  return r;
+}
+function estocasticoCapa(velas, x){
+  const k = mediaSimple(posEnRango(velas.map(v => v.high), velas.map(v => v.low), velas.map(v => v.close), 14 * x), 3 * x);
+  return {k, d: mediaSimple(k, 5 * x)};
+}
+function estocasticoRSICapa(velas, x){
+  const rsi = rsiWilder(velas.map(v => v.close), 14 * x), k = mediaSimple(posEnRango(rsi, rsi, rsi, 14 * x), 3 * x);
+  return {k, d: mediaSimple(k, 3 * x)};
+}
 // ---------- LÍNEAS DIBUJADAS A MANO (13/12/2026) ----------
 // Horizontal (un toque), vertical (un toque) y de punto a punto (dos toques). Se guardan por mercado
 // en hora + precio, así salen en todas las temporalidades.
@@ -1853,7 +1899,14 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   // 12/12/2026: la etiqueta del MACD medio ya no va en un recuadro opaco que tapaba las líneas: texto pequeño y transparente, arriba a la izquierda de su franja
   $("gMedEtq").innerHTML = `<span style="color:#B57BFF">MACD medio ${nomMed}</span> · <span style="color:#FFD23F">señal</span>`;
   // Alto del MACD (parte de abajo): se cambia arrastrando la línea separadora y se guarda. 0.25 = como antes
-  let fM = +store("bolsa_macd_alto"); if (!(fM >= 0.1 && fM <= 0.7)) fM = 0.25;
+  // 24/12/2026: con los estocásticos puestos el alto se guarda aparte (hacen falta más franjas)
+  const MODOS_E = ["er", "e", "r", ""];   // "e" estocástico, "r" estocástico RSI
+  let modoE = store("bolsa_esto_modo"); if (!MODOS_E.includes(modoE)) modoE = "";
+  let modoM = "";
+  const hayFr = () => modoM !== "" || modoE !== "";
+  const claveAlto = () => modoE ? "bolsa_esto_alto" : "bolsa_macd_alto";
+  const leeAlto = () => { const f = +store(claveAlto()); return f >= 0.1 && f <= 0.7 ? f : modoE ? Math.min(0.6, Math.max(0.25, 0.13 * (modoM.length + modoE.length))) : 0.25; };
+  let fM = leeAlto();
   chart.priceScale("macd").applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}, borderColor: "#2A4234"});
   const pts = (arr, f) => velas.map((v, k) => arr[k] == null ? {time: v.time} : f(arr[k], k, v.time));
   hist.setData(pts(m.h, (x, k) => ({time: velas[k].time, value: x,
@@ -1870,10 +1923,26 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   lSenU.setData(pts(mU.sen, (x, k, t) => ({time: t, value: x})));
   chart.priceScale("macdu").applyOptions({borderColor: "#2A4234"});
   chart.priceScale("macdm").applyOptions({borderColor: "#2A4234"});
+  // 24/12/2026: ESTOCÁSTICOS MULTICAPA, cada uno en su franja con escala fija 0-100. %K línea continua, %D de puntos; niveles 80 y 20
+  const lineasE = {e: [], r: []};
+  const creaEst = k => {   // solo se calcula la primera vez que se enseña
+    if (lineasE[k].length) return;
+    EST_CAPAS.forEach((x, j) => {
+      const c = (k === "e" ? estocasticoCapa : estocasticoRSICapa)(velas, x);
+      const o = {priceScaleId: k === "e" ? "esto" : "estr", color: EST_COL[j], lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false,
+        priceFormat: {type: "price", precision: 1, minMove: 0.1}, autoscaleInfoProvider: () => ({priceRange: {minValue: 0, maxValue: 100}})};
+      const lk = chart.addLineSeries({...o, lineWidth: 2}), ld = chart.addLineSeries({...o, lineWidth: 1, lineStyle: 1});
+      lk.setData(pts(c.k, (v, i, t) => ({time: t, value: v}))); ld.setData(pts(c.d, (v, i, t) => ({time: t, value: v})));
+      if (!j) [80, 20].forEach(n => lk.createPriceLine({price: n, color: "#8A9A8F", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: ""}));
+      lineasE[k].push(lk, ld);
+    });
+  };
+  const capasEtq = EST_CAPAS.map((x, j) => `<span style="color:${EST_COL[j]}">${14 * x}</span>`).join("·");
+  $("gEtqE").innerHTML = "ESTOCÁSTICO " + capasEtq; $("gEtqR").innerHTML = "ESTOC. RSI " + capasEtq;
   // Modo del botón MACD (19/12/2026): letras de los que se ven: "n" el de la temporalidad del gráfico, "u" el de la última
   // temporalidad del radar que cambió, "m" el medio. "" = ninguno. Se guarda; el modo antiguo ("2", "1", "m", "0") se traduce
   const MODOS = ["num", "nm", "nu", "um", "n", "u", "m", ""].filter(x => kU >= 0 || !x.includes("u"));
-  let modoM = store("bolsa_macd_modo3");
+  modoM = store("bolsa_macd_modo3");
   if (typeof modoM !== "string"){ const v = store("bolsa_macd_modo"); modoM = {"2": "num", "1": "n", "m": "m", "0": ""}[v] ?? (store("bolsa_macd") === false ? "" : "num"); }
   if (!MODOS.includes(modoM)) modoM = modoM.replace("u", "");
   if (!MODOS.includes(modoM)) modoM = "nm";
@@ -1882,20 +1951,20 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   let pesos = store("bolsa_macd_pesos"); if (!pesos || typeof pesos !== "object") pesos = {};
   const peso = k => (pesos[k] > 0.05 ? pesos[k] : 1);
   const trozos = () => {
-    const vis = [["macd", "n"], ["macdu", "u"], ["macdm", "m"]].filter(x => modoM.includes(x[1])), tot = vis.reduce((a, x) => a + peso(x[1]), 0) || 1;
+    const vis = [["macd", "n"], ["macdu", "u"], ["macdm", "m"], ["esto", "e"], ["estr", "r"]].filter(x => (modoM + modoE).includes(x[1])), tot = vis.reduce((a, x) => a + peso(x[1]), 0) || 1;
     let acc = 0;
     return vis.map(([id, k]) => { const a = 1 - fM + acc / tot * (fM - 0.02); acc += peso(k); return {id, k, a, b: 1 - fM + acc / tot * (fM - 0.02)}; });
   };
   const franjas = () => {
     ["macd", "macdu", "macdm"].forEach(id => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}}));
-    trozos().forEach((t, i) => chart.priceScale(t.id).applyOptions({scaleMargins: {top: t.a + (i ? 0.012 : 0), bottom: Math.max(0.02, 1 - t.b + 0.004)}}));
+    trozos().filter(t => !lineasE[t.k] || lineasE[t.k].length).forEach((t, i) => chart.priceScale(t.id).applyOptions({scaleMargins: {top: t.a + (i ? 0.012 : 0), bottom: Math.max(0.02, 1 - t.b + 0.004)}}));
   };
   // 12/12/2026: lo que cae por debajo del separador (franja del MACD) no se pinta como precio: ni números del eje
   // ni líneas de giro. Y si no se ve la última vela, se quita la etiqueta del último precio (enseñaba el de la vela visible)
   let zonaRAF = 0;
   const ajustaZona = () => { cancelAnimationFrame(zonaRAF); zonaRAF = requestAnimationFrame(() => {
     if (!G || G.chart !== chart) return;
-    const H = $("gCaja").clientHeight - chart.timeScale().height(), on = $("gMacd").classList.contains("on");
+    const H = $("gCaja").clientHeight - chart.timeScale().height(), on = hayFr();
     const yc = H * (1 - fM - 0.025);
     const c = on ? serie.coordinateToPrice(yc) : null;
     lineasGiro.forEach(([l, p]) => { const y = serie.priceToCoordinate(p), ve = !on || (y != null && y <= yc); l.applyOptions({lineVisible: ve, axisLabelVisible: ve}); });
@@ -1909,9 +1978,10 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     ajustaZona();
     const me = $("gMedEtq");
     // 19/12/2026: solo se ocultan las que sobran (ocultar la que se está arrastrando cortaba el arrastre)
-    const nSep = $("gMacd").classList.contains("on") && G && G.chart === chart ? trozos().length - 1 : 0;
+    const nSep = hayFr() && G && G.chart === chart ? trozos().length - 1 : 0;
     caja.querySelectorAll(".gSepM").forEach((d, j) => { if (j >= nSep) d.style.display = "none"; });
-    if (!$("gMacd").classList.contains("on") || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
+    ["gEtqE", "gEtqR"].forEach(x => $(x).style.display = "none");
+    if (!hayFr() || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
     const H = caja.clientHeight - chart.timeScale().height();
     // 19/12/2026: línea fina discontinua entre cada MACD y el siguiente
     const tz = trozos(), anchoS = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
@@ -1933,7 +2003,9 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
         window.addEventListener("pointermove", mv, {capture: true, passive: false}); window.addEventListener("pointerup", fin, true); window.addEventListener("pointercancel", fin, true);
       };
     }
-    me.style.top = Math.round(H - 15) + "px";   // abajo del todo, al lado del logo TV
+    const tm = tz.find(t => t.k === "m");
+    me.style.top = Math.round(tm ? H * tm.b - (modoE ? 12 : 15) : H - 15) + "px";   // abajo de su franja; sin estocásticos, al lado del logo TV
+    tz.forEach(t => { const q = t.k === "e" ? $("gEtqE") : t.k === "r" ? $("gEtqR") : null; if (q){ q.style.top = Math.round(H * t.a + 9) + "px"; q.style.display = "block"; } });
     me.style.display = modoM.includes("m") ? "block" : "none";
     sp.style.top = Math.round(H * (1 - fM - 0.025)) + "px";
     sp.style.width = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
@@ -1942,17 +2014,21 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const altoMACD = f => {
     fM = Math.min(0.7, Math.max(0.1, f));
     franjas();
-    if ($("gMacd").classList.contains("on")) serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: fM + 0.05}});
+    if (hayFr()) serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: fM + 0.05}});
     posSep();
   };
   const ponMACD = () => {
     const on = modoM !== "";
+    fM = leeAlto();
+    [...modoE].forEach(creaEst);
+    ["e", "r"].forEach(k => lineasE[k].forEach(x => x.applyOptions({visible: modoE.includes(k)})));
+    $("gEsto").textContent = {er: "EST×2", e: "EST", r: "E.RSI", "": "EST"}[modoE]; $("gEsto").classList.toggle("on", modoE !== "");
     [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM.includes("n")}));
     [histU, lMacdU, lSenU].forEach(x => x.applyOptions({visible: modoM.includes("u")}));
     [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM.includes("m")}));
     franjas();
     $("gMacd").textContent = modoM.length > 1 ? "MACD ×" + modoM.length : {n: "MACD " + TF_NOM[tf], u: "MACD " + nomU, m: "MEDIO", "": "MACD"}[modoM];
-    serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: on ? fM + 0.05 : 0.05}});
+    serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: hayFr() ? fM + 0.05 : 0.05}});
     $("gMacd").classList.toggle("on", on);
     posSep();
   };
@@ -1961,13 +2037,17 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const sp = $("gSep"), r = $("gCaja").getBoundingClientRect(), H = r.height - chart.timeScale().height();
     sp.classList.add("on"); try{ sp.setPointerCapture(ev.pointerId); }catch(e){}
     sp.onpointermove = e => altoMACD(1 - (e.clientY - r.top) / H - 0.025);
-    sp.onpointerup = sp.onpointercancel = () => { sp.classList.remove("on"); sp.onpointermove = sp.onpointerup = sp.onpointercancel = null; store("bolsa_macd_alto", +fM.toFixed(3)); };
+    sp.onpointerup = sp.onpointercancel = () => { sp.classList.remove("on"); sp.onpointermove = sp.onpointerup = sp.onpointercancel = null; store(claveAlto(), +fM.toFixed(3)); };
   };
   if (!window.gSepRO){ window.gSepRO = new ResizeObserver(() => { try{ G && G.posSep && G.posSep(); }catch(e){} }); window.gSepRO.observe($("gCaja")); }
   ponMACD();
   $("gMacd").onclick = () => {
     modoM = MODOS[(MODOS.indexOf(modoM) + 1) % MODOS.length]; store("bolsa_macd_modo3", modoM); store("bolsa_macd", modoM !== ""); ponMACD();
     toast(modoM ? [...modoM].map(c => nomModo[c]).join(" · ") : "MACD ocultos", 2600);
+  };
+  $("gEsto").onclick = () => {
+    modoE = MODOS_E[(MODOS_E.indexOf(modoE) + 1) % MODOS_E.length]; store("bolsa_esto_modo", modoE); ponMACD();
+    toast({er: "Estocástico y estocástico RSI multicapa", e: "Estocástico multicapa", r: "Estocástico RSI multicapa", "": "Estocásticos ocultos"}[modoE], 2600);
   };
   // Botón AUTO (como en TradingView): ajusta el alto de las velas a lo que se ve. Se guarda la elección
   const pintaAuto = () => $("gAuto").classList.toggle("on", !!chart.priceScale("right").options().autoScale);
@@ -2030,7 +2110,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   chart.subscribeClick(p => { if (p && p.time != null) pintaRadar(p.time, p.point && p.point.x); });
   // Líneas dibujadas a mano (13/12/2026)
   G.velas = velas;
-  G.altoVelas = () => { const H = $("gCaja").clientHeight - chart.timeScale().height(); return $("gMacd").classList.contains("on") ? H * (1 - fM - 0.025) : H; };
+  G.altoVelas = () => { const H = $("gCaja").clientHeight - chart.timeScale().height(); return hayFr() ? H * (1 - fM - 0.025) : H; };
   chart.subscribeClick(p => { if (DIB.modo && p && p.point && G && G.chart === chart) dibClick(p.point); });
   chart.subscribeCrosshairMove(p => { DIB.cursor = p && p.point ? p.point : null; });
   dibInicia(chart);
@@ -3614,6 +3694,7 @@ const AYUDA = {
   "#posHis": "Historial: tus posiciones cerradas, con lo ganado o perdido y el total.",
   "#gPosB": "Tus posiciones abiertas: pulsa una y se abre su gráfico.",
   "#gMacd": "Tres MACD: el de la temporalidad elegida arriba, el de la última temporalidad del radar que cambió y el medio de las temporalidades del radar. Cada toque pasa por todas las combinaciones: los tres → de dos en dos → de uno en uno → ninguno.",
+  "#gEsto": "Estocástico multicapa y estocástico RSI multicapa, de 0 a 100, con líneas en 80 (sobrecompra) y 20 (sobreventa). Cuatro capas: amarilla 14, azul 28, verde 56 y roja 112. Línea continua = %K, de puntos = %D. Cada toque cambia: los dos → solo el estocástico → solo el RSI → ninguno.",
   "#gVerPos": "Quita o vuelve a poner en el gráfico tus posiciones abiertas (recuadros con CERRAR, líneas y marcas de entrada). Siguen abiertas; solo se ocultan.",
   "#gFict": "Muestra u oculta los textos de las operaciones ficticias del BOT MAYORÍA + MACD: entrada (LARGO o CORTO y su precio), salida (lo que se habría ganado o perdido) y la que sigue abierta. El total de arriba se queda.",
   "#posNueva": "Apunta una posición nueva: mercado, largo o corto, precio, hora, stop loss y take profit.",
@@ -4617,7 +4698,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.22-2";
+const APP_VERSION = "2026.12.24-1";
 // Pie: versión y fecha de la última actualización (la fecha sale de APP_VERSION, no hay que tocarla aparte)
 { const f = APP_VERSION.split("-")[0].split("."); $("verPie").textContent = `Versión ${APP_VERSION} · Actualizada el ${f[2]}/${f[1]}/${f[0]}`; }
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
