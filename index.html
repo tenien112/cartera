@@ -204,6 +204,8 @@ body.conIG #graf,body.conIG #hoja,body.conIG #posF{top:calc(env(safe-area-inset-
 #gMacd.on{background:#4DA3FF;color:#0E1A14;border-color:#4DA3FF}
 /* 24/12/2026: ESTOCÁSTICO y ESTOCÁSTICO RSI MULTICAPA */
 #gEsto{position:absolute;right:4px;bottom:304px;z-index:8;font:700 11px "JetBrains Mono",monospace;width:40px;padding:5px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
+#gSoloX{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:9;display:none;font:700 12px "JetBrains Mono",monospace;padding:6px 12px;border-radius:8px;border:0;background:#FFD23F;color:#0E1A14;cursor:pointer;white-space:nowrap}
+#graf.solo #gVol,#graf.solo-ind #gPL,#graf.solo-ind #gRadar,#graf.solo-ind #gTot,#graf.solo-ind #gDib,#graf.solo-ind #gDibB,#graf.solo-ind #gDibM,#graf.solo-ind #gZp,#graf.solo-ind #gZm{display:none!important}
 #gEsto.on{background:#FFD23F;color:#0E1A14;border-color:#FFD23F}
 .gEstEtq{position:absolute;background:var(--velo);border-radius:4px;padding:0 3px;left:6px;z-index:4;display:none;pointer-events:none;font:700 9px "JetBrains Mono",monospace;line-height:1.2;opacity:.9;white-space:nowrap;color:var(--mut)}
 #gZm,#gZp{position:absolute;right:4px;z-index:7;font:700 14px "JetBrains Mono",monospace;width:40px;padding:4px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel3);color:var(--mut);cursor:pointer}
@@ -1903,7 +1905,9 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   const MODOS_E = ["er", "e", "r", ""];   // "e" estocástico, "r" estocástico RSI
   let modoE = store("bolsa_esto_modo"); if (!MODOS_E.includes(modoE)) modoE = "";
   let modoM = "";
-  const hayFr = () => modoM !== "" || modoE !== "";
+  // 24/12/2026: doble toque en una parte del gráfico = se ve solo esa parte ("p" precio, o la franja de un indicador)
+  let solo = window.gSoloClave === titulo ? window.gSolo || null : null;
+  const hayFr = () => !solo && (modoM !== "" || modoE !== "");
   const claveAlto = () => modoE ? "bolsa_esto_alto" : "bolsa_macd_alto";
   const leeAlto = () => { const f = +store(claveAlto()); return f >= 0.1 && f <= 0.7 ? f : modoE ? Math.min(0.6, Math.max(0.25, 0.13 * (modoM.length + modoE.length))) : 0.25; };
   let fM = leeAlto();
@@ -1956,6 +1960,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     return vis.map(([id, k]) => { const a = 1 - fM + acc / tot * (fM - 0.02); acc += peso(k); return {id, k, a, b: 1 - fM + acc / tot * (fM - 0.02)}; });
   };
   const franjas = () => {
+    if (solo && solo !== "p"){ chart.priceScale(solo).applyOptions({scaleMargins: {top: 0.06, bottom: 0.04}}); return; }
     ["macd", "macdu", "macdm"].forEach(id => chart.priceScale(id).applyOptions({scaleMargins: {top: 1 - fM, bottom: 0.02}}));
     trozos().filter(t => !lineasE[t.k] || lineasE[t.k].length).forEach((t, i) => chart.priceScale(t.id).applyOptions({scaleMargins: {top: t.a + (i ? 0.012 : 0), bottom: Math.max(0.02, 1 - t.b + 0.004)}}));
   };
@@ -1966,7 +1971,7 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     if (!G || G.chart !== chart) return;
     const H = $("gCaja").clientHeight - chart.timeScale().height(), on = hayFr();
     const yc = H * (1 - fM - 0.025);
-    const c = on ? serie.coordinateToPrice(yc) : null;
+    const c = solo && solo !== "p" ? 1e12 : on ? serie.coordinateToPrice(yc) : null;
     lineasGiro.forEach(([l, p]) => { const y = serie.priceToCoordinate(p), ve = !on || (y != null && y <= yc); l.applyOptions({lineVisible: ve, axisLabelVisible: ve}); });
     const r = chart.timeScale().getVisibleLogicalRange(), finVis = !r || r.to >= velas.length - 1;
     const mueve = (c == null) !== (corte == null) || (c != null && Math.abs(c - corte) > Math.abs(ultimo) * 1e-4);
@@ -1981,7 +1986,12 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     const nSep = hayFr() && G && G.chart === chart ? trozos().length - 1 : 0;
     caja.querySelectorAll(".gSepM").forEach((d, j) => { if (j >= nSep) d.style.display = "none"; });
     ["gEtqE", "gEtqR"].forEach(x => $(x).style.display = "none");
-    if (!hayFr() || !G || G.chart !== chart){ sp.style.display = "none"; me.style.display = "none"; return; }
+    if (!hayFr() || !G || G.chart !== chart){
+      sp.style.display = "none"; me.style.display = "none";
+      const q = solo === "esto" ? $("gEtqE") : solo === "estr" ? $("gEtqR") : solo === "macdm" ? me : null;
+      if (q){ q.style.top = "40px"; q.style.display = "block"; }
+      return;
+    }
     const H = caja.clientHeight - chart.timeScale().height();
     // 19/12/2026: línea fina discontinua entre cada MACD y el siguiente
     const tz = trozos(), anchoS = Math.max(0, caja.clientWidth - chart.priceScale("right").width()) + "px";
@@ -2026,6 +2036,10 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
     [hist, lMacd, lSen].forEach(x => x.applyOptions({visible: modoM.includes("n")}));
     [histU, lMacdU, lSenU].forEach(x => x.applyOptions({visible: modoM.includes("u")}));
     [histM, lMacdM, lSenM].forEach(x => x.applyOptions({visible: modoM.includes("m")}));
+    if (solo && solo !== "p" && !trozos().some(t => t.id === solo)) solo = window.gSolo = null;
+    if (solo) [["macd", [hist, lMacd, lSen]], ["macdu", [histU, lMacdU, lSenU]], ["macdm", [histM, lMacdM, lSenM]], ["esto", lineasE.e], ["estr", lineasE.r]].forEach(([id, l]) => { if (id !== solo) l.forEach(x => x.applyOptions({visible: false})); });
+    serie.applyOptions({visible: !solo || solo === "p"});
+    pintaSolo();
     franjas();
     $("gMacd").textContent = modoM.length > 1 ? "MACD ×" + modoM.length : {n: "MACD " + TF_NOM[tf], u: "MACD " + nomU, m: "MEDIO", "": "MACD"}[modoM];
     serie.priceScale().applyOptions({scaleMargins: {top: 0.05, bottom: hayFr() ? fM + 0.05 : 0.05}});
@@ -2041,6 +2055,37 @@ async function abreGraf(sim, tf, cambio, titulo, tfs, selRadar){
   };
   if (!window.gSepRO){ window.gSepRO = new ResizeObserver(() => { try{ G && G.posSep && G.posSep(); }catch(e){} }); window.gSepRO.observe($("gCaja")); }
   ponMACD();
+  // Botón para volver y detector de doble clic / doble toque
+  let bX = $("gSoloX");
+  if (!bX){ bX = document.createElement("button"); bX.id = "gSoloX"; bX.textContent = "✕ Gráfico completo"; $("gCaja").appendChild(bX); }
+  function pintaSolo(){
+    const b = $("gSoloX"); if (b) b.style.display = solo ? "block" : "none";
+    $("graf").classList.toggle("solo", !!solo); $("graf").classList.toggle("solo-ind", !!solo && solo !== "p");
+  }
+  const ponSolo = v => { solo = v; window.gSolo = v; window.gSoloClave = titulo; ponMACD(); };
+  bX.onclick = () => ponSolo(null);
+  pintaSolo();
+  {
+    const cj = $("gCaja"); let ini = null, ant = null;
+    if (cj._dt) cj._dt.forEach(([e, fn]) => cj.removeEventListener(e, fn, true));
+    const baja = e => { if (!e.isPrimary){ ini = ant = null; return; } ini = {x: e.clientX, y: e.clientY}; };
+    const sube = e => {
+      if (!e.isPrimary || !ini || e.button > 0) return;
+      const movido = Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 10; ini = null;
+      if (movido || DIB.modo || e.target.closest("button,#gPL,#gRadar,#gTot,#gDibM,#gVol")){ ant = null; return; }
+      const ahora = Date.now(), doble = ant && ahora - ant.t < 400 && Math.hypot(e.clientX - ant.x, e.clientY - ant.y) < 30;
+      if (!doble){ ant = {t: ahora, x: e.clientX, y: e.clientY}; return; }
+      ant = null;
+      const r = cj.getBoundingClientRect(), H = r.height - chart.timeScale().height(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (y > H || x > r.width - chart.priceScale("right").width()) return;
+      if (solo){ ponSolo(null); return; }
+      let v = "p";
+      if (hayFr() && y / H > 1 - fM - 0.025){ const tz = trozos(); tz.forEach((t, i) => { if (!i || y / H >= t.a) v = t.id; }); }
+      ponSolo(v);
+    };
+    cj._dt = [["pointerdown", baja], ["pointerup", sube]];
+    cj._dt.forEach(([e, fn]) => cj.addEventListener(e, fn, true));
+  }
   $("gMacd").onclick = () => {
     modoM = MODOS[(MODOS.indexOf(modoM) + 1) % MODOS.length]; store("bolsa_macd_modo3", modoM); store("bolsa_macd", modoM !== ""); ponMACD();
     toast(modoM ? [...modoM].map(c => nomModo[c]).join(" · ") : "MACD ocultos", 2600);
@@ -4698,7 +4743,7 @@ $("bSalir").onclick = () => {
 })();
 // ---------- Aviso de actualización ----------
 // Hay que cambiar APP_VERSION en cada actualización.
-const APP_VERSION = "2026.12.24-1";
+const APP_VERSION = "2026.12.24-2";
 // Pie: versión y fecha de la última actualización (la fecha sale de APP_VERSION, no hay que tocarla aparte)
 { const f = APP_VERSION.split("-")[0].split("."); $("verPie").textContent = `Versión ${APP_VERSION} · Actualizada el ${f[2]}/${f[1]}/${f[0]}`; }
 // Aviso a Lorenzo cuando abre la app un aparato que no es suyo (los suyos tienen la llave guardada)
