@@ -1,11 +1,11 @@
 {
- "actualizado": "2026-12-31T18:56:34+01:00",
+ "actualizado": "2027-01-01T00:40:45+01:00",
  "nota": "",
  "ganar": [
   {
    "casa": "Manifold (dinero ficticio)",
    "mercado": "Partido ganador",
-   "fecha": "2026-12-31",
+   "fecha": "2027-01-01",
    "tipo": "prob",
    "pp": 99.2,
    "psoe": 0.8,
@@ -17,7 +17,7 @@
   {
    "casa": "Polymarket",
    "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-12-31",
+   "fecha": "2027-01-01",
    "tipo": "prob",
    "pp": 98.8,
    "psoe": 0.2,
@@ -27,7 +27,7 @@
   {
    "casa": "Manifold (dinero ficticio)",
    "mercado": "Próximo presidente del Gobierno",
-   "fecha": "2026-12-31",
+   "fecha": "2027-01-01",
    "tipo": "prob",
    "pp": 98.9,
    "psoe": 0.8,
@@ -353,6 +353,13 @@
   },
   {
    "fecha": "2026-12-31",
+   "gan_pp": 99.2,
+   "gan_psoe": 0.8,
+   "gob_pp": 98.8,
+   "gob_psoe": 0.5
+  },
+  {
+   "fecha": "2027-01-01",
    "gan_pp": 99.2,
    "gan_psoe": 0.8,
    "gob_pp": 98.8,
