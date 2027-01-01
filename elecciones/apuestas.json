@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T08:05:48+01:00",
+ "actualizado": "2027-01-01T17:45:42+01:00",
  "nota": "",
  "ganar": [
   {
@@ -19,7 +19,7 @@
    "mercado": "Próximo presidente del Gobierno",
    "fecha": "2027-01-01",
    "tipo": "prob",
-   "pp": 99.4,
+   "pp": 99.3,
    "psoe": 0.2,
    "vox": 0.1,
    "url": "https://polymarket.com/event/next-prime-minister-of-spain-20260625005215443"
@@ -362,7 +362,7 @@
    "fecha": "2027-01-01",
    "gan_pp": 99.2,
    "gan_psoe": 0.8,
-   "gob_pp": 99.2,
+   "gob_pp": 99.1,
    "gob_psoe": 0.5
   }
  ]
